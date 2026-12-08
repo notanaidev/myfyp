@@ -92,7 +92,7 @@ textarea.input{height:auto;min-height:120px;padding:12px 14px;resize:vertical}
 .av.nav{width:26px;height:26px;font-size:11px}
 
 /* Navigation: tab bar on phones, sidebar on desktop */
-.nav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--line);z-index:20;transition:background .2s,border-color .2s}
+.appnav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--line);z-index:20;transition:background .2s,border-color .2s}
 .brand{display:none;align-items:center;gap:10px;text-decoration:none}
 .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--sun);display:grid;place-items:center}
 .brand .mark svg{width:15px;height:15px;fill:var(--ink);margin-left:2px}
@@ -108,7 +108,7 @@ textarea.input{height:auto;min-height:120px;padding:12px 14px;resize:vertical}
 .nav-upload:active .upload-mark{transform:scale(.94)}
 .nav-upload>span:last-child{display:none}
 .nav-signin{display:none}
-body[data-page=feed] .nav{background:#000;border-color:rgba(255,255,255,.12)}
+body[data-page=feed] .appnav{background:#000;border-color:rgba(255,255,255,.12)}
 body[data-page=feed] .nav-item{color:rgba(255,255,255,.55)}
 body[data-page=feed] .nav-item:hover,body[data-page=feed] .nav-item.active{color:#fff}
 
@@ -329,9 +329,9 @@ body[data-page=feed] .nav-item:hover,body[data-page=feed] .nav-item.active{color
 /* Desktop: sidebar */
 @media (min-width:900px){
   :root{--side:232px;--nav-h:0px}
-  .nav,body[data-page=feed] .nav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:26px 14px 20px;background:var(--paper);border:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .appnav,body[data-page=feed] .appnav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:26px 14px 20px;background:var(--paper);border:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
   .brand{display:flex;padding:0 10px}
-  .nav-items{display:flex;flex-direction:column;gap:4px;height:auto;margin-top:34px}
+  .nav-items{display:flex;flex-direction:column;align-items:stretch;gap:4px;height:auto;margin-top:34px}
   .nav-item,body[data-page=feed] .nav-item{flex-direction:row;justify-content:flex-start;gap:14px;height:48px;padding:0 12px;border-radius:12px;color:var(--ink-2);font-size:16px;font-weight:600}
   .nav-item:hover,body[data-page=feed] .nav-item:hover{background:var(--wash);color:var(--ink)}
   .nav-item.active,body[data-page=feed] .nav-item.active{background:var(--wash);color:var(--ink)}
@@ -410,7 +410,7 @@ body[data-page=feed] .nav-item:hover,body[data-page=feed] .nav-item.active{color
   <symbol id="i-saved" viewBox="0 0 256 256"><path d="M184,28H72A20,20,0,0,0,52,48V224a12,12,0,0,0,18.36,10.18l57.63-36,57.65,36A12,12,0,0,0,204,224V48A20,20,0,0,0,184,28Zm-4,174.35-45.65-28.53a12,12,0,0,0-12.72,0L76,202.35V52H180Z"/></symbol>
 </svg>
 
-<aside class="nav" aria-label="Primary">
+<aside class="appnav" aria-label="Primary">
   <a class="brand" href="#/" aria-label="myfyp home"><span class="mark"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></span><span class="word">myfyp</span></a>
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
