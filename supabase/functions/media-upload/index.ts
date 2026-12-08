@@ -4,6 +4,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { createHash } from "node:crypto";
 
 const env = Deno.env.toObject();
+// Trim pasted keys so a stray space or newline doesn't break the signature.
+const KEY = (env.CLOUDINARY_API_KEY || "").trim(), SECRET = (env.CLOUDINARY_API_SECRET || "").trim();
 const API = "https://api.cloudinary.com/v1_1/vfengiep/video"; // cloud name is public (it is in every video URL)
 const MAX_VIDEO = 100 * 1024 ** 2; // Cloudinary free plan limit
 
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
     const params = { public_id, timestamp };
     return json({
       url: `${API}/upload`,
-      fields: { ...params, api_key: env.CLOUDINARY_API_KEY, signature: sign(params, env.CLOUDINARY_API_SECRET) },
+      fields: { ...params, api_key: KEY, signature: sign(params, SECRET) },
     });
   }
 
@@ -51,7 +53,7 @@ Deno.serve(async (req) => {
     const m = path.match(/^([0-9a-f-]{36}\/[0-9a-f-]{36})\.[a-z0-9]+$/);
     if (!m || !path.startsWith(user.id + "/")) return json({ error: "Not your file." }, 403);
     const params = { public_id: m[1], timestamp };
-    const form = new URLSearchParams({ ...params, api_key: env.CLOUDINARY_API_KEY, signature: sign(params, env.CLOUDINARY_API_SECRET) });
+    const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });
     const r = await fetch(`${API}/destroy`, { method: "POST", body: form });
     return json({ ok: r.ok }, r.ok ? 200 : 502);
   }
