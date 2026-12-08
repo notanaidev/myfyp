@@ -1056,7 +1056,7 @@ async function startActiveVideo(video,section){
     });
   }
 
-  if(request!==playbackRequest||activeVideo!==video||document.hidden||section.classList.contains("paused"))return;
+  if(request!==playbackRequest||activeVideo!==video||document.hidden||section.classList.contains("paused")||document.body.dataset.page!=="feed")return;
   if(video.error){section.classList.remove("loading");section.classList.add("video-error");return;}
   if(video.readyState<2){
     // A late network response can still recover this active item.
@@ -2284,7 +2284,7 @@ document.addEventListener("visibilitychange",()=>{
     if(activeVideo)activeVideo.pause();
   }else if(activeVideo){
     const section=activeVideo.closest(".short");
-    if(section&&!section.classList.contains("paused"))activeVideo.play().catch(()=>{});
+    if(section&&!section.classList.contains("paused")&&document.body.dataset.page==="feed")activeVideo.play().catch(()=>{});
   }
 });
 window.addEventListener("offline",()=>toast("You're offline"));
