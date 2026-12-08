@@ -638,7 +638,8 @@ function setMessage(id,text,type=""){
 function setBusy(btn,on){btn.classList.toggle("busy",on);btn.disabled=on;}
 // Videos live on Cloudinary; storage_path is "<user id>/<uuid>.<ext>". Covers are cut from the first frame.
 const CLD=`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/video/upload`;
-function videoURL(v){return `${CLD}/${v.storage_path}`;}
+// Streaming copy built by Cloudinary at upload (see media-upload); same transformation string.
+function videoURL(v){return `${CLD}/c_limit,w_1280,h_1280,q_auto,vc_h264/${v.storage_path.replace(/\.[^.]+$/,".mp4")}`;}
 function posterURL(v){return `${CLD}/so_0,w_720,c_limit/${v.storage_path.replace(/\.[^.]+$/,".jpg")}`;}
 
 // Queries that hide soft-deleted videos (falls back if the column hasn't been migrated yet)
@@ -1897,7 +1898,8 @@ function xhrUpload(file,url,fields,onProgress,job){
   });
 }
 
-const OPT_MIN=8*1024*1024, OPT_MAX_SECONDS=120, OPT_LONG_SIDE=1280;
+// Re-recording in the browser drops frames and caps at 30 fps, so only do it when a file is over Cloudinary's 100 MB limit.
+const OPT_MIN=95*1024*1024, OPT_MAX_SECONDS=120, OPT_LONG_SIDE=1280;
 const OPTIMIZE=true;
 function shouldOptimize(file){
   return OPTIMIZE&&file.size>OPT_MIN&&typeof MediaRecorder!=="undefined"

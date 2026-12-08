@@ -40,7 +40,9 @@ Deno.serve(async (req) => {
       return json({ error: "Videos must be under 100 MB." }, 400);
     }
     const public_id = `${user.id}/${crypto.randomUUID()}`;
-    const params = { public_id, timestamp };
+    // Have Cloudinary build the streaming copy (H.264, max 1280px, auto quality) right after upload,
+    // so the first viewer doesn't wait for it. Must match the transformation in index.html's videoURL.
+    const params = { eager: "c_limit,w_1280,h_1280,q_auto,vc_h264/mp4", eager_async: "true", public_id, timestamp };
     return json({
       url: `${API}/upload`,
       fields: { ...params, api_key: KEY, signature: sign(params, SECRET) },
