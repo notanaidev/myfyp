@@ -3,141 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <meta name="description" content="myfyp — short-form video, simply.">
 <title>myfyp</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff2d55'/%3E%3Cpath d='M12 9.5v13l10.5-6.5z' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd23f'/%3E%3Cpath d='M12 9.5v13l10.5-6.5z' fill='%2315171c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 
 <style>
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#000;
-  --surface:#161616;
-  --surface-2:#232323;
-  --surface-3:#2f2f2f;
-  --line:rgba(255,255,255,.1);
-  --line-2:rgba(255,255,255,.18);
-  --text:#fff;
-  --text-2:rgba(255,255,255,.75);
-  --text-3:rgba(255,255,255,.5);
-  --brand:#fe2c55;
-  --brand-hover:#ef2950;
-  --cyan:#25f4ee;
-  --like:#fe2c55;
-  --save:#face15;
-  --danger:#ff4d67;
-  --ok:#3ddc97;
+  --paper:#fff;
+  --wash:#f2f3f5;
+  --wash-2:#e8e9ed;
+  --line:#e4e5e9;
+  --ink:#15171c;
+  --ink-2:#555b68;
+  --ink-3:#8b909b;
+  --sun:#ffd23f;
+  --sun-2:#ffc700;
+  --heart:#ff4757;
+  --danger:#e5384f;
+  --ok:#16a06a;
   --side:0px;
-  --nav-h:calc(58px + env(safe-area-inset-bottom));
-  --r-sm:8px;--r-md:12px;--r-lg:16px;
+  --nav-h:calc(60px + env(safe-area-inset-bottom));
   --ease:cubic-bezier(.2,.9,.25,1);
-  --font:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Bricolage Grotesque","Onest",ui-sans-serif,system-ui,sans-serif;
+  --font:"Onest",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-html,body{
-  margin:0;width:100%;height:100%;overflow:hidden;
-  background:var(--bg);color:var(--text);
-  font:500 15px/1.45 var(--font);
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 button:disabled{cursor:default}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.dropzone:has(input:focus-visible){outline:2px solid var(--cyan);outline-offset:2px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.page-feed :focus-visible,.short :focus-visible{outline-color:#fff}
 [hidden]{display:none!important}
 svg.i{width:20px;height:20px;fill:currentColor;flex-shrink:0}
-::selection{background:rgba(254,44,85,.5)}
+::selection{background:var(--sun);color:var(--ink)}
 
-/* Buttons & form controls */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r-sm);font-weight:700;font-size:15px;white-space:nowrap;transition:background .15s,opacity .15s,transform .12s var(--ease)}
+/* Buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;transition:background .15s,color .15s,transform .12s var(--ease)}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn svg.i{width:18px;height:18px}
-.btn-primary{background:var(--brand);color:#fff}
-.btn-primary:hover:not(:disabled){background:var(--brand-hover)}
-.btn-primary:disabled{background:var(--surface-3);color:var(--text-3)}
-.btn-ghost{background:var(--surface-2);color:var(--text)}
-.btn-ghost:hover{background:var(--surface-3)}
-.btn-danger{background:rgba(255,77,103,.12);color:var(--danger)}
-.btn-danger:hover{background:rgba(255,77,103,.2)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover:not(:disabled){background:#2a2d35}
+.btn-primary:disabled{background:var(--wash-2);color:var(--ink-3)}
+.btn-ghost,.btn.following{background:var(--wash);color:var(--ink)}
+.btn-ghost:hover,.btn.following:hover{background:var(--wash-2)}
+.btn-danger{background:#fdecee;color:var(--danger)}
+.btn-danger:hover{background:#fbdde1}
+.btn-quiet{color:var(--ink-3);padding:0 14px}
+.btn-quiet:hover{background:var(--wash);color:var(--ink)}
 .btn-block{width:100%}
 .btn.busy{position:relative;color:transparent!important;pointer-events:none}
-.btn.busy::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:videoSpin .7s linear infinite}
-.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text);background:var(--surface-2);transition:background .15s,transform .12s var(--ease)}
-.icon-btn svg.i{width:18px;height:18px}
-.icon-btn:hover{background:var(--surface-3)}
+.btn.busy::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
+.icon-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--wash);transition:background .15s,transform .12s var(--ease)}
+.icon-btn svg.i{width:17px;height:17px}
+.icon-btn:hover{background:var(--wash-2)}
 .icon-btn:active{transform:scale(.9)}
-.link-btn{color:var(--text-2);font-size:14px;font-weight:600;margin-top:16px;transition:color .15s}
-.link-btn:hover{color:var(--text)}
-.field{display:block;margin-bottom:16px}
-.field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;margin-bottom:8px}
-.field-label small{color:var(--text-3);font-weight:500;font-size:12px}
-.input{width:100%;height:46px;padding:0 14px;background:var(--surface-2);border:1.5px solid transparent;border-radius:var(--r-sm);outline:none;transition:border-color .15s,background .15s}
-textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;line-height:1.45}
-.input:hover{background:var(--surface-3)}
-.input:focus{border-color:var(--text-3);background:var(--surface-2)}
-.input::placeholder{color:var(--text-3)}
+.link-btn{color:var(--ink-2);font-size:14px;font-weight:600;margin-top:14px;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:var(--ink)}
+.field{display:block;margin-bottom:18px}
+.field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:8px}
+.field-label small{color:var(--ink-3);font-weight:400;font-size:13px}
+.input{width:100%;height:48px;padding:0 14px;background:var(--wash);border:1.5px solid transparent;border-radius:12px;outline:none;transition:border-color .15s,background .15s}
+textarea.input{height:auto;min-height:120px;padding:12px 14px;resize:vertical}
+.input:hover{background:var(--wash-2)}
+.input:focus{border-color:var(--ink);background:var(--paper)}
+.input::placeholder{color:var(--ink-3)}
+.message{margin:0 0 14px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.message:empty{margin:0}
+.message.error{color:var(--danger)}
+.message.success{color:var(--ok)}
+.progress{height:6px;background:var(--wash-2);border-radius:3px;overflow:hidden;margin:4px 0 12px}
+.progress div{height:100%;width:0;background:var(--sun-2);border-radius:3px;transition:width .25s ease}
 
 /* Avatars */
-.av{display:grid;place-items:center;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#3a3a3a,#1f1f1f);font-weight:800;text-transform:uppercase;flex-shrink:0;overflow:hidden;color:#fff}
+.av{display:grid;place-items:center;border-radius:50%;object-fit:cover;background:var(--wash-2);color:var(--ink-2);font-weight:700;text-transform:uppercase;flex-shrink:0;overflow:hidden}
 .av.sm{width:28px;height:28px;font-size:11px}
 .av.md{width:36px;height:36px;font-size:14px}
 .av.lg{width:96px;height:96px;font-size:34px}
-.av.xl{width:40px;height:40px;font-size:15px;border:1.5px solid #fff}
+.av.xl{width:40px;height:40px;font-size:15px;box-shadow:0 0 0 2px #fff}
 .av.nav{width:26px;height:26px;font-size:11px}
 
-/* Top bar */
-.topbar{
-  position:fixed;top:0;left:0;right:0;
-  height:calc(60px + env(safe-area-inset-top));
-  padding:env(safe-area-inset-top) 12px 0 20px;
-  display:flex;align-items:center;justify-content:space-between;
-  z-index:16;pointer-events:none;
-}
+/* Navigation: tab bar on phones, sidebar on desktop */
+.nav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid var(--line);z-index:20;transition:background .2s,border-color .2s}
+.brand{display:none;align-items:center;gap:10px;text-decoration:none}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--sun);display:grid;place-items:center}
+.brand .mark svg{width:15px;height:15px;fill:var(--ink);margin-left:2px}
+.brand .word{font:800 27px/1 var(--display);letter-spacing:-.04em}
+.nav-items{height:100%;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.nav-item{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-3);font-size:11px;font-weight:600;text-decoration:none;transition:color .15s}
+.nav-item svg.i{width:24px;height:24px}
+.nav-item:hover,.nav-item.active{color:var(--ink)}
+.nav-item.active span:last-child{font-weight:700}
+.upload-mark{width:46px;height:32px;border-radius:11px;background:var(--sun);color:var(--ink);display:grid;place-items:center;transition:transform .15s var(--ease),background .15s}
+.upload-mark svg.i{width:18px;height:18px}
+.nav-upload:hover .upload-mark{background:var(--sun-2)}
+.nav-upload:active .upload-mark{transform:scale(.94)}
+.nav-upload>span:last-child{display:none}
+.nav-signin{display:none}
+body[data-page=feed] .nav{background:#000;border-color:rgba(255,255,255,.12)}
+body[data-page=feed] .nav-item{color:rgba(255,255,255,.55)}
+body[data-page=feed] .nav-item:hover,body[data-page=feed] .nav-item.active{color:#fff}
+
+/* Feed: a black stage for the video */
+.page-feed.off{visibility:hidden;pointer-events:none}
+.topbar{position:fixed;top:0;left:var(--side);right:0;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;justify-content:flex-end;z-index:16;pointer-events:none}
 .topbar>*{pointer-events:auto}
-.brand{display:inline-flex;align-items:center;color:#fff;text-decoration:none}
-.brand .word{font:800 24px/1 var(--font);letter-spacing:-.05em;text-shadow:-1.5px -1px 0 var(--cyan),1.5px 1px 0 var(--brand)}
-.top-tabs{position:absolute;left:calc(50% + var(--side) / 2);transform:translateX(-50%);display:flex;align-items:center;gap:22px}
-.top-tab{position:relative;padding:8px 0;font-size:17px;font-weight:700;color:rgba(255,255,255,.62);text-shadow:0 1px 4px rgba(0,0,0,.5);transition:color .15s}
-.top-tab:hover{color:rgba(255,255,255,.9)}
-.top-tab.active{color:#fff}
-.top-tab::after{content:"";position:absolute;left:50%;bottom:0;width:24px;height:3px;transform:translateX(-50%) scaleX(0);border-radius:2px;background:#fff;transition:transform .25s var(--ease)}
-.top-tab.active::after{transform:translateX(-50%) scaleX(1)}
-.top-actions{display:flex;align-items:center;gap:2px}
-.top-btn{width:42px;height:42px;display:grid;place-items:center;color:#fff;border-radius:50%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));transition:background .15s,transform .12s var(--ease)}
-.top-btn:hover{background:rgba(255,255,255,.1)}
-.top-btn:active{transform:scale(.9)}
+.top-tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:24px}
+.top-tab{position:relative;padding:8px 0;font-size:16px;font-weight:600;color:rgba(255,255,255,.6);text-shadow:0 1px 4px rgba(0,0,0,.5);transition:color .15s}
+.top-tab:hover{color:#fff}
+.top-tab.active{color:#fff;font-weight:700}
+.top-tab::after{content:"";position:absolute;left:50%;bottom:0;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:var(--sun);transform:scaleX(0);transition:transform .25s var(--ease)}
+.top-tab.active::after{transform:scaleX(1)}
+.top-actions{display:flex;gap:2px}
+.top-btn{width:42px;height:42px;display:grid;place-items:center;color:#fff;border-radius:50%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));transition:background .15s}
+.top-btn:hover{background:rgba(255,255,255,.12)}
 .top-btn svg.i{width:22px;height:22px}
 
-/* Navigation: bottom bar on phones, sidebar on wide screens */
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom);background:#000;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;z-index:14}
-.nav-btn{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:rgba(255,255,255,.55);font-size:10px;font-weight:700;transition:color .15s,background .15s,transform .12s var(--ease)}
-.nav-btn:hover{color:#fff}
-.nav-btn:active{transform:scale(.93)}
-.nav-btn.active{color:#fff}
-.nav-btn svg.i{width:24px;height:24px}
-.nav-text{display:none}
-.nav-create{position:relative;width:46px;height:30px;border-radius:9px;background:#fff;color:#000;display:grid;place-items:center;box-shadow:-3.5px 0 0 var(--cyan),3.5px 0 0 var(--brand);transition:transform .16s var(--ease)}
-.nav-btn:hover .nav-create{transform:scale(1.06)}
-.nav-btn:active .nav-create{transform:scale(.94)}
-.nav-create svg.i{width:18px;height:18px}
-
-.account{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
-.menu{position:absolute;bottom:calc(100% + 10px);right:10px;width:240px;background:var(--surface-2);border-radius:var(--r-md);padding:6px;box-shadow:0 18px 48px rgba(0,0,0,.7);transform-origin:bottom right;animation:menuIn .16s var(--ease);z-index:20}
-@keyframes menuIn{from{opacity:0;transform:translateY(6px) scale(.97)}}
-.menu-head{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
-.menu-head small{display:block;color:var(--text-3);font-size:12px}
-.menu-head div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
-.menu button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:var(--r-sm);color:var(--text);text-align:left;font-size:14px;font-weight:600;transition:background .12s}
-.menu button:hover{background:var(--surface-3)}
-.menu svg.i{width:18px;height:18px;color:var(--text-2)}
-
-/* Progress bar */
 .seek{position:fixed;left:var(--side);right:0;bottom:calc(var(--nav-h) - 8px);height:16px;z-index:15;cursor:pointer;touch-action:none}
 .seek::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:rgba(255,255,255,.2);transition:height .12s,margin .12s}
 .seek i{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;width:0;background:#fff;transition:width .18s linear,height .12s,margin .12s}
@@ -146,244 +135,254 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;lin
 .seek:hover i::after,.seek.dragging i::after{opacity:1}
 .seek.dragging i{transition:none}
 
-/* Feed */
-#feed{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
+#feed{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;overflow-x:hidden;background:#000;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
 #feed::-webkit-scrollbar{display:none}
-
-.short{--ar:.5625;position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;gap:18px;padding:20px 0;background:#000;overflow:hidden}
-
-.player{position:relative;height:100%;width:auto;max-width:calc(100vw - var(--side) - 220px);max-height:100%;aspect-ratio:var(--ar);background:#111;flex-shrink:0;overflow:hidden;cursor:pointer;touch-action:manipulation;border-radius:var(--r-lg)}
+.short{--ar:.5625;position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;gap:20px;padding:20px 0;background:#000;overflow:hidden;color:#fff}
+.player{position:relative;height:100%;width:auto;max-width:calc(100vw - var(--side) - 230px);max-height:100%;aspect-ratio:var(--ar);background:#0a0a0a;flex-shrink:0;overflow:hidden;cursor:pointer;touch-action:manipulation;border-radius:20px}
 .player video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.player::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 14%,transparent 58%,rgba(0,0,0,.72) 100%)}
-.short.loading .player::before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:32px;height:32px;margin:-16px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:videoSpin .7s linear infinite,spinIn .2s .4s both;pointer-events:none}
-.short.video-error .player::before{content:"Video unavailable · tap to retry";position:absolute;z-index:2;inset:0;display:grid;place-items:center;color:var(--text-2);font-size:14px;font-weight:600;background:#0d0d0d}
-@keyframes videoSpin{to{transform:rotate(360deg)}}
-@keyframes spinIn{from{opacity:0}to{opacity:1}}
+.player::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 14%,transparent 60%,rgba(0,0,0,.7) 100%)}
+.short.loading .player::before{content:"";position:absolute;z-index:2;left:50%;top:50%;width:30px;height:30px;margin:-15px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite,appear .2s .4s both;pointer-events:none}
+.short.video-error .player::before{content:"This video didn't load. Tap to try again.";position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:rgba(255,255,255,.75);font-size:14px;background:#0a0a0a}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes appear{from{opacity:0}}
 
-/* Caption, overlaid on the video */
-.short-info{position:absolute;left:16px;right:16px;bottom:18px;z-index:4;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.short-info{position:absolute;left:18px;right:18px;bottom:18px;z-index:4;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .uploader{display:flex;align-items:center;gap:10px;margin-bottom:8px;pointer-events:auto;flex-wrap:wrap}
-.uploader-user{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:16px;text-shadow:inherit;transition:opacity .15s}
+.uploader-user{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:16px;text-shadow:inherit}
 .uploader-user:hover span{text-decoration:underline;text-underline-offset:3px}
-.follow-btn{height:28px;padding:0 14px;border-radius:6px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;text-shadow:none;transition:background .15s,transform .12s var(--ease)}
-.follow-btn:hover{background:var(--brand-hover)}
+.follow-btn{height:30px;padding:0 14px;border-radius:9px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;text-shadow:none;transition:background .15s,transform .12s var(--ease)}
+.follow-btn:hover{background:var(--sun)}
 .follow-btn:active{transform:scale(.94)}
-.follow-btn.following{background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.follow-btn.following:hover{background:rgba(255,255,255,.28)}
-.short-title{font-size:15px;font-weight:600;line-height:1.4;margin:0 0 2px;color:#fff;overflow-wrap:anywhere}
-.short-description{font-size:14px;font-weight:500;color:rgba(255,255,255,.85);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-
-.play-state{position:absolute;top:50%;left:50%;width:76px;height:76px;margin:-38px 0 0 -38px;display:grid;place-items:center;opacity:0;transform:scale(1.25);transition:opacity .18s,transform .22s var(--ease);pointer-events:none;z-index:3}
-.play-state svg{width:64px;height:64px;fill:rgba(255,255,255,.88);filter:drop-shadow(0 2px 12px rgba(0,0,0,.4))}
+.follow-btn.following{background:rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.short-title{font-size:15px;font-weight:600;line-height:1.4;margin:0 0 2px;overflow-wrap:anywhere}
+.short-description{font-size:14px;color:rgba(255,255,255,.82);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.play-state{position:absolute;top:50%;left:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;opacity:0;transform:scale(1.2);transition:opacity .18s,transform .22s var(--ease);pointer-events:none;z-index:3}
+.play-state svg{width:30px;height:30px;fill:#fff;margin-left:4px}
 .short.paused .play-state{opacity:1;transform:scale(1)}
-
-.burst{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;z-index:5;pointer-events:none;color:var(--like);animation:burst .7s var(--ease) forwards}
-.burst svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 6px 20px rgba(254,44,85,.45))}
-@keyframes burst{0%{transform:scale(.3) rotate(-14deg);opacity:0}25%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:translateY(-40px) scale(1.3);opacity:0}}
-
-.speed-badge{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff;font-size:14px;font-weight:800;padding:5px 12px;border-radius:999px;z-index:6;pointer-events:none}
-.seek-hint{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:800;z-index:6;pointer-events:none;animation:seekHint .7s ease forwards}
+.burst{position:absolute;width:100px;height:100px;margin:-50px 0 0 -50px;z-index:5;pointer-events:none;color:var(--heart);animation:burst .7s var(--ease) forwards}
+.burst svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+@keyframes burst{0%{transform:scale(.3) rotate(-12deg);opacity:0}25%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:translateY(-36px) scale(1.25);opacity:0}}
+.speed-badge{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;z-index:6;pointer-events:none}
+.seek-hint{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;font-weight:700;z-index:6;pointer-events:none;animation:seekHint .7s ease forwards}
 .seek-hint.left{left:10%}
 .seek-hint.right{right:10%}
 @keyframes seekHint{0%{opacity:0;transform:translateY(-50%) scale(.9)}15%{opacity:1;transform:translateY(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 
-/* Action rail: beside the video on wide screens */
-.actions{position:relative;align-self:flex-end;margin-bottom:6px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px}
-.action{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px;color:var(--text-2);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
-.action-icon{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface-2);color:#fff;transition:background .15s,transform .16s var(--ease)}
+.actions{position:relative;align-self:flex-end;margin-bottom:4px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px}
+.action{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px;color:rgba(255,255,255,.8);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.action-icon{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;transition:background .15s,transform .16s var(--ease)}
 .action-icon svg.i{width:24px;height:24px}
-.action:hover .action-icon{background:var(--surface-3)}
+.action:hover .action-icon{background:rgba(255,255,255,.18)}
 .action:active .action-icon{transform:scale(.88)}
 .action .on{display:none}
-.action.liked .on{display:block;color:var(--like);animation:heartPop .38s cubic-bezier(.175,.885,.32,1.275)}
+.action.liked .on{display:block;color:var(--heart);animation:pop .38s cubic-bezier(.175,.885,.32,1.275)}
 .action.liked .off{display:none}
-.action.saved .on{display:block;color:var(--save);animation:heartPop .38s cubic-bezier(.175,.885,.32,1.275)}
+.action.saved .on{display:block;color:var(--sun);animation:pop .38s cubic-bezier(.175,.885,.32,1.275)}
 .action.saved .off{display:none}
 .count.bump,.comment-count.bump{animation:countBump .3s var(--ease)}
 @keyframes countBump{40%{transform:translateY(-3px)}}
-.ring-burst{position:absolute;inset:0;border-radius:50%;border:2px solid var(--like);pointer-events:none;animation:ringExpand .46s var(--ease) forwards}
-@keyframes heartPop{0%{transform:scale(.5)}50%{transform:scale(1.3)}80%{transform:scale(.95)}100%{transform:scale(1)}}
-@keyframes ringExpand{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.ring-burst{position:absolute;inset:0;border-radius:50%;border:2px solid var(--heart);pointer-events:none;animation:ring .46s var(--ease) forwards}
+@keyframes pop{0%{transform:scale(.5)}50%{transform:scale(1.3)}80%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}
 
-.unmute-pill{position:fixed;top:calc(66px + env(safe-area-inset-top));left:calc(50% + var(--side) / 2);transform:translate(-50%,-8px);z-index:13;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 13px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--ease)}
+.unmute-pill{position:fixed;top:calc(66px + env(safe-area-inset-top));left:calc(50% + var(--side) / 2);transform:translate(-50%,-8px);z-index:13;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 13px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--ease)}
 .unmute-pill.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .unmute-pill svg.i{width:17px;height:17px}
-
-.swipe-hint{position:fixed;left:50%;bottom:calc(var(--nav-h) + 140px);transform:translateX(-50%);z-index:13;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .35s}
+.swipe-hint{position:fixed;left:50%;bottom:calc(var(--nav-h) + 140px);transform:translateX(-50%);z-index:13;display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .35s}
 .swipe-hint.show{opacity:1}
 .swipe-hint svg{width:26px;height:26px;animation:nudge 1.3s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(5px);opacity:.45}50%{transform:translateY(-4px);opacity:1}}
-
-.pager{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:13;display:flex;flex-direction:column;gap:12px;transition:right .22s var(--ease)}
-.pager button{width:48px;height:48px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:#fff;transition:background .15s,opacity .15s,transform .12s var(--ease)}
-.pager button:hover:not(:disabled){background:var(--surface-3)}
+.pager{position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:13;display:flex;flex-direction:column;gap:12px;transition:right .22s var(--ease)}
+.pager button{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;color:#fff;transition:background .15s,opacity .15s,transform .12s var(--ease)}
+.pager button:hover:not(:disabled){background:rgba(255,255,255,.18)}
 .pager button:active:not(:disabled){transform:scale(.92)}
 .pager button:disabled{opacity:.3}
 .pager svg.i{width:22px;height:22px}
 
-/* Empty & loading */
-.state{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
-.state-inner{max-width:340px;animation:rise .3s var(--ease)}
-.state-icon{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;color:#fff}
-.state-icon svg.i{width:32px;height:32px}
-.state h2{margin:0 0 8px;font:800 24px/1.2 var(--font);letter-spacing:-.03em}
-.state p{margin:0 0 22px;color:var(--text-2)}
-.skeleton{height:calc(100% - 40px);max-height:900px;aspect-ratio:9/16;border-radius:var(--r-lg);background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.state{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;background:#000;color:#fff}
+.state-inner{max-width:340px}
+.state-icon{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:var(--sun);display:grid;place-items:center;color:var(--ink)}
+.state-icon svg.i{width:28px;height:28px}
+.state h2{margin:0 0 8px;font:700 26px/1.15 var(--display);letter-spacing:-.02em}
+.state p{margin:0 0 22px;color:rgba(255,255,255,.7)}
+.state .btn-primary{background:#fff;color:var(--ink)}
+.state .btn-primary:hover{background:var(--sun)}
+.skeleton{height:calc(100% - 40px);max-height:900px;aspect-ratio:9/16;border-radius:20px;background:linear-gradient(100deg,#111 30%,#1c1c1c 50%,#111 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
 
-/* Dialogs: centered on wide screens, bottom sheets on phones */
-.overlay{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;animation:fade .18s ease}
-.overlay.open{display:flex}
-@keyframes fade{from{opacity:0}}
-.dialog{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);border-radius:var(--r-lg);padding:28px 24px 24px;box-shadow:0 30px 90px rgba(0,0,0,.8);animation:rise .26s var(--ease);outline:none;scrollbar-width:thin}
-@keyframes rise{from{transform:translateY(12px) scale(.98);opacity:0}}
-.dialog h2{margin:0;font:800 22px/1.2 var(--font);letter-spacing:-.03em}
-.dialog .sub{margin:6px 0 22px;color:var(--text-2);font-size:14px;font-weight:500}
-.dialog-close{position:absolute;top:18px;right:18px}
-.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:22px}
-.tabs button{position:relative;padding:10px 0 12px;color:var(--text-3);font-weight:700;font-size:15px;transition:color .15s}
-.tabs button:hover{color:var(--text-2)}
-.tabs button[aria-selected="true"]{color:var(--text)}
-.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#fff}
-.dropzone{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 16px;border:2px dashed var(--line-2);border-radius:var(--r-md);text-align:center;color:var(--text-2);transition:border-color .15s,background .15s}
-.dropzone>svg.i{width:26px!important;height:26px!important;padding:14px;box-sizing:content-box;border-radius:50%;background:var(--brand);color:#fff;margin-bottom:4px}
-.dropzone:hover,.dropzone.drag{border-color:var(--brand);background:rgba(254,44,85,.06)}
-.dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.dropzone strong{color:var(--text);font-weight:800}
-.dropzone small{color:var(--text-3);font-size:12px}
-.dropzone .file-name{color:var(--text);font-weight:700;overflow-wrap:anywhere}
-.message{margin:14px 0 0;font-size:14px;font-weight:600;color:var(--text-2);min-height:1px}
-.message.error{color:var(--danger)}
-.message.success{color:var(--ok)}
-.progress{height:6px;background:var(--surface-3);border-radius:3px;overflow:hidden;margin-top:16px}
-.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--brand));border-radius:3px;transition:width .25s ease}
+/* Content pages */
+.page-doc{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;background:var(--paper);z-index:5}
+.doc{max-width:1080px;margin:0 auto;padding:56px 48px 72px}
+.doc-narrow{max-width:560px}
+.doc-title{margin:0 0 8px;font:800 46px/1.02 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+.doc-lede{margin:0 0 32px;color:var(--ink-2);font-size:16px;max-width:60ch}
+.grid-heading{margin:36px 0 16px;font:700 20px/1.2 var(--display);letter-spacing:-.01em}
+.grid-note{grid-column:1/-1;margin:8px 0;color:var(--ink-3);font-size:15px}
 
-/* Search */
-.search-dialog{width:min(560px,100%);padding:0;align-self:flex-start;margin-top:10vh}
-.search-bar{display:flex;align-items:center;gap:10px;margin:14px;padding:0 6px 0 14px;height:48px;border-radius:999px;background:var(--surface-2);color:var(--text-3);transition:box-shadow .15s}
-.search-bar:focus-within{box-shadow:0 0 0 1.5px var(--text-3)}
-.search-bar input{flex:1;min-width:0;height:100%;background:none;border:0;outline:none;font-size:16px;font-weight:600;color:var(--text)}
-.search-bar input::placeholder{color:var(--text-3);font-weight:500}
-.search-bar .icon-btn{width:34px;height:34px;background:transparent}
-#searchResults{max-height:min(460px,60vh);overflow:auto;padding:0 8px 10px}
-.search-label{padding:8px 10px 6px;font-size:13px;font-weight:800;color:var(--text-2)}
-.result{width:100%;display:flex;align-items:center;gap:14px;padding:8px;border-radius:var(--r-md);text-align:left;transition:background .12s}
-.result:hover,.result:focus-visible{background:var(--surface-2);outline:none}
-.result-thumb{width:48px;height:64px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;color:var(--text-3);flex-shrink:0;overflow:hidden}
-.result-thumb img{width:100%;height:100%;object-fit:cover}
-.result-thumb svg{width:14px;height:14px;fill:currentColor}
-.result-title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.result-sub{font-size:13px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.result-body{min-width:0}
-.search-empty{padding:32px 16px;text-align:center;color:var(--text-3);font-weight:600}
-.details-desc{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-2);margin:16px 0 0}
-.details-meta{margin-top:6px;color:var(--text-3);font-size:14px;font-weight:600}
-.details-actions{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+.search-field{display:flex;align-items:center;gap:12px;height:58px;margin:24px 0 8px;padding:0 18px;border-radius:16px;background:var(--wash);border:1.5px solid transparent;color:var(--ink-3);cursor:text;transition:border-color .15s,background .15s}
+.search-field:focus-within{border-color:var(--ink);background:var(--paper);color:var(--ink)}
+.search-field svg.i{width:22px;height:22px}
+.search-field input{flex:1;min-width:0;height:100%;background:none;border:0;outline:none;font-size:17px;font-weight:500;color:var(--ink);-webkit-appearance:none}
+.search-field input::placeholder{color:var(--ink-3);font-weight:400}
+.creators{display:flex;gap:20px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.creator{display:flex;flex-direction:column;align-items:center;gap:8px;width:92px;flex-shrink:0;font-size:13px;font-weight:600;text-align:center}
+.creator span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.creator .av.lg{width:76px;height:76px;font-size:26px;transition:transform .15s var(--ease)}
+.creator:hover .av{transform:scale(1.04)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:28px 16px}
+.result{display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}
+.result-thumb{display:block;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--wash);margin-bottom:4px}
+.result-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s var(--ease)}
+.result:hover .result-thumb img{transform:scale(1.04)}
+.result-title{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.result-sub{display:flex;gap:10px;font-size:13px;color:var(--ink-3);min-width:0}
+.result-sub span{flex-shrink:0}
 
-/* Comments */
-#commentsModal h2{font-size:16px;text-align:center}
-#commentsModal .dialog{padding-top:20px}
-#commentsModal .dialog-close{top:12px;right:12px;width:32px;height:32px}
-.comment-list{max-height:50vh;overflow:auto;margin:14px -4px 12px;padding:0 4px}
-.comment{display:flex;gap:12px;padding:10px 0;animation:fade .25s ease}
-.comment-body{min-width:0;flex:1}
-.comment-head{font-size:13px;color:var(--text-3);font-weight:500}
-.comment-head b{display:block;color:var(--text-2);font-weight:700;margin-bottom:2px}
-.comment-text{overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px;color:var(--text);margin-top:2px}
-.comment-del{color:var(--text-3);font-size:13px;font-weight:600}
-.comment-del:hover{color:var(--danger)}
-.comment-form{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
-.comment-form .input{flex:1;border-radius:999px;height:44px}
-.comment-form .btn{height:44px;border-radius:999px;padding:0 18px}
+.profile-head{display:flex;align-items:center;gap:32px;padding-bottom:12px}
+.profile-head .av.lg{width:128px;height:128px;font-size:46px}
+.profile-id{min-width:0}
+.profile-id .doc-title{font-size:40px;margin:0}
+.profile-stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;color:var(--ink-2);font-size:15px}
+.profile-stats b{color:var(--ink);font-weight:700}
+.profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.profile-actions:empty{display:none}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+.video-tile{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--wash);cursor:pointer}
+.video-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s var(--ease)}
+.video-tile:hover img{transform:scale(1.04)}
+.video-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.tile-title{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;color:#fff;font-size:13px;font-weight:600;line-height:1.3;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* Profiles */
-.profile-row{display:flex;align-items:center;gap:16px;margin-bottom:22px}
-#userProfileModal .dialog{padding-top:36px}
-#userProfileModal .profile-row{flex-direction:column;text-align:center;gap:12px;margin-bottom:16px}
-#userProfileModal #userProfileName{font-size:22px!important;margin-top:4px}
-#userProfileModal .details-meta{font-size:15px;color:var(--text-2)}
-#userProfileActions{justify-content:center}
-#userProfileActions .btn{min-width:150px}
+.upload-layout{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:48px;align-items:start}
+.dropzone{position:relative;aspect-ratio:9/16;border-radius:22px;border:2px dashed var(--wash-2);background:var(--wash);display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--ink-2);transition:border-color .15s,background .15s}
+.dropzone:hover,.dropzone.drag{border-color:var(--ink);background:var(--paper)}
+.dropzone:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.dropzone input{position:absolute;inset:0;z-index:3;opacity:0;cursor:pointer}
+.dropzone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.drop-empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px}
+.drop-icon{width:60px;height:60px;border-radius:18px;background:var(--sun);color:var(--ink);display:grid;place-items:center}
+.drop-icon svg.i{width:26px;height:26px}
+.dropzone strong{color:var(--ink);font-weight:700}
+.dropzone.has-file{border:0}
+.dropzone.has-file .drop-empty{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;padding:10px 14px;border-radius:12px;background:rgba(21,23,28,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;align-items:flex-start;text-align:left}
+.dropzone.has-file .drop-icon{display:none}
+.file-name{display:block;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dropzone.has-file small{color:rgba(255,255,255,.7);font-size:12px}
+#dropLabel{min-width:0;max-width:100%}
+
+.profile-row{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.signout{margin-top:10px}
 .btn-file{position:relative}
 
-.report-option{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-md);background:var(--surface-2);margin-bottom:8px;cursor:pointer;font-weight:600;transition:background .15s,box-shadow .15s}
-.report-option:hover{background:var(--surface-3)}
-.report-option:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--brand)}
-.report-option input{accent-color:var(--brand);width:18px;height:18px;margin:0}
+/* Panels that stay as dialogs: sign-in, details, report, comments */
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(15,16,20,.5);display:none;align-items:center;justify-content:center;padding:16px;animation:fade .18s ease}
+.overlay.open{display:flex}
+@keyframes fade{from{opacity:0}}
+.dialog{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:22px;padding:30px 26px 26px;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:rise .26s var(--ease);outline:none}
+@keyframes rise{from{transform:translateY(12px);opacity:0}}
+.dialog h2{margin:0;font:700 26px/1.15 var(--display);letter-spacing:-.025em}
+.dialog .sub{margin:6px 0 22px;color:var(--ink-2);font-size:15px}
+.dialog-close{position:absolute;top:18px;right:18px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.tabs button{position:relative;padding:10px 0 12px;color:var(--ink-3);font-weight:600;transition:color .15s}
+.tabs button:hover{color:var(--ink-2)}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
+#authForm .message{margin-top:14px}
+.details-desc{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2);margin:16px 0 0}
+.details-meta{margin-top:6px;color:var(--ink-3);font-size:14px}
+.details-actions{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+.search-empty{padding:28px 0;text-align:center;color:var(--ink-3)}
+.report-option{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--wash);margin-bottom:8px;cursor:pointer;font-weight:500;border:1.5px solid transparent;transition:background .15s,border-color .15s}
+.report-option:hover{background:var(--wash-2)}
+.report-option:has(input:checked){border-color:var(--ink);background:var(--paper)}
+.report-option input{accent-color:var(--ink);width:18px;height:18px;margin:0}
 
-.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:20px -24px -24px;border-top:1px solid var(--line);padding-top:2px}
-.video-grid .search-empty{grid-column:1/-1}
-.video-tile{aspect-ratio:3/4;background:var(--surface-2);position:relative;overflow:hidden;cursor:pointer;border:0;padding:0;transition:opacity .15s}
-.video-tile:hover{opacity:.85}
-.video-tile img{width:100%;height:100%;object-fit:cover;display:block}
-.video-tile .placeholder{display:grid;place-items:center;height:100%;color:var(--text-3)}
-.video-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.5) 100%);pointer-events:none}
+#commentsModal h2{font-size:18px}
+.comment-list{max-height:50vh;overflow:auto;margin:16px -4px 12px;padding:0 4px}
+.comment{display:flex;gap:12px;padding:10px 0}
+.comment-body{min-width:0;flex:1}
+.comment-head{font-size:13px;color:var(--ink-3)}
+.comment-head b{color:var(--ink);font-weight:700;margin-right:8px}
+.comment-text{overflow-wrap:anywhere;white-space:pre-wrap;margin-top:2px}
+.comment-del{color:var(--ink-3);font-size:13px;font-weight:600;margin-left:8px}
+.comment-del:hover{color:var(--danger)}
+.comment-form{display:flex;align-items:center;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.comment-form .input{flex:1;height:46px;border-radius:999px;padding:0 18px}
+.comment-form .btn{border-radius:999px}
 
-.toast{position:fixed;left:calc(50% + var(--side) / 2);bottom:calc(24px + var(--nav-h));transform:translate(-50%,12px) scale(.97);z-index:40;background:rgba(40,40,40,.94);backdrop-filter:blur(12px);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:var(--r-sm);box-shadow:0 14px 36px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .22s,transform .28s var(--ease);max-width:calc(100vw - 32px)}
-.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast{position:fixed;left:calc(50% + var(--side) / 2);bottom:calc(24px + var(--nav-h));transform:translate(-50%,12px);z-index:40;background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:12px 18px;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .22s,transform .28s var(--ease);max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* Wide screens: comments open as a side panel */
+/* Wider screens: video as a card with the buttons beside it; comments as a side panel */
 @media (min-width:721px){
   #commentsModal{background:transparent;justify-content:flex-end;align-items:stretch;padding:0}
   #commentsModal .dialog{width:400px;max-height:none;height:100%;border-radius:0;box-shadow:-1px 0 0 var(--line);display:flex;flex-direction:column;animation:slide .26s var(--ease)}
   #commentsModal .comment-list{flex:1;max-height:none}
   body.panel-open #feed,body.panel-open .topbar,body.panel-open .seek{right:400px}
-  body.panel-open .pager{right:424px}
-  body.panel-open .player{max-width:calc(100vw - var(--side) - 620px)}
+  body.panel-open .pager{right:428px}
+  body.panel-open .player{max-width:calc(100vw - var(--side) - 630px)}
   @keyframes slide{from{transform:translateX(24px);opacity:0}}
   .swipe-hint{display:none}
 }
 
-/* Desktop: left sidebar navigation */
-@media (min-width:1000px){
-  :root{--side:240px;--nav-h:0px}
-  .bottom-nav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:84px 12px 20px;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;gap:4px;z-index:17}
-  .bottom-nav>.nav-btn,.account .nav-btn{flex-direction:row;justify-content:flex-start;gap:14px;height:50px;padding:0 12px;border-radius:var(--r-sm);font-size:17px;font-weight:700;color:var(--text)}
-  .nav-btn:hover{background:var(--surface)}
-  .nav-btn:active{transform:scale(.98)}
-  .bottom-nav>.nav-btn.active{color:var(--brand)}
-  .nav-btn svg.i{width:26px;height:26px}
-  .nav-text{display:inline}
-  .nav-create{width:38px;height:26px;border-radius:7px;margin-right:-2px}
-  .account{height:auto;display:block}
-  .menu{left:0;right:auto;top:calc(100% + 6px);bottom:auto;transform-origin:top left}
-  .topbar{z-index:18}
+/* Desktop: sidebar */
+@media (min-width:900px){
+  :root{--side:232px;--nav-h:0px}
+  .nav,body[data-page=feed] .nav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:26px 14px 20px;background:var(--paper);border:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .brand{display:flex;padding:0 10px}
+  .nav-items{display:flex;flex-direction:column;gap:4px;height:auto;margin-top:34px}
+  .nav-item,body[data-page=feed] .nav-item{flex-direction:row;justify-content:flex-start;gap:14px;height:48px;padding:0 12px;border-radius:12px;color:var(--ink-2);font-size:16px;font-weight:600}
+  .nav-item:hover,body[data-page=feed] .nav-item:hover{background:var(--wash);color:var(--ink)}
+  .nav-item.active,body[data-page=feed] .nav-item.active{background:var(--wash);color:var(--ink)}
+  .nav-item svg.i{width:24px;height:24px}
+  .nav-upload>span:last-child{display:inline}
+  .upload-mark{width:30px;height:30px;border-radius:9px;margin:0 -3px}
+  .upload-mark svg.i{width:16px;height:16px}
+  .nav-signin{display:inline-flex;margin-top:auto}
+  .nav-signin[hidden]{display:none}
 }
 
-/* Phones: full-bleed video, overlaid rail */
+/* Phones: full-bleed video with the buttons over it */
 @media (max-width:720px){
   .short{padding:0;gap:0}
   .player{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0}
   .short-info{left:14px;right:80px;bottom:18px}
-  .actions{position:absolute;right:6px;bottom:16px;margin:0;gap:16px}
+  .actions{position:absolute;right:6px;bottom:14px;margin:0;gap:16px}
   .action{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-  .action-icon{width:44px;height:44px;background:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .action-icon{width:44px;height:44px;background:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
   .action:hover .action-icon{background:none}
-  .action-icon svg.i{width:34px;height:34px}
+  .action-icon svg.i{width:32px;height:32px}
   .pager{display:none}
-  .top-tab{font-size:16px}
-  .brand{visibility:hidden}
-  .overlay{align-items:flex-end;padding:0}
-  .dialog{width:100%;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:30px 18px calc(22px + env(safe-area-inset-bottom));max-height:90dvh}
-  .dialog::before{content:"";position:absolute;top:9px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line-2)}
-  .dialog-close{top:16px;right:14px}
-  @keyframes rise{from{transform:translateY(30px);opacity:.4}}
-  .search-dialog{margin-top:0;align-self:stretch;height:100dvh;max-height:100dvh;border-radius:0;padding-top:env(safe-area-inset-top)}
-  .search-dialog::before{display:none}
-  #searchResults{max-height:none}
-  .video-grid{margin:20px -18px calc(-22px - env(safe-area-inset-bottom))}
   .skeleton{width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
   .state{padding:0}
   .state-inner{padding:32px}
+  .doc{padding:calc(28px + env(safe-area-inset-top)) 18px 40px}
+  .doc-title{font-size:34px}
+  .search-field{height:52px;margin-top:16px}
+  .results{grid-template-columns:repeat(2,1fr);gap:22px 12px}
+  .profile-head{gap:20px}
+  .profile-head .av.lg{width:84px;height:84px;font-size:30px}
+  .profile-id .doc-title{font-size:28px}
+  .profile-stats{gap:4px 16px;font-size:14px}
+  .video-grid{grid-template-columns:repeat(3,1fr);gap:4px}
+  .video-tile{border-radius:8px}
+  .tile-title{display:none}
+  .upload-layout{grid-template-columns:1fr;gap:24px}
+  .dropzone{aspect-ratio:auto;height:min(56vh,480px)}
+  .overlay{align-items:flex-end;padding:0}
+  .dialog{width:100%;border-radius:22px 22px 0 0;padding:32px 18px calc(22px + env(safe-area-inset-bottom));max-height:90dvh}
+  .dialog::before{content:"";position:absolute;top:10px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--wash-2)}
+  @keyframes rise{from{transform:translateY(30px);opacity:.4}}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
-  .short.loading .player::before,.btn.busy::after{animation:videoSpin 1.4s linear infinite!important}
+  .short.loading .player::before,.btn.busy::after{animation:spin 1.4s linear infinite!important}
 }
 </style>
 </head>
 
-<body>
+<body data-page="feed">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-search" viewBox="0 0 256 256"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></symbol>
   <symbol id="i-home" viewBox="0 0 256 256"><path d="M222.14,105.85l-80-80a20,20,0,0,0-28.28,0l-80,80A19.86,19.86,0,0,0,28,120v96a12,12,0,0,0,12,12h64a12,12,0,0,0,12-12V164h24v52a12,12,0,0,0,12,12h64a12,12,0,0,0,12-12V120A19.86,19.86,0,0,0,222.14,105.85ZM204,204H164V152a12,12,0,0,0-12-12H104a12,12,0,0,0-12,12v52H52V121.65l76-76,76,76Z"/></symbol>
@@ -408,12 +407,23 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;lin
   <symbol id="i-block" viewBox="0 0 256 256"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm84,108a83.6,83.6,0,0,1-16.75,50.28L77.72,60.75A84,84,0,0,1,212,128ZM44,128A83.6,83.6,0,0,1,60.75,77.72L178.28,195.25A84,84,0,0,1,44,128Z"/></symbol>
   <symbol id="i-chev-up" viewBox="0 0 256 256"><path d="M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z"/></symbol>
   <symbol id="i-chev-down" viewBox="0 0 256 256"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol>
+  <symbol id="i-saved" viewBox="0 0 256 256"><path d="M184,28H72A20,20,0,0,0,52,48V224a12,12,0,0,0,18.36,10.18l57.63-36,57.65,36A12,12,0,0,0,204,224V48A20,20,0,0,0,184,28Zm-4,174.35-45.65-28.53a12,12,0,0,0-12.72,0L76,202.35V52H180Z"/></symbol>
 </svg>
 
+<aside class="nav" aria-label="Primary">
+  <a class="brand" href="#/" aria-label="myfyp home"><span class="mark"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></svg></span><span class="word">myfyp</span></a>
+  <nav class="nav-items">
+    <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
+    <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></a>
+    <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
+    <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
+    <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Profile</span></a>
+  </nav>
+  <button class="btn btn-primary nav-signin" id="navSignIn" onclick="openAuth()">Sign in</button>
+</aside>
+
+<div class="page page-feed" data-page="feed">
 <header class="topbar">
-  <a class="brand" href="./" onclick="event.preventDefault();goHome()" aria-label="myfyp home">
-    <span class="word">myfyp</span>
-  </a>
   <div class="top-tabs" role="tablist" aria-label="Feed">
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
     <button class="top-tab" id="tabFollowing" role="tab" aria-selected="false" onclick="setFeedMode('following')">Following</button>
@@ -446,35 +456,83 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;lin
     <button class="btn btn-primary" onclick="openUpload()"><svg class="i"><use href="#i-plus"/></svg>Upload a video</button>
   </div>
 </div>
+</div>
 
-<nav class="bottom-nav" aria-label="Primary">
-  <button class="nav-btn active" onclick="goHome()" aria-label="Home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></button>
-  <button class="nav-btn" onclick="openSearch()" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search</span></button>
-  <button class="nav-btn" onclick="openUpload()" aria-label="Upload"><span class="nav-create"><svg class="i"><use href="#i-plus"/></svg></span><span class="nav-text">Upload</span></button>
-  <div class="account" id="accountWrap">
-    <button class="nav-btn" id="avatarBtn" onclick="accountClick(event)" aria-haspopup="menu" aria-label="Account">
-      <span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span>
-      <span id="avatarLabel">Profile</span>
-    </button>
-    <div class="menu" id="accountMenu" role="menu" hidden>
-      <div class="menu-head"><small>Signed in as</small><div id="menuEmail"></div></div>
-      <button role="menuitem" onclick="openSaved()"><svg class="i"><use href="#i-bookmark"/></svg>Bookmarks</button>
-      <button role="menuitem" onclick="openProfile()"><svg class="i"><use href="#i-user"/></svg>Edit profile</button>
-      <button role="menuitem" onclick="signOut()"><svg class="i"><use href="#i-logout"/></svg>Sign out</button>
-    </div>
-  </div>
-</nav>
-
-<div class="overlay" id="searchModal" onclick="if(event.target===this)closeSearch()">
-  <div class="dialog search-dialog" role="dialog" aria-label="Search">
-    <div class="search-bar">
+<section class="page page-doc" data-page="search" aria-labelledby="searchTitle" hidden>
+  <div class="doc">
+    <h1 class="doc-title" id="searchTitle">Search</h1>
+    <label class="search-field">
       <svg class="i"><use href="#i-search"/></svg>
-      <input id="searchInput" placeholder="Search videos by title or description" oninput="searchVideos()" autocomplete="off" aria-label="Search videos">
-      <button class="icon-btn" onclick="closeSearch()" aria-label="Close search"><svg class="i"><use href="#i-x"/></svg></button>
-    </div>
+      <input id="searchInput" type="search" placeholder="Titles, captions or usernames" oninput="searchVideos()" autocomplete="off" aria-label="Search myfyp">
+    </label>
+    <div id="searchCreators"></div>
     <div id="searchResults"></div>
   </div>
-</div>
+</section>
+
+<section class="page page-doc" data-page="upload" aria-labelledby="uploadTitle" hidden>
+  <div class="doc">
+    <h1 class="doc-title" id="uploadTitle">Upload</h1>
+    <p class="doc-lede">Vertical videos fill the screen best. MP4, WebM or MOV, up to 100 MB.</p>
+    <form id="uploadForm" class="upload-layout">
+      <div class="dropzone" id="dropzone">
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required aria-label="Video file">
+        <video id="uploadPreview" muted loop playsinline hidden></video>
+        <div class="drop-empty">
+          <span class="drop-icon"><svg class="i"><use href="#i-upload"/></svg></span>
+          <div id="dropLabel"><strong>Choose a video</strong> or drop it here</div>
+        </div>
+      </div>
+      <div class="upload-fields">
+        <label class="field"><span class="field-label">Title <small id="titleCount">0 / 160</small></span><input class="input" id="title" maxlength="160" required placeholder="What's this video about?"></label>
+        <label class="field"><span class="field-label">Description <small>Optional</small></span><textarea class="input" id="description" maxlength="5000" placeholder="Add more detail, credits or hashtags"></textarea></label>
+        <div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+        <p class="message" id="uploadStatus" role="status"></p>
+        <button class="btn btn-primary btn-block" id="uploadButton" disabled>Publish</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="page page-doc" data-page="saved" aria-labelledby="savedTitle" hidden>
+  <div class="doc">
+    <h1 class="doc-title" id="savedTitle">Saved</h1>
+    <p class="doc-lede">Videos you bookmarked, newest first.</p>
+    <div class="video-grid" id="savedGrid"></div>
+  </div>
+</section>
+
+<section class="page page-doc" data-page="profile" aria-labelledby="userProfileName" hidden>
+  <div class="doc">
+    <div class="profile-head">
+      <span id="userProfileAvatar"></span>
+      <div class="profile-id">
+        <h1 class="doc-title" id="userProfileName"></h1>
+        <div class="profile-stats" id="userProfileMeta"></div>
+        <div class="profile-actions" id="userProfileActions"></div>
+      </div>
+    </div>
+    <h2 class="grid-heading">Videos</h2>
+    <div class="video-grid" id="userProfileGrid"></div>
+  </div>
+</section>
+
+<section class="page page-doc" data-page="settings" aria-labelledby="profileTitle" hidden>
+  <div class="doc doc-narrow">
+    <h1 class="doc-title" id="profileTitle">Edit profile</h1>
+    <p class="doc-lede">Your photo and username show on your videos and comments.</p>
+    <form id="profileForm">
+      <div class="profile-row">
+        <span id="profilePreview"></span>
+        <label class="btn btn-ghost btn-file">Change photo<input id="avatarFile" type="file" accept="image/*" hidden></label>
+      </div>
+      <label class="field"><span class="field-label">Username <small>3–20 letters, numbers or _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off"></label>
+      <p class="message" id="profileStatus" role="status"></p>
+      <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
+    </form>
+    <button class="btn btn-ghost btn-block signout" onclick="signOut()">Sign out</button>
+  </div>
+</section>
 
 <div class="overlay" id="authModal" onclick="if(event.target===this)closeModal('authModal')">
   <div class="dialog" role="dialog" aria-labelledby="authTitle">
@@ -508,29 +566,6 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;lin
   </div>
 </div>
 
-<div class="overlay" id="uploadModal" onclick="if(event.target===this)closeModal('uploadModal')">
-  <div class="dialog" role="dialog" aria-labelledby="uploadTitle">
-    <button class="icon-btn dialog-close" onclick="closeModal('uploadModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
-    <h2 id="uploadTitle">Upload a video</h2>
-    <p class="sub">Any aspect ratio works: vertical, square or widescreen.</p>
-    <form id="uploadForm">
-      <div class="field">
-        <div class="dropzone" id="dropzone">
-          <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required aria-label="Video file">
-          <svg class="i" style="width:24px;height:24px"><use href="#i-upload"/></svg>
-          <div id="dropLabel"><strong>Choose a file</strong> or drag it here</div>
-          <small>MP4, WebM or MOV · up to 100 MB</small>
-        </div>
-      </div>
-      <label class="field"><span class="field-label">Title <small id="titleCount">0 / 160</small></span><input class="input" id="title" maxlength="160" required placeholder="Add a title"></label>
-      <label class="field"><span class="field-label">Description <small>Optional</small></span><textarea class="input" id="description" maxlength="5000" placeholder="Tell viewers about your video"></textarea></label>
-      <button class="btn btn-primary btn-block" id="uploadButton" disabled>Publish</button>
-    </form>
-    <div class="progress" id="progress" hidden><div id="progressBar"></div></div>
-    <p class="message" id="uploadStatus" role="status"></p>
-  </div>
-</div>
-
 <div class="overlay" id="detailsModal" onclick="if(event.target===this)closeModal('detailsModal')">
   <div class="dialog" role="dialog" aria-labelledby="detailsTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('detailsModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
@@ -550,48 +585,6 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;resize:vertical;lin
       <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment">
       <button class="btn btn-primary">Post</button>
     </form>
-  </div>
-</div>
-
-<div class="overlay" id="profileModal" onclick="if(event.target===this)closeModal('profileModal')">
-  <div class="dialog" role="dialog" aria-labelledby="profileTitle">
-    <button class="icon-btn dialog-close" onclick="closeModal('profileModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
-    <h2 id="profileTitle">Edit profile</h2>
-    <p class="sub">Your photo and username show on your videos and comments.</p>
-    <form id="profileForm">
-      <div class="profile-row">
-        <span id="profilePreview"></span>
-        <label class="btn btn-ghost btn-file">Change photo<input id="avatarFile" type="file" accept="image/*" hidden></label>
-      </div>
-      <label class="field"><span class="field-label">Username <small>3–20 letters, numbers, _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off"></label>
-      <button class="btn btn-primary btn-block" id="profileSave">Save</button>
-    </form>
-    <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="closeModal('profileModal');signOut()">Sign out</button>
-    <p class="message" id="profileStatus" role="status"></p>
-  </div>
-</div>
-
-<div class="overlay" id="userProfileModal" onclick="if(event.target===this)closeModal('userProfileModal')">
-  <div class="dialog" role="dialog" aria-label="Profile">
-    <button class="icon-btn dialog-close" onclick="closeModal('userProfileModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
-    <div class="profile-row">
-      <span id="userProfileAvatar"></span>
-      <div style="min-width:0;flex:1">
-        <h2 id="userProfileName" style="font-size:17px"></h2>
-        <div class="details-meta" id="userProfileMeta"></div>
-      </div>
-    </div>
-    <div id="userProfileActions" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-    <div class="video-grid" id="userProfileGrid"></div>
-  </div>
-</div>
-
-<div class="overlay" id="savedModal" onclick="if(event.target===this)closeModal('savedModal')">
-  <div class="dialog" role="dialog" aria-label="Bookmarks">
-    <button class="icon-btn dialog-close" onclick="closeModal('savedModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
-    <h2>Bookmarks</h2>
-    <p class="sub">Videos you saved.</p>
-    <div class="video-grid" id="savedGrid"></div>
   </div>
 </div>
 
@@ -712,6 +705,50 @@ async function liveVideos(build,finish=q=>q){
   return res;
 }
 
+// ---------- Pages ----------
+// Hash routes: #/ feed, #/search, #/upload, #/saved, #/me, #/u/<user id>, #/settings
+const AUTH_PAGES=new Set(["upload","saved","me","settings"]);
+let routeReady=false;
+function go(hash){if(location.hash===hash)route();else location.hash=hash;}
+function route(){
+  routeReady=true;
+  const m=location.hash.match(/^#\/([a-z]*)\/?(.*)$/)||[];
+  let name=["search","upload","saved","me","u","settings"].includes(m[1])?m[1]:"feed";
+  if(name==="u"&&currentUser&&m[2]===currentUser.id)name="me";
+  if(AUTH_PAGES.has(name)&&!currentUser){
+    history.replaceState(null,"",location.pathname+location.search);
+    name="feed";
+    openAuth();
+    if(m[1]==="upload")setMessage("authMessage","Sign in to upload videos.");
+  }
+  showPage(name==="me"||name==="u"?"profile":name);
+  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===name));
+  if(name==="search")renderSearchPage();
+  else if(name==="upload")renderUploadPage();
+  else if(name==="saved")renderSaved();
+  else if(name==="me")renderProfile(currentUser.id);
+  else if(name==="u")renderProfile(decodeURIComponent(m[2]));
+  else if(name==="settings")renderSettings();
+}
+function showPage(name){
+  const was=document.body.dataset.page;
+  document.body.dataset.page=name;
+  document.querySelectorAll(".page").forEach(p=>{
+    // The feed stays laid out while hidden so its scroll position and video survive.
+    if(p.dataset.page==="feed")p.classList.toggle("off",name!=="feed");
+    else p.hidden=p.dataset.page!==name;
+  });
+  if(name!=="feed"){
+    closeModal("commentsModal");closeModal("detailsModal");
+    if(activeVideo)activeVideo.pause();
+    document.querySelector(`.page[data-page="${name}"]`).scrollTop=0;
+  }else if(was&&was!=="feed"&&activeVideo&&!activeVideo.closest(".short")?.classList.contains("paused")){
+    activeVideo.play().catch(()=>{});
+  }
+  if(name!=="upload")$("uploadPreview").pause();
+}
+window.addEventListener("hashchange",route);
+
 // ---------- Account ----------
 function openAuth(){
   if(currentUser)return;
@@ -719,15 +756,10 @@ function openAuth(){
   openModal("authModal");
   setTimeout(()=>$("email").focus(),50);
 }
-function accountClick(e){if(!currentUser){openAuth();return}toggleMenu(e);}
-function toggleMenu(e){e.stopPropagation();$("accountMenu").hidden=!$("accountMenu").hidden;}
-function closeMenu(){$("accountMenu").hidden=true;}
-document.addEventListener("click",e=>{if(!e.target.closest(".account"))closeMenu();});
-
 async function signOut(){
-  closeMenu();
   if(db)await db.auth.signOut();
   toast("Signed out");
+  go("#/");
 }
 
 function setAuthMode(signUp){
@@ -786,17 +818,15 @@ async function updateAccount(){
     const {data}=await db.auth.getUser();
     currentUser=data?.user||null;
     const uid=currentUser?currentUser.id:null;
+    $("navSignIn").hidden=!!currentUser;
     if(uid!==lastUid){
       lastUid=uid;
       await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks()]);
       updateLikeUI();
+      if(routeReady)route();
     }
-    if(currentUser){
-      $("menuEmail").textContent=currentUser.email||"";
-      renderAvatarBtn();
-    }else{
-      $("avatarIconWrap").innerHTML=icon("user");
-    }
+    if(currentUser)renderAvatarBtn();
+    else $("avatarIconWrap").innerHTML=icon("user");
   }catch{}
 }
 if(db)db.auth.onAuthStateChange(event=>{
@@ -1750,12 +1780,14 @@ async function loadMyLikes(){
 
 // ---------- User profile view ----------
 function tileHTML(v){
-  const poster=posterURL(v);
-  return `<button class="video-tile" onclick="jumpToVideo('${escapeHTML(v.id)}')" aria-label="${escapeHTML(v.title||"Video")}">
-    ${poster?`<img src="${escapeHTML(poster)}" alt="" loading="lazy">`:`<div class="placeholder">${icon("play")}</div>`}
+  return `<button class="video-tile" onclick="jumpToVideo('${escapeHTML(v.id)}')">
+    <img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">
+    <span class="tile-title">${escapeHTML(v.title||"Untitled")}</span>
   </button>`;
 }
-async function openUserProfile(uid){
+const gridNote=text=>`<p class="grid-note">${text}</p>`;
+function openUserProfile(uid){if(uid)go(currentUser&&uid===currentUser.id?"#/me":"#/u/"+encodeURIComponent(uid));}
+async function renderProfile(uid){
   if(!db||!uid)return;
   if(!profiles[uid]){
     try{
@@ -1766,51 +1798,40 @@ async function openUserProfile(uid){
   const p=profiles[uid]||{username:"user"};
   $("userProfileAvatar").innerHTML=avatarHTML(p,"lg");
   $("userProfileName").textContent="@"+p.username;
-  $("userProfileMeta").textContent="";
-  $("userProfileActions").innerHTML="";
+  $("userProfileMeta").innerHTML="";
+  const mine=currentUser&&currentUser.id===uid;
+  const isFollowing=following.has(uid);
+  $("userProfileActions").innerHTML=mine
+    ?`<a class="btn btn-ghost" href="#/settings">Edit profile</a>`
+    :currentUser?`<button class="btn ${isFollowing?"btn-ghost":"btn-primary"}" data-action="follow" data-uid="${escapeHTML(uid)}" onclick="toggleFollow('${escapeHTML(uid)}')">${isFollowing?"Following":"Follow"}</button>
+      <button class="btn btn-quiet" onclick="blockUser('${escapeHTML(uid)}');go('#/');">Block</button>`
+    :`<button class="btn btn-primary" onclick="openAuth()">Sign in to follow</button>`;
   const grid=$("userProfileGrid");
-  grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">Loading…</div>`;
-  openModal("userProfileModal");
-
-  // Follower count (if follows table exists)
-  try{
-    const {count}=await db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",uid);
-    if(count!==null){
-      $("userProfileMeta").textContent=`${count} follower${count===1?"":"s"}`;
-      if(currentUser&&currentUser.id!==uid){
-        const isFollowing=following.has(uid);
-        $("userProfileActions").innerHTML=`
-          <button class="btn ${isFollowing?"btn-ghost":"btn-primary"}" data-action="follow" data-uid="${escapeHTML(uid)}" onclick="toggleFollow('${escapeHTML(uid)}')">${isFollowing?"Following":"Follow"}</button>
-          <button class="btn btn-danger" onclick="blockUser('${escapeHTML(uid)}');closeModal('userProfileModal');">${icon("block")}Block</button>`;
-      }
-    }
-  }catch{}
-
-  try{
-    const {data}=await liveVideos(()=>db.from("videos").select("*").eq("user_id",uid).order("created_at",{ascending:false}));
-    const videos=data||[];
-    if(!videos.length){
-      grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">No videos yet.</div>`;
-      return;
-    }
-    grid.innerHTML=videos.map(tileHTML).join("");
-  }catch{
-    grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">Couldn't load videos.</div>`;
-  }
+  grid.innerHTML=gridNote("Loading videos…");
+  const stat=(n,label)=>`<span><b>${fmt(n)}</b> ${label}</span>`;
+  const count=q=>q.then(r=>r.count||0).catch(()=>0);
+  const [followers,followingCount,res]=await Promise.all([
+    count(db.from("follows").select("*",{count:"exact",head:true}).eq("following_id",uid)),
+    count(db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",uid)),
+    liveVideos(()=>db.from("videos").select("*").eq("user_id",uid).order("created_at",{ascending:false})).catch(()=>({error:true}))
+  ]);
+  if(location.hash.indexOf(uid)<0&&!(mine&&location.hash==="#/me"))return; // navigated away meanwhile
+  const videos=res.data||[];
+  $("userProfileMeta").innerHTML=stat(videos.length,videos.length===1?"video":"videos")+stat(followers,followers===1?"follower":"followers")+stat(followingCount,"following");
+  if(res.error&&!videos.length){grid.innerHTML=gridNote("Couldn't load videos. Check your connection and try again.");return;}
+  grid.innerHTML=videos.length?videos.map(tileHTML).join(""):gridNote(mine?"You haven't posted anything yet. Your uploads will show up here.":"No videos yet.");
 }
 
 // ---------- Saved list ----------
-async function openSaved(){
-  closeMenu();
-  if(!currentUser){openAuth();return;}
-  if(!db)return;
+function openSaved(){go("#/saved");}
+async function renderSaved(){
+  if(!currentUser||!db)return;
   const grid=$("savedGrid");
-  grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">Loading…</div>`;
-  openModal("savedModal");
+  grid.innerHTML=gridNote("Loading…");
   try{
     const {data}=await db.from("saved").select("video_id, created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
     if(!data||!data.length){
-      grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">You haven't saved any videos yet.</div>`;
+      grid.innerHTML=gridNote("Nothing saved yet. Tap the bookmark on any video to keep it here.");
       return;
     }
     const ids=data.map(r=>r.video_id);
@@ -1818,18 +1839,17 @@ async function openSaved(){
     const byId=Object.fromEntries((videos||[]).map(v=>[v.id,v]));
     const ordered=ids.map(id=>byId[id]).filter(Boolean);
     if(!ordered.length){
-      grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">You haven't saved any videos yet.</div>`;
+      grid.innerHTML=gridNote("Nothing saved yet. Tap the bookmark on any video to keep it here.");
       return;
     }
     grid.innerHTML=ordered.map(tileHTML).join("");
   }catch{
-    grid.innerHTML=`<div class="search-empty" style="grid-column:1/-1;">Couldn't load saved videos.</div>`;
+    grid.innerHTML=gridNote("Couldn't load your saved videos. Check your connection and try again.");
   }
 }
 
 async function jumpToVideo(id){
-  closeModal("userProfileModal");
-  closeModal("savedModal");
+  if(document.body.dataset.page!=="feed")go("#/");
   const index=allVideos.findIndex(v=>String(v.id)===String(id));
   if(index>=0){
     const target=document.querySelectorAll(".short")[index];
@@ -1861,16 +1881,15 @@ async function jumpToVideo(id){
 }
 
 // ---------- Edit profile ----------
-function openProfile(){
-  if(!currentUser){openAuth();return;}
-  closeMenu();
+function openProfile(){go("#/settings");}
+function renderSettings(){
+  if(!currentUser)return;
   if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
   const me=profiles[currentUser.id];
   $("profileName").value=me?.username||"";
   $("profilePreview").innerHTML=avatarHTML(me||{username:currentUser.email},"lg");
   avatarBlob=null;$("avatarFile").value="";
   setMessage("profileStatus","");
-  openModal("profileModal");
 }
 function squareImage(file,size){
   return new Promise((res,rej)=>{
@@ -1917,7 +1936,7 @@ $("profileForm").addEventListener("submit",async e=>{
     renderAvatarBtn();
     if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
     avatarBlob=null;
-    closeModal("profileModal");toast("Profile saved");
+    toast("Profile saved");go("#/me");
   }catch(err){setMessage("profileStatus",err.message,"error");}
   finally{setBusy(btn,false);}
 });
@@ -1927,11 +1946,21 @@ const ALLOWED=["video/mp4","video/webm","video/quicktime"];
 const EXT={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 let pending=null;
 
-function openUpload(){
-  if(!currentUser){openAuth();setMessage("authMessage","Sign in to upload videos.");return;}
+function openUpload(){go("#/upload");}
+function renderUploadPage(){
   if(!pending)setMessage("uploadStatus","");
   $("uploadButton").disabled=!pending;
-  openModal("uploadModal");
+  const v=$("uploadPreview");if(!v.hidden)v.play().catch(()=>{});
+}
+// Shows the chosen file playing in the drop area.
+function setUploadPreview(file){
+  const v=$("uploadPreview");
+  if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);
+  delete v.dataset.url;
+  $("dropzone").classList.toggle("has-file",!!file);
+  if(!file){v.hidden=true;v.removeAttribute("src");v.load();return;}
+  v.dataset.url=URL.createObjectURL(file);
+  v.src=v.dataset.url;v.hidden=false;v.play().catch(()=>{});
 }
 
 // Asks the media-upload Edge Function to sign an upload (or delete a file); returns its JSON or throws its message.
@@ -2062,14 +2091,15 @@ $("title").addEventListener("input",()=>{$("titleCount").textContent=`${$("title
 function updateDropLabel(){
   const f=$("videoFile").files[0];
   $("dropLabel").innerHTML=f
-    ?`<span class="file-name">${escapeHTML(f.name)}</span> · ${(f.size/1024/1024).toFixed(1)} MB`
-    :`<strong>Choose a file</strong> or drag it here`;
+    ?`<span class="file-name">${escapeHTML(f.name)}</span><small>${(f.size/1024/1024).toFixed(1)} MB · tap to change</small>`
+    :`<strong>Choose a video</strong> or drop it here`;
 }
 
 $("videoFile").addEventListener("change",()=>{
   discardPending();
   updateDropLabel();
   const file=$("videoFile").files[0];
+  setUploadPreview(file&&ALLOWED.includes(file.type)?file:null);
   $("uploadButton").disabled=!file;
   if(!file){$("progress").hidden=true;setMessage("uploadStatus","");return;}
   if(!currentUser){openAuth();return;}
@@ -2108,11 +2138,12 @@ $("uploadForm").addEventListener("submit",async e=>{
     pending=null;
     $("uploadForm").reset();
     updateDropLabel();
+    setUploadPreview(null);
     $("titleCount").textContent="0 / 160";
     $("progress").hidden=true;
     $("uploadButton").disabled=true;
     setMessage("uploadStatus","");
-    closeModal("uploadModal");
+    go("#/");
     toast("Your video is live");
     buzz(12);
     loadVideos().then(()=>$("feed").scrollTo({top:0,behavior:"smooth"}));
@@ -2129,39 +2160,44 @@ window.addEventListener("beforeunload",e=>{
 
 // ---------- Search ----------
 let searchTimer=null,searchSeq=0;
-function openSearch(){openModal("searchModal");runSearch();setTimeout(()=>$("searchInput").focus(),50);}
-function closeSearch(){closeModal("searchModal");$("searchInput").value="";}
+function openSearch(){go("#/search");}
+function renderSearchPage(){runSearch();if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("searchInput").focus(),50);}
 function searchVideos(){clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,200);}
 function resultHTML(v){
-  const poster=posterURL(v);
   return `
     <button class="result" data-search-id="${escapeHTML(v.id)}">
-      <span class="result-thumb">${poster?`<img src="${escapeHTML(poster)}" alt="" loading="lazy">`:`<svg viewBox="0 0 24 24"><use href="#i-play"/></svg>`}</span>
-      <span class="result-body">
-        <div class="result-title">${escapeHTML(v.title||"Untitled")}</div>
-        <div class="result-sub">${escapeHTML(nameOf(v.user_id))} · ${timeAgo(v.created_at)}</div>
-      </span>
+      <span class="result-thumb"><img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy"></span>
+      <span class="result-title">${escapeHTML(v.title||"Untitled")}</span>
+      <span class="result-sub">${escapeHTML(nameOf(v.user_id))}<span>${timeAgo(v.created_at)}</span></span>
     </button>`;
+}
+function creatorHTML(p){
+  return `<button class="creator" onclick="openUserProfile('${escapeHTML(p.id)}')">${avatarHTML(p,"lg")}<span>@${escapeHTML(p.username)}</span></button>`;
 }
 async function runSearch(){
   clearTimeout(searchTimer);
   const q=$("searchInput").value.trim();
   const seq=++searchSeq;
-  const box=$("searchResults");
-  let results,label="";
+  const box=$("searchResults"),people=$("searchCreators");
+  let results,creators=[],heading;
   if(!q){
-    results=allVideos.slice(0,12);
-    label=results.length?"Suggested":"";
-    if(!results.length){box.innerHTML=`<div class="search-empty">No videos loaded yet.</div>`;return;}
+    results=allVideos.slice(0,24);
+    heading="Latest uploads";
+    if(!results.length){people.innerHTML="";box.innerHTML=gridNote("Nothing here yet. Be the first to upload a video.");return;}
   }else{
+    heading="Videos";
     const needle=q.toLowerCase();
     const local=()=>allVideos.filter(v=>(v.title||"").toLowerCase().includes(needle)||(v.description||"").toLowerCase().includes(needle));
     if(db){
-      const safe=q.replace(/[%,()*\\]/g," ").trim();
-      if(!box.querySelector(".result"))box.innerHTML=`<div class="search-empty">Searching…</div>`;
+      const safe=q.replace(/[%,()*\\]/g," ").replace(/^@/,"").trim();
+      if(!box.querySelector(".result"))box.innerHTML=gridNote("Searching…");
       try{
-        const {data,error}=await liveVideos(()=>db.from("videos").select("*").or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).order("created_at",{ascending:false}).limit(30));
-        results=error?local():(data||[]);
+        const [vids,ppl]=await Promise.all([
+          liveVideos(()=>db.from("videos").select("*").or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).order("created_at",{ascending:false}).limit(30)),
+          safe?db.from("profiles").select("*").ilike("username",`%${safe}%`).limit(12):Promise.resolve({data:[]})
+        ]);
+        results=vids.error?local():(vids.data||[]);
+        creators=(ppl.data||[]).filter(p=>!blocked.has(p.id));
       }catch{results=local();}
     }else results=local();
     if(seq!==searchSeq)return;
@@ -2169,15 +2205,13 @@ async function runSearch(){
     await loadExtrasFor(results);
     if(seq!==searchSeq)return;
   }
+  creators.forEach(p=>{profiles[p.id]=p;});
+  people.innerHTML=creators.length?`<h2 class="grid-heading">People</h2><div class="creators">${creators.map(creatorHTML).join("")}</div>`:"";
   box.innerHTML=results.length
-    ?(label?`<div class="search-label">${label}</div>`:"")+results.map(resultHTML).join("")
-    :`<div class="search-empty">No results for “${escapeHTML(q)}”</div>`;
+    ?`<h2 class="grid-heading">${heading}</h2><div class="results">${results.map(resultHTML).join("")}</div>`
+    :(creators.length?"":gridNote(`No videos or people match “${escapeHTML(q)}”. Try a shorter word.`));
   box.querySelectorAll("[data-search-id]").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      const id=btn.dataset.searchId;
-      closeSearch();
-      requestAnimationFrame(()=>jumpToVideo(id));
-    });
+    btn.addEventListener("click",()=>jumpToVideo(btn.dataset.searchId));
   });
 }
 
@@ -2192,12 +2226,11 @@ async function goHome(){
 }
 
 // ---------- Keyboard ----------
-const MODAL_IDS=["searchModal","authModal","resetModal","uploadModal","detailsModal","commentsModal","profileModal","userProfileModal","savedModal","reportModal"];
+const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal"];
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   if(e.key==="Escape"){
     MODAL_IDS.forEach(closeModal);
-    closeMenu();
     return;
   }
   // Keep Tab focus inside the open dialog
@@ -2214,8 +2247,9 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if(typing||document.querySelector(".overlay.open"))return;
+  if(e.key==="/"){e.preventDefault();openSearch();return;}
+  if(document.body.dataset.page!=="feed")return;
   switch(e.key){
-    case "/": e.preventDefault(); openSearch(); break;
     case " ": e.preventDefault(); togglePlayPause(); break;
     case "ArrowDown": case "j": e.preventDefault(); pageFeed(1); break;
     case "ArrowUp": case "k": e.preventDefault(); pageFeed(-1); break;
@@ -2271,7 +2305,7 @@ function openSharedShort(){
 
 // ---------- PWA manifest (inline blob) ----------
 try{
-  const iconSVG=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='#ff2d55'/><path d='M192 152v208l168-104z' fill='#ffffff'/></svg>`;
+  const iconSVG=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='#ffd23f'/><path d='M192 152v208l168-104z' fill='#15171c'/></svg>`;
   const manifest={
     name:"myfyp",short_name:"myfyp",description:"Short-form video, simply.",
     start_url:location.pathname,display:"standalone",background_color:"#000000",theme_color:"#000000",
@@ -2286,7 +2320,7 @@ try{
 
 // ---------- Boot ----------
 setAuthMode(false);
-updateAccount().then(()=>loadVideos()).then(openSharedShort);
+updateAccount().then(()=>{route();return loadVideos();}).then(openSharedShort);
 </script>
 </body>
 </html>
