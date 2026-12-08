@@ -456,7 +456,7 @@ textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
           <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required aria-label="Video file">
           <svg class="i" style="width:24px;height:24px"><use href="#i-upload"/></svg>
           <div id="dropLabel"><strong>Choose a file</strong> or drag it here</div>
-          <small>MP4, WebM or MOV · up to 1 GB</small>
+          <small>MP4, WebM or MOV · up to 100 MB</small>
         </div>
       </div>
       <label class="field"><span class="field-label">Title <small id="titleCount">0 / 160</small></span><input class="input" id="title" maxlength="160" required placeholder="Add a title"></label>
@@ -556,8 +556,8 @@ textarea.input{height:auto;min-height:92px;padding:10px 12px;resize:vertical}
 const SUPABASE_URL = "https://vnserqkirzpuxnnqmouc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_kkCG90DbyPug8iFlqDapfA_gbv92MMR";
 const BUCKET = "mytube-media";
-// Public base of the Backblaze B2 bucket new uploads go to: https://<S3 endpoint>/<bucket name>
-const B2_PUBLIC_URL = "";
+// Cloudinary account that stores and serves the videos.
+const CLOUDINARY_CLOUD = "";
 const MAX_SIZE = 1024 * 1024 * 1024;
 const PAGE_SIZE = 10;
 
@@ -636,10 +636,10 @@ function setMessage(id,text,type=""){
   const el=$(id);el.textContent=text;el.className="message"+(type?" "+type:"");
 }
 function setBusy(btn,on){btn.classList.toggle("busy",on);btn.disabled=on;}
-// New uploads live on B2 (paths contain "/b2-"); older ones are still served from Supabase Storage.
-function fileURL(path){if(/\/b2-/.test(path))return `${B2_PUBLIC_URL}/${path}`;return db?db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:"";}
-function videoURL(v){return fileURL(v.storage_path);}
-function posterURL(v){return v.poster_path?fileURL(v.poster_path):null;}
+// Videos live on Cloudinary; storage_path is "<user id>/<uuid>.<ext>". Covers are cut from the first frame.
+const CLD=`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/video/upload`;
+function videoURL(v){return `${CLD}/${v.storage_path}`;}
+function posterURL(v){return `${CLD}/so_0,w_720,c_limit/${v.storage_path.replace(/\.[^.]+$/,".jpg")}`;}
 
 // Queries that hide soft-deleted videos (falls back if the column hasn't been migrated yet)
 async function liveVideos(build,finish=q=>q){
@@ -1870,27 +1870,30 @@ function openUpload(){
   openModal("uploadModal");
 }
 
-// Asks the b2-upload Edge Function for a signed URL (or a delete); returns its JSON or throws its message.
-async function b2(action,payload){
-  const {data,error}=await db.functions.invoke("b2-upload",{body:{action,...payload}});
+// Asks the media-upload Edge Function to sign an upload (or delete a file); returns its JSON or throws its message.
+async function media(action,payload){
+  const {data,error}=await db.functions.invoke("media-upload",{body:{action,...payload}});
   if(error){let msg=error.message;try{msg=(await error.context.json()).error||msg}catch{}throw new Error(msg);}
   return data;
 }
 
-function xhrUpload(file,url,onProgress,job){
+function xhrUpload(file,url,fields,onProgress,job){
   return new Promise((resolve,reject)=>{
     const xhr=new XMLHttpRequest();
     job.cancel=()=>xhr.abort();
-    xhr.open("PUT",url);
-    xhr.setRequestHeader("content-type",file.type);
+    xhr.open("POST",url);
     xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded/e.total*100)};
     xhr.onload=()=>{
-      if(xhr.status>=200&&xhr.status<300)return resolve();
-      const err=new Error("Upload failed ("+xhr.status+")");err.status=xhr.status;reject(err);
+      let res={};try{res=JSON.parse(xhr.responseText)}catch{}
+      if(xhr.status>=200&&xhr.status<300)return resolve(res);
+      const err=new Error(res.error?.message||"Upload failed ("+xhr.status+")");err.status=xhr.status;reject(err);
     };
     xhr.onerror=()=>{const err=new Error("Network error");err.status=0;reject(err)};
     xhr.onabort=()=>{const err=new Error("Cancelled");err.cancelled=true;reject(err)};
-    xhr.send(file);
+    const form=new FormData();
+    Object.entries(fields).forEach(([k,v])=>form.append(k,v));
+    form.append("file",file);
+    xhr.send(form);
   });
 }
 
@@ -1947,30 +1950,8 @@ function compressVideo(file,job,onProgress){
   });
 }
 
-function generatePoster(file){
-  return new Promise((resolve,reject)=>{
-    const url=URL.createObjectURL(file);
-    const v=document.createElement("video");
-    v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
-    const bail=setTimeout(()=>{URL.revokeObjectURL(url);reject(new Error("poster timeout"));},15000);
-    v.onloadedmetadata=()=>{v.currentTime=Math.min(1,v.duration/2);};
-    v.onseeked=()=>{
-      clearTimeout(bail);
-      try{
-        const scale=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
-        const c=document.createElement("canvas");
-        c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
-        c.getContext("2d").drawImage(v,0,0,c.width,c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(b=>b?resolve(b):reject(new Error("poster failed")),"image/jpeg",0.82);
-      }catch(e){URL.revokeObjectURL(url);reject(e);}
-    };
-    v.onerror=()=>{clearTimeout(bail);URL.revokeObjectURL(url);reject(new Error("poster failed"));};
-  });
-}
-
 function startUpload(file){
-  const job={file,path:"",poster_path:null,posterPromise:Promise.resolve(),percent:0,state:"uploading",stage:"uploading",cancel(){}};
+  const job={file,path:"",percent:0,state:"uploading",stage:"uploading",cancel(){}};
   const onProgress=p=>{job.percent=Math.round(p);if(pending===job)showProgress(job);};
   job.promise=(async()=>{
     try{
@@ -1982,22 +1963,14 @@ function startUpload(file){
         job.stage="uploading";job.percent=0;
         if(pending===job)showProgress(job);
       }
-      if(!B2_PUBLIC_URL)throw new Error("Video storage isn't set up yet.");
-      const {url,path}=await b2("sign",{type:body.type,size:body.size});
-      job.path=path;
-      await xhrUpload(body,url,onProgress,job);
+      if(!CLOUDINARY_CLOUD)throw new Error("Video storage isn't set up yet.");
+      const {url,fields}=await media("sign",{type:body.type,size:body.size});
+      const res=await xhrUpload(body,url,fields,onProgress,job);
+      job.path=`${res.public_id}.${res.format}`;
       job.state="done";
     }catch(err){job.state=err.cancelled?"cancelled":"failed";throw err;}
   })();
   job.promise.catch(()=>{});
-
-  // Poster generation runs in parallel; publishing waits for it (briefly) so it isn't lost.
-  job.posterPromise=generatePoster(file).then(async blob=>{
-    if(!blob||pending!==job||job.state==="cancelled")return;
-    const {url,path}=await b2("sign",{type:"image/jpeg",size:blob.size});
-    const res=await fetch(url,{method:"PUT",headers:{"content-type":"image/jpeg"},body:blob});
-    if(res.ok)job.poster_path=path;
-  }).catch(()=>{});
 
   return job;
 }
@@ -2015,7 +1988,7 @@ function discardPending(){
   if(!job)return;
   if(job.state==="uploading")job.cancel();
   else if(job.state==="done"&&db){
-    [job.path,job.poster_path].filter(Boolean).forEach(path=>b2("delete",{path}).catch(()=>{}));
+    media("delete",{path:job.path}).catch(()=>{});
   }
 }
 
@@ -2065,16 +2038,7 @@ $("uploadForm").addEventListener("submit",async e=>{
     if(job.state==="uploading")setMessage("uploadStatus",`Finishing upload… ${job.percent}%`);
     await job.promise;
     setMessage("uploadStatus","Publishing…");
-    // Give the poster a moment to finish so it isn't dropped on fast publishes
-    await Promise.race([job.posterPromise,new Promise(r=>setTimeout(r,5000))]);
-    const payload={user_id:currentUser.id,title,description,storage_path:job.path};
-    if(job.poster_path)payload.poster_path=job.poster_path;
-    let {error}=await db.from("videos").insert(payload);
-    if(error&&/poster_path/i.test(error.message||'')){
-      delete payload.poster_path;
-      const retry=await db.from("videos").insert(payload);
-      error=retry.error;
-    }
+    const {error}=await db.from("videos").insert({user_id:currentUser.id,title,description,storage_path:job.path});
     if(error)throw error;
     pending=null;
     $("uploadForm").reset();
