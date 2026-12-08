@@ -1,10 +1,10 @@
 // Signs direct browser uploads to Cloudinary so video files never pass through Supabase.
-// Secrets: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+// Secrets: CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createHash } from "node:crypto";
 
 const env = Deno.env.toObject();
-const API = `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/video`;
+const API = "https://api.cloudinary.com/v1_1/vfengiep/video"; // cloud name is public (it is in every video URL)
 const MAX_VIDEO = 100 * 1024 ** 2; // Cloudinary free plan limit
 
 const cors = {
