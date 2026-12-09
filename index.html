@@ -74,6 +74,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .icon-btn:active{transform:scale(.9)}
 .link-btn{color:var(--muted);font-size:13px;font-weight:600;margin-top:14px}
 .link-btn:hover{color:var(--paper)}
+.settings-section{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.settings-h{margin:0 0 16px;font:700 18px/1.2 var(--display);letter-spacing:-.01em}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
 .field-label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;color:var(--muted)}
 .field-label small{font-weight:400;font-size:12px}
@@ -734,6 +736,13 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
       <label class="field"><span class="field-label">Username <small>3–20 letters, numbers or _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off"></label>
       <p class="message" id="profileStatus" role="status"></p>
       <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
+    </form>
+    <form id="passwordForm" class="settings-section">
+      <h2 class="settings-h">Password</h2>
+      <label class="field"><span class="field-label">New password <small>At least 6 characters</small></span><input class="input" id="pwNew" type="password" autocomplete="new-password" required minlength="6"></label>
+      <label class="field"><span class="field-label">Confirm new password</span><input class="input" id="pwConfirm" type="password" autocomplete="new-password" required minlength="6"></label>
+      <p class="message" id="passwordStatus" role="status"></p>
+      <button class="btn btn-ghost btn-block" id="passwordSave">Update password</button>
     </form>
     <button class="btn btn-ghost btn-block signout" onclick="signOut()">Sign out</button>
   </div>
@@ -2675,7 +2684,21 @@ function renderSettings(){
   $("profilePreview").innerHTML=avatarHTML(me||{username:currentUser.email},"lg");
   avatarBlob=null;$("avatarFile").value="";
   setMessage("profileStatus","");
+  $("passwordForm").reset();setMessage("passwordStatus","");
 }
+// shortcut: no current-password check yet; add reauthentication if the project turns on "secure password change".
+$("passwordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const pw=$("pwNew").value,btn=$("passwordSave");
+  if(pw!==$("pwConfirm").value){setMessage("passwordStatus","The two passwords don't match.","error");$("pwConfirm").focus();return;}
+  if(!db||!currentUser)return;
+  setBusy(btn,true);setMessage("passwordStatus","");
+  const {error}=await db.auth.updateUser({password:pw});
+  setBusy(btn,false);
+  if(error){setMessage("passwordStatus",/different from the old/i.test(error.message)?"Pick a password you haven't used here before.":error.message,"error");return;}
+  $("passwordForm").reset();
+  setMessage("passwordStatus","Password updated.","success");
+});
 function releaseAvatarCrop(){
   if(avatarCropURL)URL.revokeObjectURL(avatarCropURL);
   avatarCropURL=null;avatarCropSource=null;avatarCropPointers.clear();avatarCropGesture=null;
