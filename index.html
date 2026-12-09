@@ -113,6 +113,8 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .nav-upload:active .upload-mark{transform:scale(.94)}
 .nav-upload>span:last-child{display:none}
 .nav-signin{display:none}
+.nav-inbox{display:none}
+.nav-item .badge{right:-9px}
 
 /* Feed */
 .page-feed.off{visibility:hidden;pointer-events:none}
@@ -155,7 +157,8 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .follow-btn.following{background:var(--raise);border-color:transparent;color:var(--muted)}
 .short-title,.short-description{margin:0;font-size:14px;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
 .short-description{color:rgba(244,244,240,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tag{font-weight:600;color:var(--sun)}
+.tag{display:inline;font:inherit;font-weight:600;color:var(--sun);pointer-events:auto;cursor:pointer}
+.tag:hover{text-decoration:underline;text-underline-offset:2px}
 .sound{display:flex;align-items:center;gap:6px;font-size:13px;overflow:hidden;white-space:nowrap;max-width:240px}
 .sound svg.i{width:14px;height:14px}
 .sound .track{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
@@ -222,6 +225,31 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .state .btn-primary{background:var(--sun);color:var(--ink)}
 .skeleton{height:calc(100% - 40px);max-height:900px;aspect-ratio:9/16;border-radius:24px;background:linear-gradient(100deg,var(--ink-2) 30%,var(--ink-3) 50%,var(--ink-2) 70%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 @keyframes shimmer{to{background-position:-200% 0}}
+
+/* Inbox */
+.bell{position:relative;display:grid;place-items:center}
+.badge{position:absolute;top:-5px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--heart);color:#fff;font:700 10px/17px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--ink)}
+.top-inbox{text-decoration:none}
+.notifs{display:flex;flex-direction:column;margin-top:6px}
+.notif{display:flex;align-items:center;gap:12px;padding:12px 10px;margin:0 -10px;border-radius:12px;cursor:pointer;transition:background .15s}
+.notif:hover{background:var(--raise)}
+.notif.unread{background:rgba(255,210,63,.06)}
+.notif.unread:hover{background:rgba(255,210,63,.1)}
+.notif-body{flex:1;min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.notif-body b{font-weight:700}
+.notif-body small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+.notif-thumb{width:44px;height:58px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--raise)}
+.notif-follow{height:32px;padding:0 12px;font-size:13px;flex-shrink:0}
+
+/* Edit your own video */
+.tile-wrap{position:relative}
+.tile-wrap .video-tile{width:100%}
+.tile-more{position:absolute;top:6px;right:6px;z-index:2;width:30px;height:30px;border-radius:50%;background:rgba(16,17,20,.65);color:var(--paper);display:grid;place-items:center;transition:background .15s}
+.tile-more:hover{background:rgba(16,17,20,.85)}
+.tile-more svg.i{width:18px;height:18px}
+.manage-form{margin-top:18px}
+.manage-thumb{display:block;width:72px;height:96px;border-radius:10px;object-fit:cover;background:var(--raise);margin-bottom:16px}
+.manage-delete{margin-top:10px}
 
 /* Pages */
 .page-doc{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;background:var(--ink);z-index:5;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent}
@@ -377,11 +405,13 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   .nav-item.active{background:var(--raise-2)}
   .nav-upload{padding:0 12px}
   .nav-upload>span:last-child{display:inline}
+  .nav-inbox{display:flex}
   .upload-mark{width:28px;height:28px;border-radius:8px;margin:0 -2px}
   .upload-mark svg.i{width:16px;height:16px}
   .nav-signin{display:inline-flex;margin-top:auto;background:var(--sun);color:var(--ink)}
   .nav-signin[hidden]{display:none}
   .toast{top:24px}
+  .top-inbox{display:none}
 }
 
 /* Phones */
@@ -447,6 +477,9 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
   <symbol id="i-search-x" viewBox="0 0 24 24"><path d="m13.5 8.5-5 5" /> <path d="m8.5 8.5 5 5" /> <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+  <symbol id="i-heart-small" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
 </svg>
 
 <aside class="appnav" aria-label="Primary">
@@ -455,6 +488,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
+    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
     <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
   </nav>
@@ -469,6 +503,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
   </div>
   <div class="top-actions">
+    <a class="top-btn top-inbox" href="#/inbox" aria-label="Inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span></a>
     <button class="top-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle sound"><svg class="i"><use href="#i-mute"/></svg></button>
     <button class="top-btn" onclick="showDetails()" aria-label="Video details"><svg class="i"><use href="#i-more"/></svg></button>
   </div>
@@ -536,6 +571,13 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
         <button class="btn btn-sun btn-block" id="uploadButton" disabled><svg class="i"><use href="#i-send"/></svg>Post to myfyp</button>
       </div>
     </form>
+  </div>
+</section>
+
+<section class="page page-doc" data-page="inbox" aria-labelledby="inboxTitle" hidden>
+  <div class="doc doc-narrow">
+    <h1 class="doc-title" id="inboxTitle">Inbox</h1>
+    <div id="inboxList"></div>
   </div>
 </section>
 
@@ -634,6 +676,22 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
       <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment" oninput="$('commentSend').disabled=!this.value.trim()">
       <button class="send" id="commentSend" disabled aria-label="Post comment"><svg class="i"><use href="#i-send"/></svg></button>
     </form>
+  </div>
+</div>
+
+<div class="overlay" id="manageModal" onclick="if(event.target===this)closeModal('manageModal')">
+  <div class="dialog" role="dialog" aria-labelledby="manageTitle">
+    <button class="icon-btn dialog-close" onclick="closeModal('manageModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    <h2 id="manageTitle">Edit video</h2>
+    <form id="manageForm" class="manage-form">
+      <img class="manage-thumb" id="manageThumb" alt="">
+      <label class="field"><span class="field-label">Caption <small class="char-count" id="manageCount">0/160</small></span>
+        <textarea class="input" id="manageCaption" maxlength="160" required oninput="$('manageCount').textContent=this.value.length+'/160'"></textarea>
+      </label>
+      <p class="message" id="manageStatus" role="status"></p>
+      <button class="btn btn-sun btn-block" id="manageSave">Save caption</button>
+    </form>
+    <button class="btn btn-danger btn-block manage-delete" id="manageDelete"><svg class="i"><use href="#i-trash"/></svg>Delete video</button>
   </div>
 </div>
 
@@ -755,14 +813,14 @@ async function liveVideos(build,finish=q=>q){
 }
 
 // ---------- Pages ----------
-// Hash routes: #/ feed, #/search, #/upload, #/saved, #/me, #/u/<user id>, #/settings
-const AUTH_PAGES=new Set(["upload","saved","me","settings"]);
+// Hash routes: #/ feed, #/search, #/upload, #/saved, #/inbox, #/me, #/u/<user id>, #/settings
+const AUTH_PAGES=new Set(["upload","saved","me","settings","inbox"]);
 let routeReady=false;
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
 function route(){
   routeReady=true;
   const m=location.hash.match(/^#\/([a-z]*)\/?(.*)$/)||[];
-  let name=["search","upload","saved","me","u","settings"].includes(m[1])?m[1]:"feed";
+  let name=["search","upload","saved","me","u","settings","inbox"].includes(m[1])?m[1]:"feed";
   if(name==="u"&&currentUser&&m[2]===currentUser.id)name="me";
   if(AUTH_PAGES.has(name)&&!currentUser){
     history.replaceState(null,"",location.pathname+location.search);
@@ -778,6 +836,7 @@ function route(){
   else if(name==="me")renderProfile(currentUser.id);
   else if(name==="u")renderProfile(decodeURIComponent(m[2]));
   else if(name==="settings")renderSettings();
+  else if(name==="inbox")renderInbox();
 }
 function showPage(name){
   const was=document.body.dataset.page;
@@ -872,6 +931,7 @@ async function updateAccount(){
       lastUid=uid;
       await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks()]);
       updateLikeUI();
+      watchInbox();
       if(routeReady)route();
     }
     if(currentUser)renderAvatarBtn();
@@ -901,7 +961,7 @@ async function loadExtrasFor(videos){
   const jobs=[];
   if(unknownVideoIds.length){
     jobs.push(db.from("video_stats").select("*").in("video_id",unknownVideoIds).then(r=>{
-      (r.data||[]).forEach(row=>{stats[String(row.video_id)]={likes:row.likes,comments:row.comments};});
+      (r.data||[]).forEach(row=>{stats[String(row.video_id)]={likes:row.likes,comments:row.comments,views:row.views||0};});
     }));
   }
   if(unknownUserIds.length){
@@ -961,7 +1021,15 @@ function rankFeed(){
 
 // ---------- Section rendering ----------
 // Escapes a caption and highlights its #hashtags.
-const captionHTML=t=>escapeHTML(t).replace(/#([\p{L}\p{N}_]+)/gu,'<b class="tag">#$1</b>');
+const captionHTML=t=>escapeHTML(t).replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>');
+function openTag(tag){$("searchInput").value="#"+tag;rememberSearch("#"+tag);closeModal("commentsModal");go("#/search");}
+// Capture phase, so a tap on a hashtag doesn't also pause the video underneath.
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tag]");
+  if(!t)return;
+  e.stopPropagation();e.preventDefault();
+  openTag(t.dataset.tag);
+},true);
 function sectionHTML(v,i){
   const isLiked=liked.has(String(v.id));
   const isSaved=saved.has(String(v.id));
@@ -1351,7 +1419,18 @@ $("feed").addEventListener("loadedmetadata",e=>{
   s.dataset.shape=ar<0.8?"portrait":"wide";
 },true);
 
+// A view counts once someone has watched 2 seconds, once per video per visit.
+const viewed=new Set();
+function countView(v){
+  const id=v.closest(".short")?.dataset.id;
+  if(!id||viewed.has(id)||v.currentTime<2||!db)return;
+  viewed.add(id);
+  const st=stats[id]||(stats[id]={likes:0,comments:0,views:0});
+  st.views=(st.views||0)+1;
+  db.rpc("record_view",{vid:id}).then(()=>{},()=>{});
+}
 $("feed").addEventListener("timeupdate",e=>{
+  if(e.target===activeVideo)countView(e.target);
   const v=e.target;
   if(v!==activeVideo||!v.duration||seeking)return;
   $("seekFill").style.width=(v.currentTime/v.duration*100)+"%";
@@ -1375,7 +1454,7 @@ seekEl.addEventListener("pointercancel",()=>{seeking=false;seekEl.classList.remo
 document.addEventListener("pointerdown",e=>{
   if(e.button>0)return;
   const player=e.target.closest(".player");
-  if(!player||e.target.closest("[data-action]"))return;
+  if(!player||e.target.closest("[data-action],[data-tag]"))return;
   const section=player.closest(".short");
   if(!section||section.dataset.id!==activeId)return;
   clearTimeout(pressTimer);
@@ -1687,11 +1766,11 @@ $("reportForm").addEventListener("submit",async e=>{
 async function deleteVideo(id){
   if(!currentUser||!db)return;
   const v=allVideos.find(x=>String(x.id)===String(id));
-  if(!v||v.user_id!==currentUser.id)return;
+  if(v&&v.user_id!==currentUser.id)return;
   if(!confirm("Delete this video? This cannot be undone."))return;
   try{
     let error;
-    const res=await db.from("videos").update({deleted_at:new Date().toISOString()}).eq("id",id);
+    const res=await db.from("videos").update({deleted_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id);
     error=res.error;
     if(error&&/deleted_at/i.test(error.message||'')){
       const hard=await db.from("videos").delete().eq("id",id);
@@ -1703,8 +1782,9 @@ async function deleteVideo(id){
     // Remove the original and any looped copies
     sectionsOf(id).forEach(s=>{if(observer)observer.unobserve(s);s.remove();});
     document.querySelectorAll(".short").forEach((s,i)=>{s.dataset.index=i;});
-    closeModal("detailsModal");
+    closeModal("detailsModal");closeModal("manageModal");
     if(!allVideos.length)showEmpty("No videos yet","Videos you and others upload will appear here.");
+    if(location.hash==="#/me")renderProfile(currentUser.id);
     toast("Video deleted");
   }catch(e){toast("Couldn't delete: "+e.message);}
 }
@@ -1847,10 +1927,10 @@ async function loadMyLikes(){
 
 // ---------- User profile view ----------
 function tileHTML(v){
-  const likes=stats[String(v.id)]?.likes||0;
+  const views=stats[String(v.id)]?.views||0;
   return `<button class="video-tile" onclick="jumpToVideo('${escapeHTML(v.id)}')" aria-label="${escapeHTML(v.title||"Video")}">
     <img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">
-    <span class="views">${icon("like")}${fmt(likes)}</span>
+    <span class="views">${icon("play")}${fmt(views)}</span>
   </button>`;
 }
 const emptyNote=(ico,title,text,extra="")=>`<div class="empty">${icon(ico)}<strong>${title}</strong>${text}${extra}</div>`;
@@ -1892,13 +1972,14 @@ async function renderProfile(uid){
     liveVideos(()=>db.from("videos").select("*").eq("user_id",uid).order("created_at",{ascending:false})).catch(()=>({error:true}))
   ]);
   const videos=res.data||[];
+  profileVideos=videos;
   if(videos.length)await loadExtrasFor(videos);
   if(location.hash.indexOf(uid)<0&&!(mine&&location.hash==="#/me"))return; // navigated away meanwhile
   const totalLikes=videos.reduce((s,v)=>s+(stats[String(v.id)]?.likes||0),0);
   const stat=(n,label)=>`<div><b>${fmt(n)}</b><small>${label}</small></div>`;
   $("userProfileMeta").innerHTML=stat(followingCount,"Following")+stat(followers,followers===1?"Follower":"Followers")+stat(totalLikes,totalLikes===1?"Like":"Likes");
   if(res.error&&!videos.length){grid.innerHTML=emptyNote("search-x","Couldn't load videos","Check your connection and try again.");return;}
-  grid.innerHTML=videos.length?videos.map(tileHTML).join("")
+  grid.innerHTML=videos.length?videos.map(v=>mine?`<div class="tile-wrap">${tileHTML(v)}<button class="tile-more" onclick="openManage('${escapeHTML(v.id)}')" aria-label="Edit or delete">${icon("more")}</button></div>`:tileHTML(v)).join("")
     :mine?emptyNote("film","Share your first video","Your posts will show up here.",`<a class="btn btn-sun" href="#/upload">Upload</a>`)
     :emptyNote("film","No posts yet","When they post, you'll see it here.");
 }
@@ -1955,7 +2036,7 @@ async function jumpToVideo(id){
     }
     if(!stats[String(data.id)]){
       const {data:s}=await db.from("video_stats").select("*").eq("video_id",data.id).maybeSingle();
-      if(s)stats[String(data.id)]={likes:s.likes,comments:s.comments};
+      if(s)stats[String(data.id)]={likes:s.likes,comments:s.comments,views:s.views||0};
     }
     $("empty").hidden=true;
     allVideos.unshift(data);
@@ -1967,6 +2048,101 @@ async function jumpToVideo(id){
     if(newSection)newSection.scrollIntoView({behavior:"smooth"});
   }catch{toast("Couldn't load video");}
 }
+
+// ---------- Edit or delete your own video ----------
+let profileVideos=[],manageId=null;
+function openManage(id){
+  const v=profileVideos.find(x=>String(x.id)===String(id))||allVideos.find(x=>String(x.id)===String(id));
+  if(!v)return;
+  manageId=String(v.id);
+  $("manageThumb").src=posterURL(v);
+  $("manageCaption").value=v.title||"";
+  $("manageCount").textContent=`${(v.title||"").length}/160`;
+  setMessage("manageStatus","");
+  openModal("manageModal");
+}
+$("manageForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const title=$("manageCaption").value.trim();
+  if(!title||!manageId||!currentUser)return;
+  const btn=$("manageSave");setBusy(btn,true);
+  const {error}=await db.from("videos").update({title}).eq("id",manageId).eq("user_id",currentUser.id);
+  setBusy(btn,false);
+  if(error){setMessage("manageStatus","Couldn't save: "+error.message,"error");return;}
+  [...allVideos,...profileVideos].forEach(v=>{if(String(v.id)===manageId)v.title=title;});
+  sectionsOf(manageId).forEach(s=>{const t=s.querySelector(".short-title");if(t)t.innerHTML=captionHTML(title);});
+  closeModal("manageModal");toast("Caption saved");
+});
+$("manageDelete").addEventListener("click",()=>{if(manageId)deleteVideo(manageId);});
+
+// ---------- Inbox ----------
+let inboxChannel=null;
+function setBadge(n){
+  document.querySelectorAll(".badge").forEach(b=>{b.hidden=!n;b.textContent=n>99?"99+":String(n);});
+}
+async function refreshBadge(){
+  if(!currentUser||!db){setBadge(0);return;}
+  const {count}=await db.from("notifications").select("*",{count:"exact",head:true}).eq("user_id",currentUser.id).is("read_at",null);
+  setBadge(count||0);
+}
+function watchInbox(){
+  if(inboxChannel&&db){db.removeChannel(inboxChannel);inboxChannel=null;}
+  setBadge(0);
+  if(!currentUser||!db)return;
+  refreshBadge();
+  inboxChannel=db.channel(`inbox:${currentUser.id}`)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:`user_id=eq.${currentUser.id}`},async payload=>{
+      const n=payload.new;
+      if(!profiles[n.actor_id]){
+        const {data:p}=await db.from("profiles").select("*").eq("id",n.actor_id).maybeSingle();
+        if(p)profiles[p.id]=p;
+      }
+      if(document.body.dataset.page==="inbox")renderInbox();
+      else{refreshBadge();toast(`${nameOf(n.actor_id)} ${notifText(n,true)}`);}
+    }).subscribe();
+}
+function notifText(n,plain){
+  if(n.type==="like")return "liked your video";
+  if(n.type==="follow")return "started following you";
+  return plain?"commented on your video":`commented: ${captionHTML(n.body||"")}`;
+}
+async function renderInbox(){
+  if(!currentUser||!db)return;
+  const list=$("inboxList");
+  if(!list.children.length)list.innerHTML=gridNote("Loading…");
+  const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
+  if(error){list.innerHTML=emptyNote("search-x","Couldn't load your inbox","Check your connection and try again.");return;}
+  const rows=(data||[]).filter(n=>!blocked.has(n.actor_id));
+  if(!rows.length){list.innerHTML=emptyNote("bell","No notifications yet","Likes, comments and new followers will show up here.");setBadge(0);return;}
+  const missing=[...new Set(rows.map(n=>n.actor_id))].filter(u=>!profiles[u]);
+  const vids=[...new Set(rows.map(n=>n.video_id).filter(Boolean))];
+  const [ppl,vres]=await Promise.all([
+    missing.length?db.from("profiles").select("*").in("id",missing):{data:[]},
+    vids.length?db.from("videos").select("id,storage_path").in("id",vids):{data:[]}
+  ]);
+  (ppl.data||[]).forEach(p=>{profiles[p.id]=p;});
+  const videoById=Object.fromEntries((vres.data||[]).map(v=>[v.id,v]));
+  list.innerHTML=`<div class="notifs">${rows.map(n=>{
+    const v=n.video_id&&videoById[n.video_id];
+    const actor=escapeHTML(n.actor_id);
+    const right=v?`<img class="notif-thumb" src="${escapeHTML(posterURL(v))}" alt="">`
+      :n.type==="follow"&&!following.has(n.actor_id)?`<span class="btn btn-sun notif-follow" data-action="follow" data-uid="${actor}">Follow back</span>`:"";
+    return `<div class="notif${n.read_at?"":" unread"}" role="button" tabindex="0" data-open="${v?"v:"+escapeHTML(v.id):"u:"+actor}">
+      ${avatarHTML(profiles[n.actor_id],"md")}
+      <div class="notif-body"><b>${escapeHTML(nameOf(n.actor_id))}</b> ${notifText(n)}<small>${timeAgo(n.created_at)}</small></div>
+      ${right}</div>`;
+  }).join("")}</div>`;
+  setBadge(0);
+  db.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",currentUser.id).is("read_at",null).then(()=>{},()=>{});
+}
+$("inboxList").addEventListener("click",e=>{
+  const f=e.target.closest("[data-action=follow]");
+  if(f){e.stopPropagation();toggleFollow(f.dataset.uid);f.remove();return;}
+  const row=e.target.closest("[data-open]");if(!row)return;
+  const [kind,id]=row.dataset.open.split(/:(.*)/);
+  if(kind==="v")jumpToVideo(id);else openUserProfile(id);
+});
+$("inboxList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-open]"))e.target.click();});
 
 // ---------- Edit profile ----------
 function openProfile(){go("#/settings");}
@@ -2291,7 +2467,8 @@ async function runSearch(){
       if(seen.has(v.user_id)||(currentUser&&v.user_id===currentUser.id)||following.has(v.user_id)||!profiles[v.user_id])return;
       seen.add(v.user_id);creators.push(profiles[v.user_id]);
     });
-    const popular=[...allVideos].sort((a,b)=>(stats[String(b.id)]?.likes||0)-(stats[String(a.id)]?.likes||0)).slice(0,12);
+    const score=v=>{const s=stats[String(v.id)]||{};return (s.views||0)+5*(s.likes||0)+10*(s.comments||0);};
+    const popular=[...allVideos].sort((a,b)=>score(b)-score(a)).slice(0,12);
     box.innerHTML=
       (recent.length?section("Recent",`<div class="chips">${recent.map(r=>`<button class="chip" data-q="${escapeHTML(r)}">${icon("history")}${escapeHTML(r)}</button>`).join("")}</div>`,`<button onclick="localStorage.removeItem(RECENT_KEY);runSearch()">Clear</button>`):"")
       +(tags.length?section("Trending now",`<div class="trend-list">${tags.map(([t,n])=>`<button class="trend" data-q="#${escapeHTML(t)}"><span class="hash">#</span><span class="t"><b>${escapeHTML(t)}</b><small>${n} video${n===1?"":"s"}</small></span>${icon("chev-right")}</button>`).join("")}</div>`):"")
@@ -2342,7 +2519,7 @@ async function goHome(){
 }
 
 // ---------- Keyboard ----------
-const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal"];
+const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal","manageModal"];
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   if(e.key==="Escape"){
