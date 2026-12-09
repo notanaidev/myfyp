@@ -131,7 +131,7 @@ create policy "report as self" on public.reports for insert to authenticated wit
 
 -- Avatar bucket (videos and covers now live on Backblaze B2)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('mytube-media', 'mytube-media', true, 5242880, array['image/jpeg']);
+values ('mytube-media', 'mytube-media', true, 5242880, array['image/jpeg', 'image/png', 'image/webp']);
 
 create policy "upload own avatar" on storage.objects for insert to authenticated
   with check (bucket_id = 'mytube-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
