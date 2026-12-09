@@ -8,6 +8,8 @@ const env = Deno.env.toObject();
 const KEY = (env.CLOUDINARY_API_KEY || "").trim(), SECRET = (env.CLOUDINARY_API_SECRET || "").trim();
 const API = "https://api.cloudinary.com/v1_1/vfengiep/video"; // cloud name is public (it is in every video URL)
 const MAX_VIDEO = 100 * 1024 ** 2; // Cloudinary free plan limit
+const STREAM = "c_limit,w_1280,h_1280,q_auto,vc_h264"; // must match index.html's videoURL
+const PATH = /^([0-9a-f-]{36}\/[0-9a-f-]{36})\.[a-z0-9]+$/; // "<user id>/<uuid>.<ext>"
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -42,17 +44,32 @@ Deno.serve(async (req) => {
     const public_id = `${user.id}/${crypto.randomUUID()}`;
     // Have Cloudinary build the streaming copy (H.264, max 1280px, auto quality) right after upload,
     // so the first viewer doesn't wait for it. Must match the transformation in index.html's videoURL.
-    const params = { eager: "c_limit,w_1280,h_1280,q_auto,vc_h264/mp4", eager_async: "true", public_id, timestamp };
+    const params = { eager: `${STREAM}/mp4`, eager_async: "true", public_id, timestamp };
     return json({
       url: `${API}/upload`,
       fields: { ...params, api_key: KEY, signature: sign(params, SECRET) },
     });
   }
 
+  if (body.action === "sound") {
+    // A video that reuses another video's sound: build its copy (own audio removed, the source's audio
+    // laid over it) now, so the first viewer gets the full video.
+    const m = String(body.path || "").match(PATH), src = String(body.sound || "").match(PATH);
+    if (!m || !m[1].startsWith(user.id + "/")) return json({ error: "Not your file." }, 403);
+    if (!src) return json({ error: "Unknown sound." }, 400);
+    const params = {
+      eager: `${STREAM}/ac_none/l_audio:${src[1].replace("/", ":")}/fl_layer_apply/mp4`,
+      eager_async: "true", public_id: m[1], timestamp, type: "upload",
+    };
+    const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });
+    const r = await fetch(`${API}/explicit`, { method: "POST", body: form });
+    return json({ ok: r.ok }, r.ok ? 200 : 502);
+  }
+
   if (body.action === "delete") {
     // Stored paths look like "<user id>/<uuid>.<ext>"; the public_id is the part before the extension.
     const path = String(body.path || "");
-    const m = path.match(/^([0-9a-f-]{36}\/[0-9a-f-]{36})\.[a-z0-9]+$/);
+    const m = path.match(PATH);
     if (!m || !path.startsWith(user.id + "/")) return json({ error: "Not your file." }, 403);
     const params = { public_id: m[1], timestamp };
     const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });

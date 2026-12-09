@@ -276,6 +276,67 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .chat-locked{padding:16px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .chat-locked .btn{border-radius:999px}
 
+/* Share sheet */
+.share-note{margin:4px 0 16px;color:var(--muted);font-size:14px}
+.share-people{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none}
+.share-person{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;flex-shrink:0;font-size:12px}
+.share-person .av{width:56px;height:56px;transition:opacity .15s}
+.share-person span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share-person.sent .av{opacity:.45}
+.sent-mark{position:absolute;top:34px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 2px var(--ink-2)}
+.sent-mark svg.i{width:14px;height:14px;stroke-width:3}
+.share-actions{display:flex;gap:8px}
+.share-actions .btn{flex:1}
+
+/* Shared videos and read receipts in DMs */
+.msg.msg-video{width:180px;padding:0;overflow:hidden;background:var(--raise);color:var(--paper);cursor:pointer;display:flex;flex-direction:column}
+.msg.me.msg-video{background:var(--raise);color:var(--paper)}
+.msg-video img{display:block;width:100%;aspect-ratio:9/14;object-fit:cover;background:var(--ink-3)}
+.mv-text{display:flex;flex-direction:column;gap:2px;padding:8px 10px;font-size:12px;line-height:1.35;white-space:normal}
+.mv-text b{font-weight:600}
+.mv-text span{color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg-seen{align-self:flex-end;margin:2px 6px 0;font-size:11px;color:var(--muted)}
+
+/* Sounds */
+.sound{text-align:left;color:inherit}
+.sound:hover .track span{text-decoration:underline}
+.sound-head{display:flex;align-items:center;gap:20px;margin-bottom:28px}
+.sound-cover{position:relative;width:112px;height:112px;border-radius:16px;overflow:hidden;flex-shrink:0;background:var(--raise)}
+.sound-cover img{width:100%;height:100%;object-fit:cover}
+.sound-play{position:absolute;inset:0;display:grid;place-items:center;background:rgba(16,17,20,.35);color:#fff;transition:background .15s}
+.sound-play:hover{background:rgba(16,17,20,.5)}
+.sound-play svg.i{width:34px;height:34px;fill:currentColor}
+.sound-meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.sound-meta .doc-title{margin:0}
+.sound-meta .by{color:var(--paper);font-weight:600;font-size:15px}
+.sound-meta small{color:var(--muted);font-size:13px}
+.sound-meta .btn{margin-top:6px;border-radius:999px}
+.sound-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:16px;border-radius:12px;background:var(--raise);font-size:13px}
+.sound-chip>svg.i{color:var(--sun);flex-shrink:0}
+.sound-chip div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sound-chip b{font-weight:600}
+.sound-chip small{color:var(--muted);font-size:12px}
+.sound-chip button{margin-left:auto;color:var(--muted);display:grid;place-items:center}
+.sound-chip button:hover{color:var(--paper)}
+
+/* Moderation */
+.nav-admin{display:none}
+.adm-row{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.adm-thumb{width:64px;height:86px;border-radius:8px;object-fit:cover;background:var(--raise);flex-shrink:0;cursor:pointer}
+.adm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.adm-main .cap{overflow-wrap:anywhere;line-height:1.4}
+.adm-main small{color:var(--muted);font-size:12px}
+.adm-main small .c-user{color:var(--paper);font-weight:600}
+.adm-reasons{display:flex;flex-wrap:wrap;gap:6px}
+.adm-reasons span{padding:3px 9px;border-radius:999px;background:var(--raise);font-size:12px}
+.adm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.adm-actions .btn{height:32px;padding:0 12px;font-size:13px;border-radius:999px}
+.adm-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,77,94,.15);color:var(--heart);font-size:11px;font-weight:600;vertical-align:1px}
+.adm-user{align-items:center}
+.adm-user .adm-main{flex-direction:row;align-items:center;gap:10px}
+.adm-user .adm-actions{margin:0 0 0 auto}
+#admUserQ{margin-top:16px}
+
 /* Edit your own video */
 .tile-wrap{position:relative}
 .tile-wrap .video-tile{width:100%}
@@ -490,6 +551,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   .nav-upload{padding:0 12px}
   .nav-upload>span:last-child{display:inline}
   .nav-inbox{display:flex}
+  .nav-admin{display:flex}
   .upload-mark{width:28px;height:28px;border-radius:8px;margin:0 -2px}
   .upload-mark svg.i{width:16px;height:16px}
   .nav-signin{display:inline-flex;margin-top:auto;background:var(--sun);color:var(--ink)}
@@ -566,6 +628,9 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
   <symbol id="i-reply-to" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5" /><path d="M4 4v7a4 4 0 0 0 4 4h12" /></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" /></symbol>
@@ -586,6 +651,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
     <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
+    <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
     <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
   </nav>
@@ -658,6 +724,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
         <span class="swap">Replace</span>
       </div>
       <div class="upload-fields">
+        <div class="sound-chip" id="uploadSound" hidden></div>
         <label class="field"><span class="field-label">Caption</span>
           <textarea class="input" id="title" maxlength="160" required placeholder="Describe your video… add #hashtags"></textarea>
           <small class="char-count" id="titleCount">0/160</small>
@@ -695,6 +762,25 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <input class="input" id="chatInput" maxlength="1000" placeholder="Message…" autocomplete="off" aria-label="Message" oninput="$('chatSend').disabled=!this.value.trim();if(!editingMsg)sendTyping(!!this.value.trim())" onkeydown="if(event.key==='Escape'&&editingMsg)stopEditing()">
     <button class="send" id="chatSend" disabled aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
   </form>
+</section>
+
+<section class="page page-doc" data-page="sound" aria-label="Sound" hidden>
+  <div class="doc">
+    <div class="sound-head" id="soundHead"></div>
+    <div class="video-grid" id="soundGrid"></div>
+  </div>
+</section>
+
+<section class="page page-doc" data-page="admin" aria-labelledby="adminTitle" hidden>
+  <div class="doc doc-narrow">
+    <h1 class="doc-title" id="adminTitle">Moderation</h1>
+    <div class="segs" role="tablist" aria-label="Moderation">
+      <button role="tab" aria-selected="true" data-atab="reports" onclick="setAdminTab('reports')"><svg class="i"><use href="#i-flag"/></svg>Reports</button>
+      <button role="tab" aria-selected="false" data-atab="hidden" onclick="setAdminTab('hidden')"><svg class="i"><use href="#i-film"/></svg>Hidden</button>
+      <button role="tab" aria-selected="false" data-atab="users" onclick="setAdminTab('users')"><svg class="i"><use href="#i-users"/></svg>Users</button>
+    </div>
+    <div id="adminBody"></div>
+  </div>
 </section>
 
 <section class="page page-doc" data-page="saved" aria-labelledby="savedTitle" hidden>
@@ -744,6 +830,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
       <p class="message" id="passwordStatus" role="status"></p>
       <button class="btn btn-ghost btn-block" id="passwordSave">Update password</button>
     </form>
+    <a class="btn btn-ghost btn-block signout" id="adminLink" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg>Moderation</a>
     <button class="btn btn-ghost btn-block signout" onclick="signOut()">Sign out</button>
   </div>
 </section>
@@ -800,6 +887,18 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
       <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment" oninput="$('commentSend').disabled=!this.value.trim()">
       <button class="send" id="commentSend" disabled aria-label="Post comment"><svg class="i"><use href="#i-send"/></svg></button>
     </form>
+  </div>
+</div>
+
+<div class="overlay" id="shareModal" onclick="if(event.target===this)closeModal('shareModal')">
+  <div class="dialog" role="dialog" aria-labelledby="shareTitle">
+    <button class="icon-btn dialog-close" onclick="closeModal('shareModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    <h2 id="shareTitle">Send to</h2>
+    <div id="sharePeople"></div>
+    <div class="share-actions">
+      <button class="btn btn-ghost" id="shareCopy" type="button"><svg class="i"><use href="#i-link"/></svg>Copy link</button>
+      <button class="btn btn-ghost" id="shareMore" type="button"><svg class="i"><use href="#i-share"/></svg>More</button>
+    </div>
   </div>
 </div>
 
@@ -954,27 +1053,35 @@ function setBusy(btn,on){btn.classList.toggle("busy",on);btn.disabled=on;}
 // Videos live on Cloudinary; storage_path is "<user id>/<uuid>.<ext>". Covers are cut from the first frame.
 const CLD=`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/video/upload`;
 // Streaming copy built by Cloudinary at upload (see media-upload); same transformation string.
-function videoURL(v){return `${CLD}/c_limit,w_1280,h_1280,q_auto,vc_h264/${v.storage_path.replace(/\.[^.]+$/,".mp4")}`;}
+const STREAM="c_limit,w_1280,h_1280,q_auto,vc_h264";
+// Source videos of reused sounds, by id (null once a source is gone).
+const soundSources={};
+function videoURL(v){
+  const path=v.storage_path.replace(/\.[^.]+$/,".mp4"),src=v.sound_id&&soundSources[v.sound_id];
+  // A reused sound: drop the video's own audio and lay the source video's audio over it (pre-built by media-upload).
+  if(src)return `${CLD}/${STREAM}/ac_none/l_audio:${src.storage_path.replace(/\.[^.]+$/,"").replace("/",":")}/fl_layer_apply/${path}`;
+  return `${CLD}/${STREAM}/${path}`;
+}
 function posterURL(v){return `${CLD}/so_0,w_720,c_limit/${v.storage_path.replace(/\.[^.]+$/,".jpg")}`;}
 
 // Queries that hide soft-deleted videos (falls back if the column hasn't been migrated yet)
 async function liveVideos(build,finish=q=>q){
-  let res=await finish(build().is("deleted_at",null));
+  let res=await finish(build().is("deleted_at",null).is("hidden_at",null));
   if(res.error&&/deleted_at/i.test(res.error.message||""))res=await finish(build());
   return res;
 }
 
 // ---------- Pages ----------
 // Hash routes: #/ feed, #/search, #/upload, #/saved, #/inbox, #/me, #/u/<user id>, #/settings
-const AUTH_PAGES=new Set(["upload","saved","me","settings","inbox","dm"]);
+const AUTH_PAGES=new Set(["upload","saved","me","settings","inbox","dm","admin"]);
 let routeReady=false;
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
 function route(){
   routeReady=true;
   const m=location.hash.match(/^#\/([a-z]*)\/?(.*)$/)||[];
-  let name=["search","upload","saved","me","u","settings","inbox","dm"].includes(m[1])?m[1]:"feed";
+  let name=["search","upload","saved","me","u","settings","inbox","dm","sound","admin"].includes(m[1])?m[1]:"feed";
   // User ids land in inline handlers, so anything that isn't a uuid is refused here.
-  if((name==="u"||name==="dm")&&m[2]&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decodeURIComponent(m[2])))name="feed";
+  if((name==="u"||name==="dm"||name==="sound")&&m[2]&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decodeURIComponent(m[2])))name="feed";
   if(name==="u"&&currentUser&&m[2]===currentUser.id)name="me";
   if(AUTH_PAGES.has(name)&&!currentUser){
     history.replaceState(null,"",location.pathname+location.search);
@@ -992,18 +1099,22 @@ function route(){
   else if(name==="settings")renderSettings();
   else if(name==="inbox")setInboxSeg(m[2]==="dms"?"messages":"activity");
   else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/inbox/dms");}
+  else if(name==="sound"){if(m[2])renderSound(decodeURIComponent(m[2]));else go("#/");}
+  else if(name==="admin"){if(isAdmin)renderAdmin();else go("#/");}
 }
 function showPage(name){
   const was=document.body.dataset.page;
   document.body.dataset.page=name;
   if(name!=="dm"){leaveTyping();dmWith=null;}
+  if(name!=="sound")stopSoundPreview();
+  if(name!=="feed"&&was==="feed")flushWatch();
   document.querySelectorAll(".page").forEach(p=>{
     // The feed stays laid out while hidden so its scroll position and video survive.
     if(p.dataset.page==="feed")p.classList.toggle("off",name!=="feed");
     else p.hidden=p.dataset.page!==name;
   });
   if(name!=="feed"){
-    closeModal("commentsModal");closeModal("detailsModal");
+    closeModal("commentsModal");closeModal("detailsModal");closeModal("shareModal");
     if(activeVideo)activeVideo.pause();
     document.querySelector(`.page[data-page="${name}"]`).scrollTop=0;
   }else if(was&&was!=="feed"&&activeVideo&&!activeVideo.closest(".short")?.classList.contains("paused")){
@@ -1085,7 +1196,7 @@ async function updateAccount(){
     $("navSignIn").hidden=!!currentUser;
     if(uid!==lastUid){
       lastUid=uid;
-      await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks()]);
+      await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks(),loadAdmin()]);
       updateLikeUI();
       watchInbox();
       if(routeReady)route();
@@ -1100,8 +1211,14 @@ if(db)db.auth.onAuthStateChange(event=>{
 });
 
 // ---------- Feed data ----------
+// For You comes ranked from the database (see supabase/for-you.sql); Following stays newest first.
+const FEED_SEED=Math.random().toString(36).slice(2);
 async function fetchVideosPage(offset,size){
   if(!db)return {data:[],error:null};
+  if(feedMode==="foryou"){
+    const res=await db.rpc("for_you",{lim:size,off:offset,seed:FEED_SEED});
+    if(!res.error)return res;
+  }
   return liveVideos(()=>{
     let q=db.from("videos").select("*").order("created_at",{ascending:false});
     if(feedMode==="following")q=q.in("user_id",[...following]);
@@ -1125,46 +1242,23 @@ async function loadExtrasFor(videos){
       (r.data||[]).forEach(row=>{profiles[row.id]=row;});
     }));
   }
+  jobs.push(loadSoundSources(videos));
   await Promise.all(jobs);
+}
+async function loadSoundSources(videos){
+  const ids=[...new Set(videos.map(v=>v.sound_id).filter(id=>id&&!(id in soundSources)))];
+  if(!ids.length||!db)return;
+  const {data}=await liveVideos(()=>db.from("videos").select("*").in("id",ids));
+  ids.forEach(id=>{soundSources[id]=(data||[]).find(v=>v.id===id)||null;});
+  await needProfiles((data||[]).map(v=>v.user_id));
 }
 
 async function loadExtras(){ await loadExtrasFor(allVideos); }
 
 // ---------- Ranking ----------
-const SEEN_KEY="myfyp_seen";
-let seen={};
-try{seen=JSON.parse(window.localStorage.getItem(SEEN_KEY)||"{}")}catch{}
-function markSeen(id){
-  if(seen[id])return;
-  seen[id]=Date.now();
-  try{
-    const ids=Object.keys(seen);
-    if(ids.length>500)ids.sort((a,b)=>seen[a]-seen[b]).slice(0,ids.length-500).forEach(k=>delete seen[k]);
-    window.localStorage.setItem(SEEN_KEY,JSON.stringify(seen));
-  }catch{}
-}
-const SEED=Math.random();
-function hash01(str){
-  let h=2166136261;
-  for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);
-  return ((h>>>0)%10000)/10000;
-}
-function scoreVideo(v,affinity){
-  const id=String(v.id),st=stats[id]||{likes:0,comments:0};
-  const ageDays=Math.max(0,(Date.now()-new Date(v.created_at))/864e5);
-  let base=1+Math.log1p(st.likes)+1.6*Math.log1p(st.comments);
-  if(ageDays<1&&st.likes===0)base+=1;
-  const fresh=0.25+1.75/(1+ageDays/2);
-  const aff=1+0.35*Math.min(affinity[v.user_id]||0,4);
-  const novelty=seen[id]?0.2:1;
-  const own=currentUser&&v.user_id===currentUser.id?0.7:1;
-  const jitter=0.85+0.3*hash01(id+SEED);
-  return base*fresh*aff*novelty*own*jitter;
-}
+// Keeps the server's order but avoids the same creator twice in a row.
 function rankFeed(){
-  const affinity={};
-  allVideos.forEach(v=>{if(liked.has(String(v.id)))affinity[v.user_id]=(affinity[v.user_id]||0)+1});
-  const pool=allVideos.map(v=>({v,s:scoreVideo(v,affinity)})).sort((a,b)=>b.s-a.s).map(x=>x.v);
+  const pool=allVideos.slice();
   const out=[];
   while(pool.length){
     const last=out.length?out[out.length-1].user_id:null;
@@ -1206,7 +1300,8 @@ function sectionHTML(v,i){
         </div>
         <p class="short-title">${captionHTML(v.title||"Untitled")}</p>
         ${v.description?`<p class="short-description">${captionHTML(v.description)}</p>`:""}
-        <div class="sound">${icon("music")}<div class="track"><span>original sound · ${name}</span><span>original sound · ${name}</span></div></div>
+        ${(()=>{const src=v.sound_id&&soundSources[v.sound_id],by=escapeHTML(nameOf(src?src.user_id:v.user_id));
+          return `<button class="sound" data-action="sound" data-sound="${escapeHTML(src?v.sound_id:v.id)}" aria-label="Sound: original sound by ${by}">${icon("music")}<div class="track"><span>original sound · ${by}</span><span>original sound · ${by}</span></div></button>`;})()}
       </div>
     </div>
     <div class="actions">
@@ -1368,7 +1463,7 @@ function setupObserver(){
       });
 
       if(!bestSection){
-        if(activeVideo){playbackRequest++;resetVideo(activeVideo);activeVideo=null;activeId=null;$("seekFill").style.width="0%";}
+        if(activeVideo){playbackRequest++;flushWatch();resetVideo(activeVideo);activeVideo=null;activeId=null;$("seekFill").style.width="0%";}
         return;
       }
 
@@ -1378,6 +1473,7 @@ function setupObserver(){
 
       if(video!==activeVideo){
         playbackRequest++;
+        flushWatch();
         if(activeVideo)resetVideo(activeVideo);
         activeVideo=video;
         activeId=bestSection.dataset.id;
@@ -1385,8 +1481,6 @@ function setupObserver(){
         warmVideos(index);
         startActiveVideo(video,bestSection);
         $("seekFill").style.width=(video.duration?video.currentTime/video.duration*100:0)+"%";
-        clearTimeout(video._seen);
-        video._seen=setTimeout(()=>markSeen(bestSection.dataset.id),2000);
         showUnmutePill();
         maybeSwipeHint();
       }else{
@@ -1536,7 +1630,7 @@ function watchVideos(){
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"videos"},({new:v})=>{
       if(!v)return;
       const index=allVideos.findIndex(x=>String(x.id)===String(v.id));
-      if(v.deleted_at){
+      if(v.deleted_at||v.hidden_at){
         if(index>=0){
           allVideos.splice(index,1);
           sectionsOf(v.id).forEach(el=>el.remove());
@@ -1618,6 +1712,24 @@ $("feed").addEventListener("loadedmetadata",e=>{
 
 // A view counts once someone has watched 2 seconds, once per video per visit.
 const viewed=new Set();
+// Watch time feeds the For You ranking: 1.0 = watched once through, higher when it loops.
+const watchProg={},watchSent={};
+function trackWatch(v){
+  const id=v.closest(".short")?.dataset.id;
+  if(!id||!v.duration)return;
+  const w=watchProg[id]||(watchProg[id]={loops:0,last:0,best:0});
+  if(!seeking&&v.currentTime+0.5<w.last)w.loops++; // jumped back to the start: it looped
+  w.last=v.currentTime;
+  w.best=Math.max(w.best,Math.min(3,w.loops+v.currentTime/v.duration));
+}
+function flushWatch(id=activeId){
+  const w=id&&watchProg[String(id)];
+  if(!w)return;
+  w.last=0;
+  if(!currentUser||!db||w.best<0.05||w.best<(watchSent[id]||0)+0.05)return;
+  watchSent[id]=w.best;
+  db.rpc("record_watch",{vid:String(id),frac:w.best}).then(()=>{},()=>{});
+}
 function countView(v){
   const id=v.closest(".short")?.dataset.id;
   if(!id||viewed.has(id)||v.currentTime<2||!db)return;
@@ -1627,7 +1739,7 @@ function countView(v){
   db.rpc("record_view",{vid:id}).then(()=>{},()=>{});
 }
 $("feed").addEventListener("timeupdate",e=>{
-  if(e.target===activeVideo)countView(e.target);
+  if(e.target===activeVideo){countView(e.target);trackWatch(e.target);}
   const v=e.target;
   if(v!==activeVideo||!v.duration||seeking)return;
   $("seekFill").style.width=(v.currentTime/v.duration*100)+"%";
@@ -1760,17 +1872,8 @@ $("feed").addEventListener("click",async e=>{
     case "like":toggleLike(id);break;
     case "comment":openComments(id);break;
     case "save":toggleSave(id);break;
-    case "share":{
-      const url=location.origin+location.pathname+"?short="+encodeURIComponent(id);
-      if(navigator.share){navigator.share({title:v?.title||"myfyp",url}).catch(()=>{});}
-      else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>toast("Link copied"));}
-      else{
-        const tmp=document.createElement("textarea");tmp.value=url;document.body.appendChild(tmp);tmp.select();
-        try{document.execCommand("copy");toast("Link copied")}catch{}
-        tmp.remove();
-      }
-      break;
-    }
+    case "share":openShare(id);break;
+    case "sound":go("#/sound/"+encodeURIComponent(action.dataset.sound));break;
     case "more":showDetails(id);break;
     case "profile":openUserProfile(action.dataset.uid);break;
     case "follow":toggleFollow(action.dataset.uid);break;
@@ -2375,6 +2478,7 @@ async function jumpToVideo(id){
       const {data:s}=await db.from("video_stats").select("*").eq("video_id",data.id).maybeSingle();
       if(s)stats[String(data.id)]={likes:s.likes,comments:s.comments,views:s.views||0};
     }
+    await loadSoundSources([data]);
     $("empty").hidden=true;
     allVideos.unshift(data);
     document.querySelectorAll(".short").forEach(s=>{s.dataset.index=Number(s.dataset.index)+1;});
@@ -2455,6 +2559,10 @@ function watchInbox(){
     })
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:`recipient_id=eq.${currentUser.id}`},({new:m})=>{
       if(document.body.dataset.page==="dm"&&dmWith===m.sender_id)updateMsg(m);
+    })
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:`sender_id=eq.${currentUser.id}`},({new:m})=>{
+      // read_at landing on a message you sent: show "Seen"
+      if(document.body.dataset.page==="dm"&&dmWith===m.recipient_id&&chatMsgs.has(m.id))updateMsg(m);
     }).subscribe();
 }
 function notifText(n,plain){
@@ -2543,21 +2651,51 @@ function addMsg(m){
   lastMsgAt=t;
   const me=m.sender_id===currentUser.id;
   chatMsgs.set(m.id,m);
-  const el=toEl(`<div class="msg${me?" me":""}" data-mid="${escapeHTML(m.id)}"${me?` role="button" tabindex="0" title="Edit message"`:""}>${msgInner(m)}</div>`);
+  const attrs=m.video_id?` data-video="${escapeHTML(m.video_id)}" role="button" tabindex="0" aria-label="Open shared video"`
+    :me?` role="button" tabindex="0" title="Edit message"`:"";
+  const el=toEl(`<div class="msg${me?" me":""}${m.video_id?" msg-video":""}" data-mid="${escapeHTML(m.id)}"${attrs}>${msgInner(m)}</div>`);
   const typing=log.querySelector(".typing");
   if(typing)log.insertBefore(el,typing);else log.appendChild(el);
+  if(m.video_id&&!(m.video_id in dmVideos))loadDmVideos([m.video_id]).then(()=>updateMsg(m));
+  renderSeen();
   log.scrollTop=log.scrollHeight;
+}
+// Videos shared in DMs, by id (null when removed).
+const dmVideos={};
+async function loadDmVideos(ids){
+  ids=[...new Set(ids)].filter(id=>!(id in dmVideos));
+  if(!ids.length)return;
+  const {data}=await liveVideos(()=>db.from("videos").select("*").in("id",ids));
+  ids.forEach(id=>{dmVideos[id]=(data||[]).find(v=>v.id===id)||null;});
+  await needProfiles((data||[]).map(v=>v.user_id));
+}
+// "Seen" sits under your last message once the other person has opened the chat.
+function renderSeen(){
+  const log=$("chatLog");
+  log.querySelector(".msg-seen")?.remove();
+  const last=[...log.querySelectorAll(".msg:not(.typing)")].pop();
+  if(!last?.classList.contains("me")||!chatMsgs.get(last.dataset.mid)?.read_at)return;
+  last.insertAdjacentHTML("afterend",`<div class="msg-seen">Seen</div>`);
 }
 const chatMsgs=new Map();
 let editingMsg=null;
-const msgInner=m=>escapeHTML(m.body)+(m.edited_at?`<span class="msg-edited">Edited</span>`:"");
+function msgInner(m){
+  if(m.video_id){
+    const v=dmVideos[m.video_id];
+    if(v===undefined)return `<div class="mv-text"><span>Loading video…</span></div>`;
+    if(!v)return `<div class="mv-text"><span>This video isn't available anymore.</span></div>`;
+    return `<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy"><div class="mv-text"><b>${escapeHTML(nameOf(v.user_id))}</b><span>${escapeHTML(v.title||"")}</span></div>`;
+  }
+  return escapeHTML(m.body)+(m.edited_at?`<span class="msg-edited">Edited</span>`:"");
+}
 function updateMsg(m){
   chatMsgs.set(m.id,m);
   const el=$("chatLog").querySelector(`[data-mid="${CSS.escape(m.id)}"]`);
   if(el)el.innerHTML=msgInner(m);
+  renderSeen();
 }
 function startEditing(id){
-  const m=chatMsgs.get(id);if(!m||$("chatForm").hidden)return;
+  const m=chatMsgs.get(id);if(!m||m.video_id||$("chatForm").hidden)return;
   stopEditing();sendTyping(false);
   editingMsg=id;
   $("chatLog").querySelector(`[data-mid="${CSS.escape(id)}"]`)?.classList.add("editing");
@@ -2571,8 +2709,15 @@ function stopEditing(){
   editingMsg=null;$("chatEditing").hidden=true;
   $("chatInput").value="";$("chatSend").disabled=true;
 }
-$("chatLog").addEventListener("click",e=>{const b=e.target.closest(".msg.me");if(b)startEditing(b.dataset.mid);});
-$("chatLog").addEventListener("keydown",e=>{const b=e.target.closest(".msg.me");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();startEditing(b.dataset.mid);}});
+function chatTap(target){
+  const card=target.closest("[data-video]");
+  if(card){if(dmVideos[card.dataset.video])jumpToVideo(card.dataset.video);return true;}
+  const b=target.closest(".msg.me");
+  if(b){startEditing(b.dataset.mid);return true;}
+  return false;
+}
+$("chatLog").addEventListener("click",e=>chatTap(e.target));
+$("chatLog").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest(".msg[role=button]")){e.preventDefault();chatTap(e.target);}});
 
 // Typing bubbles go over a broadcast channel shared by the two people; nothing is stored.
 let typingChannel=null,typingTimer=0,lastTypingSent=0;
@@ -2623,6 +2768,8 @@ async function renderChat(uid){
   $("chatWho").innerHTML=avatarHTML(profiles[uid],"md")+`<b>${escapeHTML(nameOf(uid))}</b>`;
   $("chatWho").onclick=()=>openUserProfile(uid);
   log.innerHTML="";
+  await loadDmVideos((res.data||[]).filter(m=>m.video_id).map(m=>m.video_id));
+  if(dmWith!==uid)return;
   (res.data||[]).forEach(addMsg);
   if(!res.data?.length)log.innerHTML=`<div class="search-empty"><strong>Say hi to ${escapeHTML(nameOf(uid))}</strong>Only the two of you can see these messages.</div>`;
   const canSend=following.has(uid)&&!!fm.count&&!blocked.has(uid);
@@ -2656,6 +2803,198 @@ $("chatForm").addEventListener("submit",async e=>{
     return;
   }
   if(dmWith===to){$("chatInput").value="";addMsg(data);}
+});
+
+// ---------- Share sheet ----------
+let shareId=null;
+function shareURL(id){return location.origin+location.pathname+"?short="+encodeURIComponent(id);}
+async function loadMutuals(){
+  if(!currentUser||!db)return [];
+  const {data}=await db.from("follows").select("follower_id").eq("following_id",currentUser.id);
+  const followsMe=new Set((data||[]).map(r=>r.follower_id));
+  return [...following].filter(u=>followsMe.has(u)&&!blocked.has(u));
+}
+async function openShare(id){
+  shareId=id;
+  $("shareMore").hidden=!navigator.share;
+  const box=$("sharePeople");
+  box.innerHTML=currentUser?`<p class="share-note">Loading…</p>`:`<p class="share-note">Sign in to send videos to friends in your DMs.</p>`;
+  openModal("shareModal");
+  if(!currentUser)return;
+  const people=await loadMutuals();
+  await needProfiles(people);
+  if(shareId!==id)return;
+  box.innerHTML=people.length
+    ?`<div class="share-people">${people.map(u=>`<button class="share-person" data-send="${escapeHTML(u)}" type="button">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></button>`).join("")}</div>`
+    :`<p class="share-note">Once you and someone follow each other, you can send them videos here.</p>`;
+}
+$("sharePeople").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-send]");
+  if(!b||b.disabled||!shareId||!currentUser)return;
+  b.disabled=true;
+  const to=b.dataset.send;
+  const {error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:"Shared a video",video_id:shareId});
+  if(error){b.disabled=false;toast(/slow down/i.test(error.message||"")?"Slow down a little":"Couldn't send");return;}
+  b.classList.add("sent");
+  b.insertAdjacentHTML("beforeend",`<i class="sent-mark">${icon("check")}</i>`);
+  toast(`Sent to ${nameOf(to)}`);
+});
+$("shareCopy").addEventListener("click",()=>{
+  const url=shareURL(shareId);
+  if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("Link copied"),()=>toast("Couldn't copy"));
+  else{
+    const tmp=document.createElement("textarea");tmp.value=url;document.body.appendChild(tmp);tmp.select();
+    try{document.execCommand("copy");toast("Link copied")}catch{}
+    tmp.remove();
+  }
+});
+$("shareMore").addEventListener("click",()=>{
+  const v=allVideos.find(x=>String(x.id)===String(shareId));
+  navigator.share?.({title:v?.title||"myfyp",url:shareURL(shareId)}).catch(()=>{});
+});
+
+// ---------- Sounds ----------
+// A sound is identified by the video it came from; other videos point at it with sound_id.
+let soundPageId=null,soundAudio=null;
+function stopSoundPreview(){
+  if(soundAudio){soundAudio.pause();soundAudio=null;}
+  const b=$("soundPlay");if(b)b.innerHTML=icon("play");
+}
+async function renderSound(id){
+  soundPageId=id;stopSoundPreview();
+  const head=$("soundHead"),grid=$("soundGrid");
+  head.innerHTML="";grid.innerHTML=gridNote("Loading…");
+  const [srcRes,usesRes]=await Promise.all([
+    liveVideos(()=>db.from("videos").select("*").eq("id",id)),
+    liveVideos(()=>db.from("videos").select("*").eq("sound_id",id).order("created_at",{ascending:false}).limit(60))
+  ]);
+  const src=srcRes.data?.[0];
+  if(soundPageId!==id)return;
+  if(!src){grid.innerHTML=emptyNote("music","This sound isn't available","The video it came from was removed.");return;}
+  soundSources[id]=src;
+  const vids=[src,...(usesRes.data||[])].filter(v=>!blocked.has(v.user_id));
+  await loadExtrasFor(vids);
+  if(soundPageId!==id)return;
+  const uid=escapeHTML(src.user_id),n=vids.length;
+  head.innerHTML=`<div class="sound-cover"><img src="${escapeHTML(posterURL(src))}" alt=""><button class="sound-play" id="soundPlay" type="button" aria-label="Play sound">${icon("play")}</button></div>
+    <div class="sound-meta"><h1 class="doc-title">original sound</h1><button class="by c-user" data-user="${uid}" type="button">${escapeHTML(nameOf(src.user_id))}</button>
+    <small>${fmt(n)} video${n===1?"":"s"}</small>
+    <button class="btn btn-sun" type="button" onclick="useSound('${escapeHTML(id)}')">${icon("music")}Use this sound</button></div>`;
+  grid.innerHTML=vids.map(tileHTML).join("");
+}
+$("soundHead").addEventListener("click",e=>{
+  const u=e.target.closest("[data-user]");
+  if(u){openUserProfile(u.dataset.user);return;}
+  const b=e.target.closest("#soundPlay");
+  if(!b||!soundPageId)return;
+  if(soundAudio){stopSoundPreview();return;}
+  const src=soundSources[soundPageId];if(!src)return;
+  // Cloudinary hands back just the audio track when asked for .mp3
+  soundAudio=new Audio(`${CLD}/${src.storage_path.replace(/\.[^.]+$/,".mp3")}`);
+  soundAudio.onended=stopSoundPreview;
+  soundAudio.play().then(()=>{b.innerHTML=icon("pause");b.setAttribute("aria-label","Pause sound");},()=>{toast("Couldn't play this sound");soundAudio=null;});
+});
+
+// ---------- Moderation ----------
+let isAdmin=false,adminTab="reports",adminSearchTimer=0;
+async function loadAdmin(){
+  isAdmin=false;
+  if(currentUser&&db){try{const {data}=await db.rpc("is_admin");isAdmin=data===true;}catch{}}
+  document.querySelectorAll(".nav-admin,#adminLink").forEach(el=>{el.hidden=!isAdmin;});
+}
+function setAdminTab(tab){
+  adminTab=tab;
+  document.querySelectorAll("[data-atab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.atab===tab)));
+  renderAdmin();
+}
+const isBanned=uid=>!!profiles[uid]?.banned_at;
+function adminVideoRow(v,extra=""){
+  const uid=escapeHTML(v.user_id),name=escapeHTML(nameOf(v.user_id)),mine=v.user_id===currentUser.id;
+  return `<div class="adm-row" data-vid="${escapeHTML(v.id)}" data-uid="${uid}">
+    <img class="adm-thumb" src="${escapeHTML(posterURL(v))}" alt="Watch video" data-watch="${escapeHTML(v.id)}">
+    <div class="adm-main">
+      <div class="cap">${escapeHTML(v.title||"Untitled")}${v.hidden_at?`<span class="adm-tag">Hidden</span>`:""}${isBanned(v.user_id)?`<span class="adm-tag">Banned</span>`:""}</div>
+      ${extra}
+      <div class="adm-actions">
+        <button class="btn ${v.hidden_at?"btn-ghost":"btn-danger"}" data-adm="${v.hidden_at?"restore":"hide"}">${v.hidden_at?"Restore video":"Hide video"}</button>
+        ${v._reports?`<button class="btn btn-ghost" data-adm="dismiss">Dismiss reports</button>`:""}
+        ${mine?"":`<button class="btn btn-ghost" data-adm="${isBanned(v.user_id)?"unban":"ban"}">${isBanned(v.user_id)?"Unban":"Ban"} ${name}</button>`}
+      </div>
+    </div></div>`;
+}
+const adminVideos={};
+async function renderAdmin(){
+  if(!isAdmin){go("#/");return;}
+  const body=$("adminBody"),tab=adminTab;
+  body.innerHTML=gridNote("Loading…");
+  if(tab==="users"){
+    body.innerHTML=`<label class="searchbar" id="admUserQ">${icon("search")}<input type="search" placeholder="Search usernames" aria-label="Search usernames" autocomplete="off"></label><div id="admUsers"></div>`;
+    body.querySelector("input").addEventListener("input",e=>{clearTimeout(adminSearchTimer);adminSearchTimer=setTimeout(()=>renderAdminUsers(e.target.value),250);});
+    renderAdminUsers("");
+    return;
+  }
+  let videos=[],groups=new Map();
+  if(tab==="reports"){
+    const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(300);
+    if(error){body.innerHTML=emptyNote("search-x","Couldn't load reports",escapeHTML(error.message));return;}
+    for(const r of data||[]){
+      const g=groups.get(r.video_id)||{n:0,last:r.created_at,reasons:{}};
+      g.n++;g.reasons[r.reason]=(g.reasons[r.reason]||0)+1;groups.set(r.video_id,g);
+    }
+    if(groups.size){const res=await db.from("videos").select("*").in("id",[...groups.keys()]);videos=res.data||[];}
+  }else{
+    const res=await db.from("videos").select("*").not("hidden_at","is",null).order("hidden_at",{ascending:false}).limit(100);
+    videos=res.data||[];
+  }
+  await needProfiles(videos.map(v=>v.user_id));
+  if(adminTab!==tab)return;
+  videos.forEach(v=>{adminVideos[v.id]=v;});
+  if(tab==="reports"){
+    videos.sort((a,b)=>groups.get(b.id).n-groups.get(a.id).n);
+    body.innerHTML=videos.map(v=>{
+      const g=groups.get(v.id);v._reports=g.n;
+      return adminVideoRow(v,`<small>Posted by <button class="c-user" data-user="${escapeHTML(v.user_id)}">${escapeHTML(nameOf(v.user_id))}</button>. Reported ${g.n} time${g.n===1?"":"s"}, latest ${timeAgo(g.last)}.</small>
+        <div class="adm-reasons">${Object.entries(g.reasons).map(([r,n])=>`<span>${escapeHTML(r)}${n>1?` ×${n}`:""}</span>`).join("")}</div>`);
+    }).join("")||emptyNote("flag","No open reports","Videos people report show up here.");
+  }else{
+    body.innerHTML=videos.map(v=>adminVideoRow(v,`<small>Posted by <button class="c-user" data-user="${escapeHTML(v.user_id)}">${escapeHTML(nameOf(v.user_id))}</button>. Hidden ${timeAgo(v.hidden_at)}.</small>`)).join("")
+      ||emptyNote("film","No hidden videos","Videos you hide from reports show up here, so you can restore them.");
+  }
+}
+async function renderAdminUsers(q){
+  const box=$("admUsers");if(!box)return;
+  q=q.trim().replace(/^@/,"").toLowerCase().replace(/[^a-z0-9_]/g,"");
+  let query=db.from("profiles").select("*").order("username").limit(30);
+  query=q?query.ilike("username",`%${q}%`):query.not("banned_at","is",null);
+  const {data,error}=await query;
+  if(!$("admUsers"))return;
+  if(error){box.innerHTML=emptyNote("search-x","Couldn't load accounts",escapeHTML(error.message));return;}
+  (data||[]).forEach(p=>{profiles[p.id]=p;});
+  box.innerHTML=(data||[]).map(p=>{
+    const uid=escapeHTML(p.id),mine=p.id===currentUser.id;
+    return `<div class="adm-row adm-user" data-uid="${uid}"><div class="adm-main">${avatarHTML(p,"md")}
+      <button class="c-user" data-user="${uid}">${escapeHTML(nameOf(p.id))}</button>${p.banned_at?`<span class="adm-tag">Banned</span>`:""}
+      ${mine?"":`<div class="adm-actions"><button class="btn ${p.banned_at?"btn-ghost":"btn-danger"}" data-adm="${p.banned_at?"unban":"ban"}">${p.banned_at?"Unban":"Ban"}</button></div>`}</div></div>`;
+  }).join("")||(q?emptyNote("search-x","No accounts match",`Nobody's username contains "${escapeHTML(q)}".`):emptyNote("users","No banned accounts","Search for a username to ban someone."));
+}
+$("adminBody").addEventListener("click",async e=>{
+  const u=e.target.closest("[data-user]");
+  if(u){openUserProfile(u.dataset.user);return;}
+  const w=e.target.closest("[data-watch]");
+  if(w){const v=adminVideos[w.dataset.watch];if(v)window.open(videoURL(v),"_blank","noopener");return;}
+  const b=e.target.closest("[data-adm]");
+  if(!b)return;
+  const row=b.closest(".adm-row"),vid=row.dataset.vid,uid=row.dataset.uid,act=b.dataset.adm;
+  if(act==="ban"&&!confirm(`Ban ${nameOf(uid)}? They're signed out, can't sign back in, and their videos disappear for everyone.`))return;
+  b.disabled=true;
+  let error;
+  if(act==="hide"||act==="restore")({error}=await db.rpc("admin_set_hidden",{vid,hide:act==="hide"}));
+  else if(act==="dismiss")({error}=await db.from("reports").delete().eq("video_id",vid));
+  else ({error}=await db.rpc("admin_set_banned",{uid,ban:act==="ban"}));
+  if(error){b.disabled=false;toast(/admins cannot/i.test(error.message)?"Admins can't be banned":"Couldn't do that: "+error.message);return;}
+  if(act==="ban"||act==="unban"){if(profiles[uid])profiles[uid].banned_at=act==="ban"?new Date().toISOString():null;}
+  toast({hide:"Video hidden",restore:"Video restored",dismiss:"Reports dismissed",ban:`${nameOf(uid)} banned`,unban:`${nameOf(uid)} unbanned`}[act]);
+  if(adminTab==="users")renderAdminUsers(document.querySelector("#admUserQ input")?.value||"");else renderAdmin();
 });
 
 $("inboxList").addEventListener("click",e=>{
@@ -2878,6 +3217,17 @@ const EXT={"video/mp4":"mp4","video/webm":"webm","video/quicktime":"mov"};
 let pending=null;
 
 function openUpload(){go("#/upload");}
+let uploadSoundId=null;
+function setUploadSound(id){
+  uploadSoundId=id;
+  const chip=$("uploadSound"),src=id&&soundSources[id];
+  chip.hidden=!src;
+  chip.innerHTML=src?`${icon("music")}<div><b>original sound · ${escapeHTML(nameOf(src.user_id))}</b><small>Replaces your video's own audio.</small></div><button type="button" onclick="setUploadSound(null)" aria-label="Remove sound">${icon("x")}</button>`:"";
+}
+function useSound(id){
+  if(!currentUser){openAuth();return;}
+  setUploadSound(id);go("#/upload");
+}
 function renderUploadPage(){
   const tags=[...new Set([...trendingTags().map(t=>"#"+t[0]),"#fyp","#myday","#funny","#tutorial","#travel"])].slice(0,6);
   $("tagSuggestions").innerHTML=tags.map(t=>`<button type="button">${escapeHTML(t)}</button>`).join("");
@@ -3069,8 +3419,10 @@ $("uploadForm").addEventListener("submit",async e=>{
     if(job.state==="uploading")setMessage("uploadStatus",`Finishing upload… ${job.percent}%`);
     await job.promise;
     setMessage("uploadStatus","Publishing…");
-    const {error}=await db.from("videos").insert({user_id:currentUser.id,title,description,storage_path:job.path});
+    const sound=uploadSoundId&&soundSources[uploadSoundId];
+    const {error}=await db.from("videos").insert({user_id:currentUser.id,title,description,storage_path:job.path,sound_id:sound?uploadSoundId:null});
     if(error)throw error;
+    if(sound){await media("sound",{path:job.path,sound:sound.storage_path}).catch(()=>{});setUploadSound(null);}
     pending=null;
     $("uploadForm").reset();
     updateDropLabel();
@@ -3186,7 +3538,7 @@ async function goHome(){
 }
 
 // ---------- Keyboard ----------
-const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal","manageModal","avatarCropModal"];
+const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal","manageModal","avatarCropModal","shareModal"];
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   if(e.key==="Escape"){
@@ -3241,6 +3593,7 @@ function toggleFullscreen(){
 // ---------- Visibility & connectivity ----------
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){
+    flushWatch();
     if(activeVideo)activeVideo.pause();
   }else if(activeVideo){
     const section=activeVideo.closest(".short");
