@@ -90,7 +90,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .progress div{height:100%;width:0;background:var(--sun);transition:width .25s ease}
 
 /* Avatars: initials on sun yellow, like the mockup */
-.av{display:grid;place-items:center;border-radius:50%;object-fit:cover;background:var(--sun);color:var(--ink);font-weight:700;text-transform:uppercase;flex-shrink:0;overflow:hidden}
+.av{display:grid;place-items:center;border-radius:50%;object-fit:cover;background:#000;color:var(--paper);font-weight:700;text-transform:uppercase;flex-shrink:0;overflow:hidden}
 .av.sm{width:28px;height:28px;font-size:11px}
 .av.md{width:34px;height:34px;font-size:13px}
 .av.lg{width:88px;height:88px;font-size:32px}
@@ -1822,11 +1822,9 @@ $("commentList").addEventListener("click",async e=>{
 });
 
 // ---------- Avatar / profile helpers ----------
+// People without a photo get the default silhouette.
 function avatarHTML(p,cls="md"){
-  const name=p?.username||"?";
-  return p?.avatar_url
-    ?`<img class="av ${cls}" src="${escapeHTML(p.avatar_url)}" alt="" decoding="async">`
-    :`<span class="av ${cls}">${escapeHTML(name[0])}</span>`;
+  return `<img class="av ${cls}" src="${escapeHTML(p?.avatar_url||"icons/default-avatar.jpg")}" alt="" decoding="async">`;
 }
 const nameOf=uid=>"@"+(profiles[uid]?.username||"user");
 function renderAvatarBtn(){
