@@ -1095,7 +1095,7 @@ function rankFeed(){
 
 // ---------- Section rendering ----------
 // Escapes a caption and highlights its #hashtags.
-const captionHTML=t=>escapeHTML(t).replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>');
+const captionHTML=t=>escapeHTML(t).replace(/&#39;/g,"'").replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>');
 function openTag(tag){$("searchInput").value="#"+tag;rememberSearch("#"+tag);closeModal("commentsModal");go("#/search");}
 // Capture phase, so a tap on a hashtag doesn't also pause the video underneath.
 document.addEventListener("click",e=>{
