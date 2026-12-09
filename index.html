@@ -1099,13 +1099,13 @@ function sectionHTML(v,i){
         ${currentUser&&!isSelf?`<button class="plusdot" data-action="follow" data-uid="${uid}" aria-label="Follow ${name}" ${isFollowing?"hidden":""}>${icon("plus")}</button>`:""}
       </div>
       <button class="action ${isLiked?"liked":""}" data-action="like" aria-pressed="${isLiked}" aria-label="Like">
-        <span class="action-icon"><i class="ph-fill ph-heart i" aria-hidden="true"></i><i class="ph-fill ph-heart i" aria-hidden="true"></i></span><span class="count">${fmt(st.likes)}</span>
+        <span class="action-icon"><i class="ph-fill ph-heart i off" aria-hidden="true"></i><i class="ph-fill ph-heart i on" aria-hidden="true"></i></span><span class="count">${fmt(st.likes)}</span>
       </button>
       <button class="action" data-action="comment" aria-label="Comments">
         <span class="action-icon">${icon("comment")}</span><span class="comment-count">${fmt(st.comments)}</span>
       </button>
       <button class="action ${isSaved?"saved":""}" data-action="save" aria-pressed="${isSaved}" aria-label="Save">
-        <span class="action-icon"><i class="ph-fill ph-bookmark-simple i" aria-hidden="true"></i><i class="ph-fill ph-bookmark-simple i" aria-hidden="true"></i></span><span>Save</span>
+        <span class="action-icon"><i class="ph-fill ph-bookmark-simple i off" aria-hidden="true"></i><i class="ph-fill ph-bookmark-simple i on" aria-hidden="true"></i></span><span>Save</span>
       </button>
       <button class="action" data-action="share" aria-label="Share">
         <span class="action-icon">${icon("share")}</span><span>Share</span>
