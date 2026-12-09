@@ -814,6 +814,8 @@ let pressTimer = null, pressSpeedup = false, suppressNextClick = false;
 let feedMode = "foryou";
 let pageOffset = 0, hasMore = true, loadingMore = false;
 let commentChannel = null;
+let videoChannel = null;
+const pendingLiveVideos = new Map();
 let reportTargetId = null;
 let lastFocus = null;
 
@@ -1413,6 +1415,10 @@ async function loadVideos(){
   if(error){$("feed").innerHTML="";showEmpty("Couldn't load videos",error.message);return false;}
 
   let videos=(data||[]).filter(v=>!blocked.has(v.user_id));
+  for(const v of pendingLiveVideos.values()){
+    if(!blocked.has(v.user_id)&&!videos.some(x=>String(x.id)===String(v.id))&&(feedMode!=="following"||following.has(v.user_id)))videos.push(v);
+  }
+  pendingLiveVideos.clear();
   pageOffset=PAGE_SIZE;
   hasMore=(data||[]).length===PAGE_SIZE;
   allVideos=videos;
@@ -1431,6 +1437,43 @@ async function loadVideos(){
     return false;
   }
   return true;
+}
+
+function watchVideos(){
+  if(!db)return;
+  if(videoChannel)db.removeChannel(videoChannel);
+  videoChannel=db.channel("public-video-feed")
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"videos"},async ({new:v})=>{
+      if(!v||blocked.has(v.user_id)||(feedMode==="following"&&!following.has(v.user_id)))return;
+      if(!allVideos.length){pendingLiveVideos.set(String(v.id),v);return;}
+      if(allVideos.some(x=>String(x.id)===String(v.id)))return;
+      await loadExtrasFor([v]);
+      allVideos.push(v);
+      if($("feed").querySelector(".short"))appendSections([v]);
+      else renderFeed();
+      $("empty").hidden=true;
+    })
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"videos"},({new:v})=>{
+      if(!v)return;
+      const index=allVideos.findIndex(x=>String(x.id)===String(v.id));
+      if(v.deleted_at){
+        if(index>=0){
+          allVideos.splice(index,1);
+          sectionsOf(v.id).forEach(el=>el.remove());
+        }
+        return;
+      }
+      if(index>=0){
+        allVideos[index]=v;
+        sectionsOf(v.id).forEach(el=>{
+          const title=el.querySelector(".short-title");
+          if(title)title.innerHTML=captionHTML(v.title||"Untitled");
+          const desc=el.querySelector(".short-description");
+          if(desc&&v.description)desc.innerHTML=captionHTML(v.description);
+        });
+      }
+    })
+    .subscribe();
 }
 
 async function loadMoreVideos(){
@@ -1969,6 +2012,28 @@ async function openComments(id){
           }
           if(placeComment(c,false))bumpComments(id,1);
         })();
+      })
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"comments",filter:`video_id=eq.${id}`},({new:c})=>{
+        if(!c||blocked.has(c.user_id))return;
+        const el=list.querySelector(`.comment[data-cid="${CSS.escape(String(c.id))}"]`);
+        if(!el)return;
+        const text=el.querySelector(".comment-text");
+        if(text){text.dataset.body=c.body;text.innerHTML=captionHTML(c.body);}
+        const meta=el.querySelector(".comment-meta");
+        if(meta&&c.edited_at&&!meta.querySelector(".comment-edited")){
+          const mark=document.createElement("span");mark.className="comment-edited";mark.textContent="Edited";
+          meta.insertBefore(mark,meta.querySelector("[data-reply]"));
+        }
+      })
+      .on("postgres_changes",{event:"DELETE",schema:"public",table:"comments",filter:`video_id=eq.${id}`},({old:c})=>{
+        if(!c?.id)return;
+        const el=list.querySelector(`.comment[data-cid="${CSS.escape(String(c.id))}"]`);
+        if(!el)return;
+        const thread=el.parentElement.closest(".comment");
+        const removed=1+el.querySelectorAll(".comment").length;
+        el.remove();bumpComments(id,-removed);
+        if(thread)setReplies(thread);
+        setCommentsTitle();
       }).subscribe();
   }
 }
@@ -2916,6 +2981,7 @@ try{
 
 // ---------- Boot ----------
 setAuthMode(false);
+watchVideos();
 updateAccount().then(()=>{route();return loadVideos();}).then(openSharedShort);
 </script>
 </body>
