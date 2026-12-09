@@ -396,6 +396,8 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .comment-meta button{color:var(--muted);font-weight:600}
 .comment-meta button:hover{color:var(--paper)}
 .comment-meta .comment-del:hover{color:var(--danger)}
+.c-pin{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.c-pin svg.i{width:13px;height:13px}
 .c-user{font:inherit;color:inherit}
 .c-user:hover{color:var(--paper)}
 .c-to{display:inline-flex;align-items:center;gap:3px;margin-left:4px}
@@ -511,6 +513,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   <symbol id="i-music" viewBox="0 0 24 24"><path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" /> <circle cx="9" cy="18" r="4" /></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
   <symbol id="i-reply-to" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5" /><path d="M4 4v7a4 4 0 0 0 4 4h12" /></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" /></symbol>
@@ -1863,8 +1866,19 @@ function commentHTML(c){
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text">${captionHTML(c.body)}</div>
-    <div class="comment-meta">${timeAgo(c.created_at)}<button data-reply>Reply</button>${mine?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
+    <div class="comment-meta">${timeAgo(c.created_at)}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
+}
+const commentOwnerVideo=()=>allVideos.find(v=>String(v.id)===String(commentVideo));
+// Puts the pinned comment first with its label, and sets every Pin button's text.
+function applyPin(){
+  const list=$("commentList"),pid=commentOwnerVideo()?.pinned_comment_id;
+  list.querySelectorAll(".c-pin").forEach(el=>el.remove());
+  list.querySelectorAll(":scope > .comment").forEach(t=>{
+    const on=!!pid&&t.dataset.cid===String(pid);
+    const b=t.querySelector(":scope > .comment-body > .comment-meta [data-pin]");if(b)b.textContent=on?"Unpin":"Pin";
+    if(on){t.querySelector(".comment-body").insertAdjacentHTML("afterbegin",`<div class="c-pin">${icon("pin")}Pinned by creator</div>`);list.prepend(t);}
+  });
 }
 const toEl=html=>{const w=document.createElement("div");w.innerHTML=html;return w.firstElementChild;};
 const threadOf=id=>$("commentList").querySelector(`:scope > .comment[data-cid="${CSS.escape(String(id))}"]`);
@@ -1925,6 +1939,7 @@ async function openComments(id){
   data.filter(c=>!c.parent_id).forEach(c=>list.appendChild(toEl(commentHTML(c))));
   data.filter(c=>c.parent_id).forEach(c=>{const t=threadOf(c.parent_id);if(t)t.querySelector(".replies").appendChild(toEl(commentHTML(c)));});
   list.querySelectorAll(":scope > .comment").forEach(t=>setReplies(t));
+  applyPin();
   if(!data.length)list.innerHTML=`<div class="search-empty"><strong>No comments yet</strong>Start the conversation.</div>`;
   setCommentsTitle();
   list.scrollTop=list.scrollHeight;
@@ -1971,6 +1986,20 @@ $("commentForm").addEventListener("submit",async e=>{
 $("commentList").addEventListener("click",async e=>{
   const u=e.target.closest("[data-user]");
   if(u){closeModal("commentsModal");openUserProfile(u.dataset.user);return;}
+  const pin=e.target.closest("[data-pin]");
+  if(pin){
+    const v=commentOwnerVideo(),cid=pin.closest(".comment").dataset.cid;
+    if(!v||!currentUser||v.user_id!==currentUser.id)return;
+    const next=String(v.pinned_comment_id)===cid?null:cid;
+    pin.disabled=true;
+    const {error}=await db.from("videos").update({pinned_comment_id:next}).eq("id",v.id).eq("user_id",currentUser.id);
+    pin.disabled=false;
+    if(error){toast("Couldn't pin comment");return;}
+    v.pinned_comment_id=next;applyPin();
+    if(next)$("commentList").scrollTop=0;
+    toast(next?"Comment pinned":"Comment unpinned");
+    return;
+  }
   const t=e.target.closest(".replies-toggle");
   if(t){const th=t.closest(".comment");setReplies(th,th.querySelector(".replies").hidden);return;}
   const r=e.target.closest("[data-reply]");
@@ -1989,6 +2018,7 @@ $("commentList").addEventListener("click",async e=>{
   const thread=el.parentElement.closest(".comment");
   const gone=1+el.querySelectorAll(".comment").length; // a comment takes its replies with it
   if(replyTarget&&(replyTarget.parent===el.dataset.cid))clearReply();
+  const pv=commentOwnerVideo();if(pv&&String(pv.pinned_comment_id)===el.dataset.cid)pv.pinned_comment_id=null;
   el.remove();
   if(thread)setReplies(thread);
   bumpComments(commentVideo,-gone);
