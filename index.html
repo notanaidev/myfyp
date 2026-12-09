@@ -410,6 +410,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .stats div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats b{font-size:17px}
 .stats small{font-size:12px;color:var(--muted)}
+.prof-bio{margin:0;max-width:420px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .prof-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 
 .upload-layout{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:40px;align-items:start}
@@ -803,6 +804,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <div class="prof">
       <span id="userProfileAvatar"></span>
       <div class="stats" id="userProfileMeta"></div>
+      <p class="prof-bio" id="userProfileBio" hidden></p>
       <div class="prof-actions" id="userProfileActions"></div>
     </div>
     <div class="segs" role="tablist" aria-label="Profile"><button role="tab" aria-selected="true"><svg class="i"><use href="#i-grid"/></svg>Posts</button></div>
@@ -820,6 +822,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
         <label class="btn btn-ghost btn-file">Change photo<input id="avatarFile" type="file" accept="image/*" hidden></label>
       </div>
       <label class="field"><span class="field-label">Username <small>3–20 letters, numbers or _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off"></label>
+      <label class="field"><span class="field-label">Bio <small id="bioCount">0/160</small></span><textarea class="input" id="profileBio" maxlength="160" rows="3" placeholder="Tell people what you post about" oninput="$('bioCount').textContent=this.value.length+'/160'"></textarea></label>
       <p class="message" id="profileStatus" role="status"></p>
       <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
     </form>
@@ -2099,7 +2102,7 @@ function commentHTML(c){
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
-    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button><button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
+    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
 }
 const commentOwnerVideo=()=>allVideos.find(v=>String(v.id)===String(commentVideo));
@@ -2322,8 +2325,9 @@ $("commentList").addEventListener("click",async e=>{
   }
   const b=e.target.closest("[data-del]");
   if(!b||!db||!currentUser)return;
-  const {error}=await db.from("comments").delete().eq("id",b.dataset.del).eq("user_id",currentUser.id);
-  if(error){toast("Couldn't delete comment");return;}
+  // Your own comments, or any comment on your video (the database checks which).
+  const {data:deleted,error}=await db.from("comments").delete().eq("id",b.dataset.del).select("id");
+  if(error||!deleted?.length){toast("Couldn't delete comment");return;}
   const el=b.closest(".comment");if(!el)return;
   const thread=el.parentElement.closest(".comment");
   const gone=1+el.querySelectorAll(".comment").length; // a comment takes its replies with it
@@ -2391,6 +2395,7 @@ async function renderProfile(uid){
   $("userProfileName").textContent="@"+p.username;
   $("settingsLink").hidden=!mine;
   $("userProfileMeta").innerHTML="";
+  $("userProfileBio").innerHTML=captionHTML(p.bio||"");$("userProfileBio").hidden=!p.bio;
   $("userProfileActions").dataset.uid=uid;
   $("userProfileActions").innerHTML=(mine
     ?`<a class="btn btn-ghost" href="#/settings">Edit profile</a>`
@@ -3020,6 +3025,7 @@ function renderSettings(){
   if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
   const me=profiles[currentUser.id];
   $("profileName").value=me?.username||"";
+  $("profileBio").value=me?.bio||"";$("bioCount").textContent=$("profileBio").value.length+"/160";
   $("profilePreview").innerHTML=avatarHTML(me||{username:currentUser.email},"lg");
   avatarBlob=null;$("avatarFile").value="";
   setMessage("profileStatus","");
@@ -3200,7 +3206,7 @@ $("profileForm").addEventListener("submit",async e=>{
       if(error)throw error;
       avatar_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
-    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username,avatar_url}).select().single();
+    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username,avatar_url,bio:$("profileBio").value.trim()||null}).select().single();
     if(error)throw error.code==="23505"?new Error("That username is taken."):error;
     profiles[currentUser.id]=data;
     renderAvatarBtn();
