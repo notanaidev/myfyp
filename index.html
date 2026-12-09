@@ -362,6 +362,28 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .signout{margin-top:10px}
 .btn-file{position:relative}
 
+/* Profile photo crop editor */
+#avatarCropModal{z-index:45}
+#avatarCropModal .crop-dialog{width:min(520px,100%);padding:26px}
+.crop-dialog h2{padding-right:36px}
+.crop-dialog .sub{margin-bottom:18px}
+.crop-layout{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;justify-items:center;gap:24px;margin:8px 0 18px}
+.crop-stage{position:relative;width:min(100%,320px);aspect-ratio:1;border:2px solid var(--paper);border-radius:50%;overflow:hidden;background:#08090b;box-shadow:0 0 0 999px rgba(0,0,0,.38);touch-action:none;cursor:grab;outline:none}
+.crop-stage:active{cursor:grabbing}
+.crop-stage:focus-visible{outline:2px solid var(--sun);outline-offset:5px}
+.crop-image{position:absolute;left:50%;top:50%;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:center}
+.crop-preview{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:12px;text-align:center}
+.crop-preview-frame{position:relative;width:88px;height:88px;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line)}
+.crop-preview img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;user-select:none;pointer-events:none;transform-origin:center}
+.crop-controls{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:10px;margin-bottom:12px}
+.crop-controls .icon-btn{width:42px;height:42px;background:var(--raise)}
+.crop-controls input{width:100%;accent-color:var(--sun)}
+.crop-reset{display:block;margin:0 auto 18px;color:var(--muted);font-size:13px;font-weight:600}
+.crop-reset:hover{color:var(--paper)}
+.crop-actions{display:flex;gap:10px}
+.crop-actions .btn{flex:1}
+.crop-hint{margin:0 0 14px;color:var(--muted);font-size:12px;text-align:center}
+
 /* Sheets and dialogs */
 .overlay{position:fixed;inset:0;z-index:40;background:rgba(16,17,20,.55);display:none;align-items:center;justify-content:center;padding:16px;animation:fade .2s ease}
 .overlay.open{display:flex}
@@ -481,7 +503,17 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   .overlay{align-items:flex-end;padding:0}
   .dialog{width:100%;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:28px 16px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;animation:sheet .3s var(--ease)}
   #commentsModal .dialog{height:72dvh;padding:0 0 env(safe-area-inset-bottom)}
+  #avatarCropModal{align-items:center;padding:12px}
+  #avatarCropModal .crop-dialog{width:min(520px,100%);border:1px solid var(--line);border-radius:20px;padding:24px 18px calc(18px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px)}
+  .crop-layout{grid-template-columns:minmax(0,1fr) 80px;gap:14px}
+  .crop-stage{width:min(100%,min(58vw,280px))}
+  .crop-preview-frame{width:68px;height:68px}
   @keyframes sheet{from{transform:translateY(100%)}}
+}
+@media (max-width:380px){
+  #avatarCropModal .crop-dialog{padding:22px 14px calc(14px + env(safe-area-inset-bottom))}
+  .crop-layout{grid-template-columns:minmax(0,1fr) 64px;gap:10px}
+  .crop-preview-frame{width:56px;height:56px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -782,6 +814,31 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   </div>
 </div>
 
+<div class="overlay" id="avatarCropModal" onclick="if(event.target===this)closeModal('avatarCropModal')">
+  <div class="dialog crop-dialog" role="dialog" aria-labelledby="avatarCropTitle" aria-describedby="avatarCropHint">
+    <button class="icon-btn dialog-close" type="button" onclick="closeModal('avatarCropModal')" aria-label="Cancel crop"><svg class="i"><use href="#i-x"/></svg></button>
+    <h2 id="avatarCropTitle">Edit profile picture</h2>
+    <p class="sub">Drag to reposition your photo, then adjust the zoom.</p>
+    <div class="crop-layout">
+      <div class="crop-stage" id="avatarCropStage" role="group" tabindex="0" aria-label="Profile picture crop area. Drag to reposition, or use the arrow keys.">
+        <img class="crop-image" id="avatarCropImage" alt="">
+      </div>
+      <div class="crop-preview"><div class="crop-preview-frame"><img id="avatarCropPreview" alt="Live circular profile picture preview"></div><span>Profile preview</span></div>
+    </div>
+    <p class="crop-hint" id="avatarCropHint">Drag the image or pinch to zoom. Use arrow keys to fine-tune its position.</p>
+    <div class="crop-controls">
+      <button class="icon-btn" id="avatarZoomOut" type="button" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <input id="avatarZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom profile picture">
+      <button class="icon-btn" id="avatarZoomIn" type="button" aria-label="Zoom in"><svg class="i"><use href="#i-plus"/></svg></button>
+    </div>
+    <button class="crop-reset" id="avatarCropReset" type="button">Reset position and zoom</button>
+    <div class="crop-actions">
+      <button class="btn btn-ghost" id="avatarCropCancel" type="button">Cancel</button>
+      <button class="btn btn-primary" id="avatarCropSave" type="button">Save changes</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -854,6 +911,7 @@ function openModal(id){
 function closeModal(id){
   const el=$(id);
   const wasOpen=el.classList.contains("open");
+  if(id==="avatarCropModal")discardAvatarCrop();
   el.classList.remove("open");
   if(id==="commentsModal"){
     document.body.classList.remove("panel-open");
@@ -2514,6 +2572,13 @@ $("inboxList").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.match
 
 // ---------- Edit profile ----------
 function openProfile(){go("#/settings");}
+let avatarCropSource=null,avatarCropURL=null;
+let avatarCropX=0,avatarCropY=0,avatarCropZoom=1,avatarCropBaseScale=1;
+const avatarCropPointers=new Map();
+let avatarCropGesture=null;
+let avatarCropLoadId=0;
+const AVATAR_MAX_ZOOM=4;
+
 function renderSettings(){
   if(!currentUser)return;
   if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
@@ -2523,29 +2588,151 @@ function renderSettings(){
   avatarBlob=null;$("avatarFile").value="";
   setMessage("profileStatus","");
 }
-function squareImage(file,size){
-  return new Promise((res,rej)=>{
-    const img=new Image(),url=URL.createObjectURL(file);
-    img.onload=()=>{
-      const c=document.createElement("canvas");c.width=c.height=size;
-      const m=Math.min(img.width,img.height);
-      c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);
-      URL.revokeObjectURL(url);
-      c.toBlob(b=>b?res(b):rej(new Error("fail")),"image/jpeg",0.85);
-    };
-    img.onerror=()=>rej(new Error("fail"));
-    img.src=url;
-  });
+function releaseAvatarCrop(){
+  if(avatarCropURL)URL.revokeObjectURL(avatarCropURL);
+  avatarCropURL=null;avatarCropSource=null;avatarCropPointers.clear();avatarCropGesture=null;
+  $("avatarCropImage").removeAttribute("src");
+  $("avatarCropPreview").removeAttribute("src");
 }
-$("avatarFile").addEventListener("change",async()=>{
-  const f=$("avatarFile").files[0];if(!f)return;
+function discardAvatarCrop(){avatarCropLoadId++;releaseAvatarCrop();}
+function cropZoom(value){
+  avatarCropZoom=Math.max(1,Math.min(AVATAR_MAX_ZOOM,Number(value)||1));
+  $("avatarZoom").value=String(avatarCropZoom);
+  renderAvatarCrop();
+}
+function renderAvatarCrop(){
+  if(!avatarCropSource)return;
+  const stage=$("avatarCropStage"),frame=stage.clientWidth;
+  if(!frame)return;
+  avatarCropBaseScale=Math.max(frame/avatarCropSource.naturalWidth,frame/avatarCropSource.naturalHeight);
+  const imageWidth=avatarCropSource.naturalWidth*avatarCropBaseScale;
+  const imageHeight=avatarCropSource.naturalHeight*avatarCropBaseScale;
+  const maxX=Math.max(0,(imageWidth*avatarCropZoom-frame)/2);
+  const maxY=Math.max(0,(imageHeight*avatarCropZoom-frame)/2);
+  avatarCropX=Math.max(-maxX,Math.min(maxX,avatarCropX));
+  avatarCropY=Math.max(-maxY,Math.min(maxY,avatarCropY));
+  const image=$("avatarCropImage");
+  image.style.width=`${imageWidth}px`;
+  image.style.transform=`translate(-50%,-50%) translate(${avatarCropX}px,${avatarCropY}px) scale(${avatarCropZoom})`;
+  const preview=$("avatarCropPreview"),previewFrame=preview.parentElement.clientWidth,ratio=previewFrame/frame;
+  preview.style.width=`${imageWidth*ratio}px`;
+  preview.style.transform=`translate(-50%,-50%) translate(${avatarCropX*ratio}px,${avatarCropY*ratio}px) scale(${avatarCropZoom})`;
+}
+function resetAvatarCrop(){
+  avatarCropX=0;avatarCropY=0;cropZoom(1);
+}
+function cropPointerCenter(points){
+  const p=[...points.values()];
+  if(p.length===1)return{x:p[0].x,y:p[0].y,distance:0};
+  return{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,distance:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)};
+}
+function beginAvatarCropGesture(){
+  if(!avatarCropPointers.size){avatarCropGesture=null;return;}
+  const point=cropPointerCenter(avatarCropPointers);
+  avatarCropGesture={points:new Map([...avatarCropPointers].map(([id,p])=>[id,{...p}])),offsetX:avatarCropX,offsetY:avatarCropY,zoom:avatarCropZoom,...point};
+}
+function openAvatarCrop(file){
+  const loadId=++avatarCropLoadId;
+  if(file.type&&!file.type.startsWith("image/"))throw new Error("Choose an image file.");
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    if(loadId!==avatarCropLoadId){URL.revokeObjectURL(url);return;}
+    releaseAvatarCrop();
+    avatarCropSource=img;avatarCropURL=url;
+    $("avatarCropImage").src=url;$("avatarCropPreview").src=url;
+    avatarCropX=0;avatarCropY=0;avatarCropZoom=1;
+    $("avatarZoom").value="1";
+    openModal("avatarCropModal");
+    requestAnimationFrame(renderAvatarCrop);
+  };
+  img.onerror=()=>{
+    URL.revokeObjectURL(url);
+    if(loadId===avatarCropLoadId)setMessage("profileStatus","Couldn't read that image. Choose a different file.","error");
+  };
+  img.src=url;
+}
+$("avatarFile").addEventListener("change",()=>{
+  const input=$("avatarFile"),file=input.files[0];
+  input.value="";
+  if(!file)return;
+  setMessage("profileStatus","");
+  try{openAvatarCrop(file);}
+  catch(err){setMessage("profileStatus",err.message,"error");}
+});
+$("avatarCropStage").addEventListener("pointerdown",e=>{
+  if(!avatarCropSource)return;
+  e.preventDefault();
+  $("avatarCropStage").setPointerCapture(e.pointerId);
+  avatarCropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  beginAvatarCropGesture();
+});
+$("avatarCropStage").addEventListener("pointermove",e=>{
+  if(!avatarCropPointers.has(e.pointerId)||!avatarCropGesture)return;
+  avatarCropPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const current=cropPointerCenter(avatarCropPointers),start=avatarCropGesture;
+  if(avatarCropPointers.size===1){
+    const origin=start.points.get(e.pointerId);
+    avatarCropX=start.offsetX+current.x-origin.x;avatarCropY=start.offsetY+current.y-origin.y;
+  }else{
+    cropZoom(start.zoom*(current.distance/Math.max(1,start.distance)));
+    avatarCropX=start.offsetX+current.x-start.x;
+    avatarCropY=start.offsetY+current.y-start.y;
+  }
+  renderAvatarCrop();
+});
+function endAvatarCropPointer(e){
+  if(!avatarCropPointers.has(e.pointerId))return;
+  avatarCropPointers.delete(e.pointerId);
+  beginAvatarCropGesture();
+}
+$("avatarCropStage").addEventListener("pointerup",endAvatarCropPointer);
+$("avatarCropStage").addEventListener("pointercancel",endAvatarCropPointer);
+$("avatarCropStage").addEventListener("keydown",e=>{
+  const step=e.shiftKey?40:12;
+  if(e.key==="ArrowLeft")avatarCropX-=step;
+  else if(e.key==="ArrowRight")avatarCropX+=step;
+  else if(e.key==="ArrowUp")avatarCropY-=step;
+  else if(e.key==="ArrowDown")avatarCropY+=step;
+  else if(e.key==="+"||e.key==="=")cropZoom(avatarCropZoom+.1);
+  else if(e.key==="-")cropZoom(avatarCropZoom-.1);
+  else if(e.key==="Home")resetAvatarCrop();
+  else return;
+  e.preventDefault();renderAvatarCrop();
+});
+$("avatarZoom").addEventListener("input",e=>cropZoom(e.target.value));
+$("avatarZoomOut").addEventListener("click",()=>cropZoom(avatarCropZoom-.2));
+$("avatarZoomIn").addEventListener("click",()=>cropZoom(avatarCropZoom+.2));
+$("avatarCropReset").addEventListener("click",resetAvatarCrop);
+window.addEventListener("resize",renderAvatarCrop);
+$("avatarCropCancel").addEventListener("click",()=>closeModal("avatarCropModal"));
+$("avatarCropSave").addEventListener("click",()=>{
+  if(!avatarCropSource)return;
+  const frame=$("avatarCropStage").clientWidth,effectiveScale=avatarCropBaseScale*avatarCropZoom;
+  const cropSize=frame/effectiveScale;
+  const sx=Math.max(0,Math.min(avatarCropSource.naturalWidth-cropSize,(avatarCropSource.naturalWidth-cropSize)/2-avatarCropX/effectiveScale));
+  const sy=Math.max(0,Math.min(avatarCropSource.naturalHeight-cropSize,(avatarCropSource.naturalHeight-cropSize)/2-avatarCropY/effectiveScale));
+  const outputSize=Math.max(1,Math.min(2048,Math.floor(cropSize)));
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=outputSize;
+  const context=canvas.getContext("2d");
+  if(!context){setMessage("profileStatus","Your browser couldn't prepare this image.","error");return;}
+  try{context.drawImage(avatarCropSource,sx,sy,cropSize,cropSize,0,0,outputSize,outputSize);}
+  catch{setMessage("profileStatus","Your browser couldn't prepare this image.","error");return;}
+  const button=$("avatarCropSave"),cropURL=avatarCropURL;button.disabled=true;
   try{
-    const blob=await squareImage(f,256);
-    if(avatarBlobURL)URL.revokeObjectURL(avatarBlobURL);
-    avatarBlob=blob;
-    avatarBlobURL=URL.createObjectURL(blob);
-    $("profilePreview").innerHTML=`<img class="av lg" src="${avatarBlobURL}" alt="">`;
-  }catch{setMessage("profileStatus","Couldn't read that image.","error");}
+    canvas.toBlob(blob=>{
+      button.disabled=false;
+      if(avatarCropURL!==cropURL)return;
+      if(!blob){setMessage("profileStatus","Couldn't prepare that image. Please try again.","error");return;}
+      if(avatarBlobURL)URL.revokeObjectURL(avatarBlobURL);
+      avatarBlob=blob;avatarBlobURL=URL.createObjectURL(blob);
+      $("profilePreview").innerHTML=`<img class="av lg" src="${avatarBlobURL}" alt="">`;
+      setMessage("profileStatus","Crop ready. Save your profile to apply it.");
+      closeModal("avatarCropModal");
+    }, "image/webp", .96);
+  }catch{
+    button.disabled=false;
+    setMessage("profileStatus","Couldn't prepare that image. Please try again.","error");
+  }
 });
 $("profileForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -2557,8 +2744,9 @@ $("profileForm").addEventListener("submit",async e=>{
   try{
     let avatar_url=profiles[currentUser.id]?.avatar_url||null;
     if(avatarBlob){
-      const path=`${currentUser.id}/avatar-${crypto.randomUUID()}.jpg`;
-      const {error}=await db.storage.from(BUCKET).upload(path,avatarBlob,{contentType:"image/jpeg",cacheControl:"31536000"});
+      const extension=avatarBlob.type==="image/webp"?"webp":avatarBlob.type==="image/png"?"png":"jpg";
+      const path=`${currentUser.id}/avatar-${crypto.randomUUID()}.${extension}`;
+      const {error}=await db.storage.from(BUCKET).upload(path,avatarBlob,{contentType:avatarBlob.type||"image/jpeg",cacheControl:"31536000"});
       if(error)throw error;
       avatar_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
@@ -2887,7 +3075,7 @@ async function goHome(){
 }
 
 // ---------- Keyboard ----------
-const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal","manageModal"];
+const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal","manageModal","avatarCropModal"];
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   if(e.key==="Escape"){
