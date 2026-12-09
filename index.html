@@ -396,6 +396,13 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .comment-meta button{color:var(--muted);font-weight:600}
 .comment-meta button:hover{color:var(--paper)}
 .comment-meta .comment-del:hover{color:var(--danger)}
+.comment-edited{font-size:11px;color:var(--muted);font-style:italic}
+.comment-editor{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.comment-editor textarea{width:100%;min-height:76px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--paper);font:inherit;font-size:13px;line-height:1.45}
+.comment-editor-actions{display:flex;justify-content:flex-end;gap:12px}
+.comment-editor-actions button{font-size:12px;font-weight:700;color:var(--muted)}
+.comment-editor-actions [data-edit-save]{color:var(--sun)}
+.comment-editor-actions button:disabled{opacity:.45;cursor:not-allowed}
 .c-pin{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:2px}
 .c-pin svg.i{width:13px;height:13px}
 .c-user{font:inherit;color:inherit}
@@ -1865,8 +1872,8 @@ function commentHTML(c){
   const to=reply&&c.reply_to?`<span class="c-to"><svg class="i"><use href="#i-reply-to"/></svg><button class="c-user" data-user="${escapeHTML(c.reply_to)}">${escapeHTML(nameOf(c.reply_to))}</button></span>`:"";
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
-    <div class="comment-text">${captionHTML(c.body)}</div>
-    <div class="comment-meta">${timeAgo(c.created_at)}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
+    <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
+    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button><button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
 }
 const commentOwnerVideo=()=>allVideos.find(v=>String(v.id)===String(commentVideo));
@@ -2008,6 +2015,61 @@ $("commentList").addEventListener("click",async e=>{
     replyTarget={parent:thread.dataset.cid,to:c.dataset.uid};
     $("replyingName").textContent=nameOf(c.dataset.uid);$("replyingBar").hidden=false;
     const i=$("commentInput");i.placeholder="Add a reply…";i.focus();
+    return;
+  }
+  const editStart=e.target.closest("[data-edit]");
+  if(editStart){
+    const comment=editStart.closest(".comment");
+    if(!comment||!currentUser||comment.dataset.uid!==currentUser.id)return;
+    if(comment.querySelector(".comment-editor"))return;
+    const text=comment.querySelector(".comment-text");
+    const editor=document.createElement("div");
+    editor.className="comment-editor";
+    const area=document.createElement("textarea");
+    area.maxLength=500;
+    area.setAttribute("aria-label","Edit comment");
+    area.value=text.dataset.body||"";
+    const actions=document.createElement("div");
+    actions.className="comment-editor-actions";
+    actions.innerHTML='<button type="button" data-edit-cancel>Cancel</button><button type="button" data-edit-save>Save</button>';
+    editor.append(area,actions);
+    text.after(editor);
+    text.hidden=true;
+    area.focus();
+    area.setSelectionRange(area.value.length,area.value.length);
+    return;
+  }
+  const editCancel=e.target.closest("[data-edit-cancel]");
+  if(editCancel){
+    const comment=editCancel.closest(".comment");
+    comment?.querySelector(".comment-editor")?.remove();
+    const text=comment?.querySelector(".comment-text");
+    if(text)text.hidden=false;
+    return;
+  }
+  const editSave=e.target.closest("[data-edit-save]");
+  if(editSave){
+    const comment=editSave.closest(".comment");
+    if(!comment||!db||!currentUser||comment.dataset.uid!==currentUser.id)return;
+    const area=comment.querySelector(".comment-editor textarea");
+    const body=area?.value.trim()||"";
+    if(!body||body.length>500){toast("Comments must be 1–500 characters");return;}
+    editSave.disabled=true;
+    const {data,error}=await db.from("comments").update({body}).eq("id",comment.dataset.cid).eq("user_id",currentUser.id).select("id,body,edited_at").maybeSingle();
+    if(error||!data){editSave.disabled=false;toast("Couldn't edit comment");return;}
+    const text=comment.querySelector(".comment-text");
+    text.dataset.body=data.body;
+    text.innerHTML=captionHTML(data.body);
+    text.hidden=false;
+    comment.querySelector(".comment-editor")?.remove();
+    const meta=comment.querySelector(".comment-meta");
+    if(data.edited_at&&!meta.querySelector(".comment-edited")){
+      const mark=document.createElement("span");
+      mark.className="comment-edited";
+      mark.textContent="Edited";
+      meta.insertBefore(mark,meta.querySelector("[data-reply]"));
+    }
+    toast("Comment updated");
     return;
   }
   const b=e.target.closest("[data-del]");
