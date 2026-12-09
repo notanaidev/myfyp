@@ -241,7 +241,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .notif-thumb{width:44px;height:58px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--raise)}
 .notif-follow{height:32px;padding:0 12px;font-size:13px;flex-shrink:0}
 
-/* Messages */
+/* DMs */
 .segs .badge{position:static;box-shadow:none;margin-left:2px}
 .dm-row{text-decoration:none;color:inherit}
 .dm-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -257,6 +257,16 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .msg.me{align-self:flex-end;background:var(--sun);color:var(--ink);border-bottom-left-radius:20px;border-bottom-right-radius:6px}
 .msg.me+.msg.me{border-top-right-radius:6px}
 .msg:not(.me)+.msg:not(.me){border-top-left-radius:6px}
+.msg.me{cursor:pointer}
+.msg.editing{box-shadow:0 0 0 2px var(--paper)}
+.msg-edited{display:block;margin-top:2px;font-size:11px;opacity:.65}
+.msg.typing{display:flex;align-items:center;gap:4px;padding:13px 14px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:typing 1.2s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}
+.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.msg.typing i{animation:none}}
+.replying:not([hidden])+.chat-form{border-top:0}
 .msg-time{align-self:center;margin:14px 0 6px;font-size:12px;color:var(--muted)}
 .chat-form{display:flex;gap:8px;align-items:center;padding:10px max(12px,calc((100% - 720px) / 2)) 14px;border-top:1px solid var(--line)}
 .chat-form .input{flex:1;height:44px;border-radius:999px;font-size:15px}
@@ -663,7 +673,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <h1 class="doc-title" id="inboxTitle">Inbox</h1>
     <div class="segs" role="tablist" aria-label="Inbox">
       <button role="tab" aria-selected="true" data-iseg="activity" onclick="go('#/inbox')"><svg class="i"><use href="#i-bell"/></svg>Activity</button>
-      <button role="tab" aria-selected="false" data-iseg="messages" onclick="go('#/inbox/messages')"><svg class="i"><use href="#i-send"/></svg>Messages<i class="badge dm-badge" hidden></i></button>
+      <button role="tab" aria-selected="false" data-iseg="messages" onclick="go('#/inbox/dms')"><svg class="i"><use href="#i-send"/></svg>DMs<i class="badge dm-badge" hidden></i></button>
     </div>
     <div id="inboxList"></div>
     <div id="dmList" hidden></div>
@@ -672,13 +682,14 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 <section class="page page-chat" data-page="dm" aria-label="Chat" hidden>
   <header class="chat-head">
-    <a class="icon-btn" href="#/inbox/messages" aria-label="Back to messages"><svg class="i"><use href="#i-chev-left"/></svg></a>
+    <a class="icon-btn" href="#/inbox/dms" aria-label="Back to DMs"><svg class="i"><use href="#i-chev-left"/></svg></a>
     <button class="chat-who" id="chatWho" type="button"></button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>
   <div class="chat-locked" id="chatLocked" hidden></div>
+  <div class="replying" id="chatEditing" hidden>Editing message<button type="button" onclick="stopEditing()" aria-label="Cancel editing"><svg class="i"><use href="#i-x"/></svg></button></div>
   <form class="chat-form" id="chatForm">
-    <input class="input" id="chatInput" maxlength="1000" placeholder="Message…" autocomplete="off" aria-label="Message" oninput="$('chatSend').disabled=!this.value.trim()">
+    <input class="input" id="chatInput" maxlength="1000" placeholder="Message…" autocomplete="off" aria-label="Message" oninput="$('chatSend').disabled=!this.value.trim();if(!editingMsg)sendTyping(!!this.value.trim())" onkeydown="if(event.key==='Escape'&&editingMsg)stopEditing()">
     <button class="send" id="chatSend" disabled aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
   </form>
 </section>
@@ -969,12 +980,13 @@ function route(){
   else if(name==="me")renderProfile(currentUser.id);
   else if(name==="u")renderProfile(decodeURIComponent(m[2]));
   else if(name==="settings")renderSettings();
-  else if(name==="inbox")setInboxSeg(m[2]==="messages"?"messages":"activity");
-  else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/inbox/messages");}
+  else if(name==="inbox")setInboxSeg(m[2]==="dms"?"messages":"activity");
+  else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/inbox/dms");}
 }
 function showPage(name){
   const was=document.body.dataset.page;
   document.body.dataset.page=name;
+  if(name!=="dm"){leaveTyping();dmWith=null;}
   document.querySelectorAll(".page").forEach(p=>{
     // The feed stays laid out while hidden so its scroll position and video survive.
     if(p.dataset.page==="feed")p.classList.toggle("off",name!=="feed");
@@ -2276,7 +2288,7 @@ async function renderProfile(uid){
   if(currentUser&&!mine&&isFollowing)db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",uid).eq("following_id",currentUser.id).then(r=>{
     const box=$("userProfileActions");
     if(!r.count||box.dataset.uid!==uid||blocked.has(uid)||box.querySelector(".dm-btn"))return;
-    box.querySelector("[data-action=follow]")?.insertAdjacentHTML("afterend",`<a class="btn btn-ghost dm-btn" href="#/dm/${encodeURIComponent(uid)}">${icon("send")}Message</a>`);
+    box.querySelector("[data-action=follow]")?.insertAdjacentHTML("afterend",`<a class="btn btn-ghost dm-btn" href="#/dm/${encodeURIComponent(uid)}">${icon("send")}DM</a>`);
   },()=>{});
   const grid=$("userProfileGrid");
   grid.innerHTML=gridNote("Loading videos…");
@@ -2392,7 +2404,7 @@ $("manageDelete").addEventListener("click",()=>{if(manageId)deleteVideo(manageId
 
 // ---------- Inbox ----------
 let inboxChannel=null;
-// The bell shows unread activity plus unread messages; the Messages tab shows messages only.
+// The bell shows unread activity plus unread DMs; the DMs tab shows DMs only.
 function setBadge(n,dm=0){
   document.querySelectorAll(".badge").forEach(b=>{const v=b.classList.contains("dm-badge")?dm:n+dm;b.hidden=!v;b.textContent=v>99?"99+":String(v);});
 }
@@ -2422,14 +2434,17 @@ function watchInbox(){
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:`recipient_id=eq.${currentUser.id}`},async ({new:m})=>{
       if(blocked.has(m.sender_id))return;
       if(document.body.dataset.page==="dm"&&dmWith===m.sender_id){
-        addMsg(m);
+        showTyping(false);addMsg(m);
         db.from("messages").update({read_at:new Date().toISOString()}).eq("id",m.id).then(()=>{},()=>{});
         return;
       }
       await needProfiles([m.sender_id]);
       refreshBadge();
       if(document.body.dataset.page==="inbox"&&inboxSeg==="messages")renderMessages();
-      else toast(`${nameOf(m.sender_id)} sent you a message`);
+      else toast(`${nameOf(m.sender_id)} sent you a DM`);
+    })
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:`recipient_id=eq.${currentUser.id}`},({new:m})=>{
+      if(document.body.dataset.page==="dm"&&dmWith===m.sender_id)updateMsg(m);
     }).subscribe();
 }
 function notifText(n,plain){
@@ -2466,7 +2481,7 @@ async function renderInbox(){
   }).join("")}</div>`;
   db.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",currentUser.id).is("read_at",null).then(refreshBadge,()=>{});
 }
-// ---------- Messages ----------
+// ---------- DMs ----------
 // People can message each other only while they follow each other; the database enforces this too.
 let inboxSeg="activity",dmWith=null,lastMsgAt=0;
 async function needProfiles(ids){
@@ -2489,7 +2504,7 @@ async function renderMessages(){
     db.from("messages").select("*").or(`sender_id.eq.${me},recipient_id.eq.${me}`).order("created_at",{ascending:false}).limit(300),
     db.from("follows").select("follower_id").eq("following_id",me)
   ]);
-  if(res.error){list.innerHTML=emptyNote("search-x","Couldn't load your messages","Check your connection and try again.");return;}
+  if(res.error){list.innerHTML=emptyNote("search-x","Couldn't load your DMs","Check your connection and try again.");return;}
   const latest=new Map(),unread={};
   for(const m of res.data||[]){
     const o=m.sender_id===me?m.recipient_id:m.sender_id;
@@ -2506,7 +2521,7 @@ async function renderMessages(){
       ${avatarHTML(profiles[o],"xl")}
       <div class="notif-body"><b>${escapeHTML(nameOf(o))}</b><small>${m.sender_id===me?"You: ":""}${escapeHTML(m.body)}</small></div>
       <span class="dm-time">${timeAgo(m.created_at)}</span></a>`).join("")}</div>`;
-  list.innerHTML=html||emptyNote("send","No messages yet","Once you and someone follow each other, you can message them here.");
+  list.innerHTML=html||emptyNote("send","No DMs yet","Once you and someone follow each other, you can DM them here.");
 }
 const msgTime=iso=>new Date(iso).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"});
 function addMsg(m){
@@ -2516,13 +2531,75 @@ function addMsg(m){
   const t=new Date(m.created_at).getTime();
   if(t-lastMsgAt>15*60e3)log.insertAdjacentHTML("beforeend",`<div class="msg-time">${escapeHTML(msgTime(m.created_at))}</div>`);
   lastMsgAt=t;
-  log.insertAdjacentHTML("beforeend",`<div class="msg${m.sender_id===currentUser.id?" me":""}" data-mid="${escapeHTML(m.id)}">${escapeHTML(m.body)}</div>`);
+  const me=m.sender_id===currentUser.id;
+  chatMsgs.set(m.id,m);
+  const el=toEl(`<div class="msg${me?" me":""}" data-mid="${escapeHTML(m.id)}"${me?` role="button" tabindex="0" title="Edit message"`:""}>${msgInner(m)}</div>`);
+  const typing=log.querySelector(".typing");
+  if(typing)log.insertBefore(el,typing);else log.appendChild(el);
   log.scrollTop=log.scrollHeight;
+}
+const chatMsgs=new Map();
+let editingMsg=null;
+const msgInner=m=>escapeHTML(m.body)+(m.edited_at?`<span class="msg-edited">Edited</span>`:"");
+function updateMsg(m){
+  chatMsgs.set(m.id,m);
+  const el=$("chatLog").querySelector(`[data-mid="${CSS.escape(m.id)}"]`);
+  if(el)el.innerHTML=msgInner(m);
+}
+function startEditing(id){
+  const m=chatMsgs.get(id);if(!m||$("chatForm").hidden)return;
+  stopEditing();sendTyping(false);
+  editingMsg=id;
+  $("chatLog").querySelector(`[data-mid="${CSS.escape(id)}"]`)?.classList.add("editing");
+  $("chatEditing").hidden=false;
+  const i=$("chatInput");i.value=m.body;i.focus();i.setSelectionRange(i.value.length,i.value.length);
+  $("chatSend").disabled=false;
+}
+function stopEditing(){
+  if(!editingMsg)return;
+  $("chatLog").querySelector(".msg.editing")?.classList.remove("editing");
+  editingMsg=null;$("chatEditing").hidden=true;
+  $("chatInput").value="";$("chatSend").disabled=true;
+}
+$("chatLog").addEventListener("click",e=>{const b=e.target.closest(".msg.me");if(b)startEditing(b.dataset.mid);});
+$("chatLog").addEventListener("keydown",e=>{const b=e.target.closest(".msg.me");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();startEditing(b.dataset.mid);}});
+
+// Typing bubbles go over a broadcast channel shared by the two people; nothing is stored.
+let typingChannel=null,typingTimer=0,lastTypingSent=0;
+function joinTyping(uid){
+  leaveTyping();
+  typingChannel=db.channel(`typing:${[currentUser.id,uid].sort().join(":")}`,{config:{broadcast:{self:false}}})
+    .on("broadcast",{event:"typing"},({payload})=>{if(payload?.from===dmWith)showTyping(!!payload.on);})
+    .subscribe();
+}
+function leaveTyping(){
+  clearTimeout(typingTimer);
+  if(typingChannel&&db){sendTyping(false);db.removeChannel(typingChannel);}
+  typingChannel=null;lastTypingSent=0;
+  $("chatLog").querySelector(".typing")?.remove();
+}
+function sendTyping(on){
+  if(!typingChannel||!currentUser)return;
+  const now=Date.now();
+  if(on&&now-lastTypingSent<2000)return; // at most one "typing" ping every 2s
+  if(!on&&!lastTypingSent)return;
+  lastTypingSent=on?now:0;
+  typingChannel.send({type:"broadcast",event:"typing",payload:{from:currentUser.id,on}});
+}
+function showTyping(on){
+  clearTimeout(typingTimer);
+  const log=$("chatLog");let b=log.querySelector(".typing");
+  if(!on){b?.remove();return;}
+  if(!b){log.querySelector(".search-empty")?.remove();log.insertAdjacentHTML("beforeend",`<div class="msg typing" role="status" aria-label="${escapeHTML(nameOf(dmWith))} is typing"><i></i><i></i><i></i></div>`);}
+  const nearBottom=log.scrollHeight-log.scrollTop-log.clientHeight<120;
+  if(nearBottom)log.scrollTop=log.scrollHeight;
+  typingTimer=setTimeout(()=>showTyping(false),5000); // their tab may close without saying so
 }
 async function renderChat(uid){
   if(!currentUser||!db)return;
-  if(uid===currentUser.id){go("#/inbox/messages");return;}
+  if(uid===currentUser.id){go("#/inbox/dms");return;}
   dmWith=uid;lastMsgAt=0;
+  stopEditing();chatMsgs.clear();leaveTyping();
   const log=$("chatLog"),me=currentUser.id;
   log.innerHTML=gridNote("Loading…");
   $("chatInput").value="";$("chatSend").disabled=true;
@@ -2539,10 +2616,11 @@ async function renderChat(uid){
   (res.data||[]).forEach(addMsg);
   if(!res.data?.length)log.innerHTML=`<div class="search-empty"><strong>Say hi to ${escapeHTML(nameOf(uid))}</strong>Only the two of you can see these messages.</div>`;
   const canSend=following.has(uid)&&!!fm.count&&!blocked.has(uid);
+  if(canSend)joinTyping(uid);
   $("chatForm").hidden=!canSend;
   const locked=$("chatLocked");locked.hidden=canSend;
   if(!canSend)locked.innerHTML=blocked.has(uid)?"You blocked this account."
-    :`You can message ${escapeHTML(nameOf(uid))} when you follow each other.`+(following.has(uid)?"":`<button class="btn btn-sun" onclick="toggleFollow('${escapeHTML(uid)}').then(()=>renderChat('${escapeHTML(uid)}'))">Follow</button>`);
+    :`You can DM ${escapeHTML(nameOf(uid))} when you follow each other.`+(following.has(uid)?"":`<button class="btn btn-sun" onclick="toggleFollow('${escapeHTML(uid)}').then(()=>renderChat('${escapeHTML(uid)}'))">Follow</button>`);
   else if(matchMedia("(hover:hover)").matches)$("chatInput").focus();
   log.scrollTop=log.scrollHeight;
   db.from("messages").update({read_at:new Date().toISOString()}).eq("sender_id",uid).eq("recipient_id",me).is("read_at",null).then(refreshBadge,()=>{});
@@ -2552,10 +2630,19 @@ $("chatForm").addEventListener("submit",async e=>{
   const body=$("chatInput").value.trim(),to=dmWith;
   if(!body||!to||!db||!currentUser)return;
   $("chatSend").disabled=true;
+  if(editingMsg){
+    const id=editingMsg,old=chatMsgs.get(id);
+    if(old&&old.body===body){stopEditing();return;}
+    const {data,error}=await db.rpc("edit_message",{mid:id,new_body:body});
+    if(error){$("chatSend").disabled=false;toast("Couldn't edit message");return;}
+    updateMsg(data);stopEditing();
+    return;
+  }
+  sendTyping(false);
   const {data,error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body}).select().single();
   if(error){
     $("chatSend").disabled=false;
-    toast(/slow down/i.test(error.message||"")?"Slow down a little":/row-level security/i.test(error.message||"")?"You can only message people who follow you back":"Couldn't send message");
+    toast(/slow down/i.test(error.message||"")?"Slow down a little":/row-level security/i.test(error.message||"")?"You can only DM people who follow you back":"Couldn't send");
     return;
   }
   if(dmWith===to){$("chatInput").value="";addMsg(data);}
