@@ -7,7 +7,8 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="myfyp — short-form video, simply.">
 <title>myfyp</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd23f'/%3E%3Cpath d='M12 9.5v13l10.5-6.5z' fill='%23101114'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,6 +48,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 ::selection{background:var(--sun);color:var(--ink)}
 .logo{font:800 22px/1 var(--display);letter-spacing:-.03em;color:var(--paper);text-decoration:none}
 .logo span{color:var(--sun)}
+.logo-mark{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:block}
+.top-logo{display:flex;align-items:center;gap:8px}
+.top-logo .logo-mark{width:26px;height:26px;border-radius:7px}
 
 /* Buttons and fields */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;transition:background .15s,color .15s,opacity .15s,transform .12s var(--ease)}
@@ -96,7 +100,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 /* Navigation */
 .appnav{position:fixed;left:0;right:0;bottom:0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom);background:var(--ink);border-top:1px solid var(--line);z-index:30}
-.brand{display:none;text-decoration:none}
+.brand{display:none;align-items:center;gap:10px;text-decoration:none}
 .brand .logo{font-size:28px}
 .nav-items{height:100%;display:flex;align-items:center;justify-content:space-around}
 .nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:500;text-decoration:none;transition:color .15s}
@@ -366,7 +370,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 @media (min-width:900px){
   :root{--side:232px;--nav-h:0px}
   .appnav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:28px 14px 20px;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
-  .brand{display:block;padding:0 12px}
+  .brand{display:flex;padding:0 12px}
   .nav-items{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:auto;margin-top:32px}
   .nav-item{flex-direction:row;gap:14px;height:46px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600}
   .nav-item:hover{background:var(--raise)}
@@ -446,7 +450,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 </svg>
 
 <aside class="appnav" aria-label="Primary">
-  <a class="brand" href="#/" aria-label="myfyp home"><span class="logo">my<span>fyp</span></span></a>
+  <a class="brand" href="#/" aria-label="myfyp home"><img class="logo-mark" src="icons/logo-mark.png" alt=""><span class="logo">my<span>fyp</span></span></a>
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
@@ -459,7 +463,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 <div class="page page-feed" data-page="feed">
 <header class="topbar">
-  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1">my<span>fyp</span></a>
+  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.png" alt="">my<span>fyp</span></a>
   <div class="top-tabs" role="tablist" aria-label="Feed">
     <button class="top-tab" id="tabFollowing" role="tab" aria-selected="false" onclick="setFeedMode('following')">Following</button>
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
@@ -2419,11 +2423,11 @@ function openSharedShort(){
 
 // ---------- PWA manifest (inline blob) ----------
 try{
-  const iconSVG=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='#ffd23f'/><path d='M192 152v208l168-104z' fill='#15171c'/></svg>`;
   const manifest={
     name:"myfyp",short_name:"myfyp",description:"Short-form video, simply.",
-    start_url:location.pathname,display:"standalone",background_color:"#000000",theme_color:"#000000",
-    icons:[{src:"data:image/svg+xml,"+encodeURIComponent(iconSVG),sizes:"512x512",type:"image/svg+xml",purpose:"any"}]
+    start_url:location.pathname,display:"standalone",background_color:"#101114",theme_color:"#101114",
+    // Full URLs: the manifest is served from a blob, so relative paths wouldn't resolve.
+    icons:[192,512].map(s=>({src:new URL(`icons/icon-${s}.png`,location.href).href,sizes:`${s}x${s}`,type:"image/png",purpose:"any"}))
   };
   const blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
   const link=document.createElement("link");
