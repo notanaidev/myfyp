@@ -374,6 +374,24 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .comment-meta button{color:var(--muted);font-weight:600}
 .comment-meta button:hover{color:var(--paper)}
 .comment-meta .comment-del:hover{color:var(--danger)}
+.c-user{font:inherit;color:inherit}
+.c-user:hover{color:var(--paper)}
+.c-to{display:inline-flex;align-items:center;gap:3px;margin-left:4px}
+.c-to svg.i{width:13px;height:13px}
+.replies{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.replies:empty{display:none}
+.replies-toggle{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 10px 5px 6px;border-radius:999px;color:var(--sun);font-size:13px;font-weight:600}
+.replies-toggle:hover{background:var(--raise)}
+.replies-toggle svg.i{width:16px;height:16px;transition:transform .2s var(--ease)}
+.replies-toggle[aria-expanded=true] svg.i{transform:rotate(180deg)}
+.comment.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{from{background:rgba(255,210,63,.14)}}
+.replying{display:flex;align-items:center;gap:8px;padding:8px 16px 0;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.replying b{color:var(--paper);font-weight:600}
+.replying button{margin-left:auto;color:var(--muted);display:grid;place-items:center}
+.replying button:hover{color:var(--paper)}
+.replying svg.i{width:16px;height:16px}
+.replying:not([hidden])+.comment-form{border-top:0}
 .comment-form{display:flex;gap:8px;align-items:center;padding:10px 12px 14px;border-top:1px solid var(--line)}
 .comment-form .input{flex:1;height:42px;border-radius:999px;font-size:14px}
 .send{width:38px;height:38px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;flex-shrink:0;transition:opacity .15s}
@@ -471,6 +489,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
   <symbol id="i-music" viewBox="0 0 24 24"><path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" /> <circle cx="9" cy="18" r="4" /></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-reply-to" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5" /><path d="M4 4v7a4 4 0 0 0 4 4h12" /></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" /></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol>
@@ -672,6 +691,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
     <button class="icon-btn dialog-close" onclick="closeModal('commentsModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="commentsTitle">Comments</h2>
     <div class="comment-list" id="commentList"></div>
+    <div class="replying" id="replyingBar" hidden>Replying to <b id="replyingName"></b><button type="button" onclick="clearReply()" aria-label="Cancel reply"><svg class="i"><use href="#i-x"/></svg></button></div>
     <form class="comment-form" id="commentForm">
       <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment" oninput="$('commentSend').disabled=!this.value.trim()">
       <button class="send" id="commentSend" disabled aria-label="Post comment"><svg class="i"><use href="#i-send"/></svg></button>
@@ -1790,32 +1810,47 @@ async function deleteVideo(id){
 }
 
 // ---------- Comments ----------
+let replyTarget=null; // {parent, to} while replying
 function commentHTML(c){
   const mine=currentUser&&c.user_id===currentUser.id;
   const owner=allVideos.find(v=>String(v.id)===String(commentVideo))?.user_id;
-  const who=escapeHTML(nameOf(c.user_id));
-  return `<div class="comment">${avatarHTML(profiles[c.user_id],"md")}
-    <div class="comment-body"><div class="comment-head">${who}${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}</div>
+  const uid=escapeHTML(c.user_id),reply=!!c.parent_id;
+  const to=reply&&c.reply_to?`<span class="c-to"><svg class="i"><use href="#i-reply-to"/></svg><button class="c-user" data-user="${escapeHTML(c.reply_to)}">${escapeHTML(nameOf(c.reply_to))}</button></span>`:"";
+  return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
+    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text">${captionHTML(c.body)}</div>
-    <div class="comment-meta">${timeAgo(c.created_at)}<button data-reply="${who}">Reply</button>${mine?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div></div></div>`;
+    <div class="comment-meta">${timeAgo(c.created_at)}<button data-reply>Reply</button>${mine?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
+    ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
+}
+const toEl=html=>{const w=document.createElement("div");w.innerHTML=html;return w.firstElementChild;};
+const threadOf=id=>$("commentList").querySelector(`:scope > .comment[data-cid="${CSS.escape(String(id))}"]`);
+function setReplies(thread,open){
+  const box=thread.querySelector(".replies"),t=thread.querySelector(".replies-toggle"),n=box.children.length;
+  if(open!==undefined)box.hidden=!open;
+  t.hidden=!n;t.setAttribute("aria-expanded",String(!box.hidden));
+  t.querySelector("span").textContent=box.hidden?`View ${n} ${n===1?"reply":"replies"}`:"Hide replies";
 }
 function setCommentsTitle(){
   const n=$("commentList").querySelectorAll(".comment").length;
   $("commentsTitle").textContent=n?`${fmt(n)} comment${n===1?"":"s"}`:"Comments";
 }
-function appendComment(c){
+// Adds a comment or reply to the open sheet. Returns its element.
+function placeComment(c,scroll){
   const list=$("commentList");
-  if(!list)return;
   if(list.querySelector(".search-empty"))list.innerHTML="";
-  if(list.querySelector(`[data-cid="${CSS.escape(String(c.id))}"]`))return;
-  const wrap=document.createElement("div");
-  wrap.innerHTML=commentHTML(c);
-  const el=wrap.firstElementChild;
-  el.dataset.cid=String(c.id);
-  list.appendChild(el);
-  list.scrollTop=list.scrollHeight;
+  const old=list.querySelector(`.comment[data-cid="${CSS.escape(String(c.id))}"]`);
+  if(old)return old;
+  const el=toEl(commentHTML(c));
+  if(c.parent_id){
+    const thread=threadOf(c.parent_id);if(!thread)return null;
+    thread.querySelector(".replies").appendChild(el);
+    setReplies(thread,scroll?true:undefined);
+  }else list.appendChild(el);
+  if(scroll){el.scrollIntoView({block:"nearest"});el.classList.add("flash");}
   setCommentsTitle();
+  return el;
 }
+function clearReply(){replyTarget=null;$("replyingBar").hidden=true;$("commentInput").placeholder="Add a comment…";}
 function bumpComments(id,d){
   const st=stats[id]||(stats[id]={likes:0,comments:0});
   st.comments=Math.max(0,st.comments+d);
@@ -1830,26 +1865,22 @@ async function openComments(id){
   const list=$("commentList");
   list.innerHTML=`<div class="search-empty">Loading…</div>`;
   $("commentsTitle").textContent="Comments";
-  $("commentInput").value="";$("commentSend").disabled=true;
+  $("commentInput").value="";$("commentSend").disabled=true;clearReply();
   openModal("commentsModal");
   const {data:rows,error}=await db.from("comments").select("*").eq("video_id",id).order("created_at",{ascending:true});
   if(commentVideo!==id)return;
   if(error){list.innerHTML=`<div class="search-empty">${escapeHTML(error.message)}</div>`;return;}
   const data=(rows||[]).filter(c=>!blocked.has(c.user_id));
-  const missing=[...new Set(data.map(c=>c.user_id))].filter(u=>!profiles[u]);
+  const missing=[...new Set(data.flatMap(c=>[c.user_id,c.reply_to]).filter(Boolean))].filter(u=>!profiles[u]);
   if(missing.length){
     const {data:p}=await db.from("profiles").select("*").in("id",missing);
     (p||[]).forEach(r=>{profiles[r.id]=r;});
   }
   if(commentVideo!==id)return;
   list.innerHTML="";
-  data.forEach(c=>{
-    const wrap=document.createElement("div");
-    wrap.innerHTML=commentHTML(c);
-    const el=wrap.firstElementChild;
-    el.dataset.cid=String(c.id);
-    list.appendChild(el);
-  });
+  data.filter(c=>!c.parent_id).forEach(c=>list.appendChild(toEl(commentHTML(c))));
+  data.filter(c=>c.parent_id).forEach(c=>{const t=threadOf(c.parent_id);if(t)t.querySelector(".replies").appendChild(toEl(commentHTML(c)));});
+  list.querySelectorAll(":scope > .comment").forEach(t=>setReplies(t));
   if(!data.length)list.innerHTML=`<div class="search-empty"><strong>No comments yet</strong>Start the conversation.</div>`;
   setCommentsTitle();
   list.scrollTop=list.scrollHeight;
@@ -1863,14 +1894,14 @@ async function openComments(id){
         if(currentUser&&c.user_id===currentUser.id)return;
         if(blocked.has(c.user_id))return;
         (async()=>{
-          if(!profiles[c.user_id]){
+          const need=[c.user_id,c.reply_to].filter(u=>u&&!profiles[u]);
+          if(need.length){
             try{
-              const {data:p}=await db.from("profiles").select("*").eq("id",c.user_id).maybeSingle();
-              if(p)profiles[p.id]=p;
+              const {data:p}=await db.from("profiles").select("*").in("id",need);
+              (p||[]).forEach(r=>{profiles[r.id]=r;});
             }catch{}
           }
-          appendComment(c);
-          bumpComments(id,1);
+          if(placeComment(c,false))bumpComments(id,1);
         })();
       }).subscribe();
   }
@@ -1882,22 +1913,41 @@ $("commentForm").addEventListener("submit",async e=>{
   if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to comment.");return;}
   const btn=$("commentForm").querySelector("button");
   btn.disabled=true;
-  const {data,error}=await db.from("comments").insert({video_id:commentVideo,user_id:currentUser.id,body}).select().single();
+  const row={video_id:commentVideo,user_id:currentUser.id,body};
+  if(replyTarget){row.parent_id=replyTarget.parent;row.reply_to=replyTarget.to;}
+  const {data,error}=await db.from("comments").insert(row).select().single();
   btn.disabled=false;
-  if(error){toast(/slow down/i.test(error.message||"")?"Slow down a little":"Couldn't post comment");return;}
-  appendComment(data);
-  $("commentInput").value="";$("commentSend").disabled=true;
+  if(error){toast(/slow down/i.test(error.message||"")?"Slow down a little":/invalid parent/.test(error.message||"")?"That comment was deleted":"Couldn't post comment");return;}
+  const el=placeComment(data,true);
+  if(!data.parent_id)$("commentList").scrollTop=$("commentList").scrollHeight;
+  else if(!el)toast("Reply posted");
+  $("commentInput").value="";$("commentSend").disabled=true;clearReply();
   bumpComments(commentVideo,1);
 });
 $("commentList").addEventListener("click",async e=>{
+  const u=e.target.closest("[data-user]");
+  if(u){closeModal("commentsModal");openUserProfile(u.dataset.user);return;}
+  const t=e.target.closest(".replies-toggle");
+  if(t){const th=t.closest(".comment");setReplies(th,th.querySelector(".replies").hidden);return;}
   const r=e.target.closest("[data-reply]");
-  if(r){const i=$("commentInput");i.value=r.dataset.reply+" ";i.focus();$("commentSend").disabled=false;return;}
+  if(r){
+    const c=r.closest(".comment"),thread=c.parentElement.closest(".comment")||c;
+    replyTarget={parent:thread.dataset.cid,to:c.dataset.uid};
+    $("replyingName").textContent=nameOf(c.dataset.uid);$("replyingBar").hidden=false;
+    const i=$("commentInput");i.placeholder="Add a reply…";i.focus();
+    return;
+  }
   const b=e.target.closest("[data-del]");
   if(!b||!db||!currentUser)return;
   const {error}=await db.from("comments").delete().eq("id",b.dataset.del).eq("user_id",currentUser.id);
   if(error){toast("Couldn't delete comment");return;}
-  const el=b.closest(".comment");if(el)el.remove();
-  bumpComments(commentVideo,-1);
+  const el=b.closest(".comment");if(!el)return;
+  const thread=el.parentElement.closest(".comment");
+  const gone=1+el.querySelectorAll(".comment").length; // a comment takes its replies with it
+  if(replyTarget&&(replyTarget.parent===el.dataset.cid))clearReply();
+  el.remove();
+  if(thread)setReplies(thread);
+  bumpComments(commentVideo,-gone);
   setCommentsTitle();
 });
 
@@ -2104,6 +2154,7 @@ function watchInbox(){
 function notifText(n,plain){
   if(n.type==="like")return "liked your video";
   if(n.type==="follow")return "started following you";
+  if(n.type==="reply")return plain?"replied to your comment":`replied: ${captionHTML(n.body||"")}`;
   return plain?"commented on your video":`commented: ${captionHTML(n.body||"")}`;
 }
 async function renderInbox(){
