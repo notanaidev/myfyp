@@ -2239,8 +2239,9 @@ function placeComment(c,scroll){
   return el;
 }
 // ---------- GIFs and pictures in comments ----------
-// Stored on Cloudinary; f_auto keeps GIFs animated but sends a smaller animated WebP where it can.
-function commentImageURL(path,full){return `https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/${full?"f_auto,q_auto":"c_limit,w_480,h_480,f_auto,q_auto"}/${path}`;}
+// Stored on Cloudinary and sent as WebP (animated for GIFs, about 5x smaller). Not f_auto: it picks animated
+// AVIF for GIFs, which Cloudinary can't produce with these settings.
+function commentImageURL(path,full){return `https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/${full?"":"c_limit,w_480,h_480/"}f_webp,fl_awebp,q_auto/${path}`;}
 let commentImage=null;
 function updateCommentSend(){$("commentSend").disabled=!$("commentInput").value.trim()&&!commentImage;}
 function pickCommentImage(){
