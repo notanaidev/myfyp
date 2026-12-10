@@ -1124,6 +1124,11 @@ button.c-heart:hover>svg.i{color:var(--heart)}
         <button type="button" role="radio" data-theme-opt="system" onclick="setTheme('system')"><svg class="i"><use href="#i-monitor"/></svg>Device</button>
       </div>
     </div>
+    <div class="settings-section" id="pushSection">
+      <h2 class="settings-h">Notifications</h2>
+      <p class="settings-note" id="pushNote"></p>
+      <button class="btn btn-ghost" type="button" id="pushBtn" hidden></button>
+    </div>
     <div class="settings-section" id="installSection" hidden>
       <h2 class="settings-h">App</h2>
       <p class="settings-note">Add 4leaf to your home screen so it opens full screen like an app.</p>
@@ -1316,6 +1321,17 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <button class="btn btn-sun" id="installGo" type="button"><svg class="i"><use href="#i-download"/></svg>Install</button>
   </div>
 </div>
+<div class="install" id="pushCard" role="dialog" aria-labelledby="pushCardTitle" hidden>
+  <img class="install-icon" src="icons/icon-192.png?v=4" alt="">
+  <div class="install-text">
+    <h2 id="pushCardTitle">Turn on notifications?</h2>
+    <p>Know when someone likes, comments, follows or DMs you, even when 4leaf is closed.</p>
+  </div>
+  <div class="install-actions">
+    <button class="btn btn-ghost" id="pushLater" type="button">Not now</button>
+    <button class="btn btn-sun" id="pushGo" type="button"><svg class="i"><use href="#i-bell"/></svg>Turn on</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1332,7 +1348,7 @@ const PAGE_SIZE = 10;
 const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let currentUser = null;
-let allVideos = [];
+let allVideos = [], pendingWatch = null;
 let creatingAccount = false;
 let observer = null;
 let soundOn = false;
@@ -1438,6 +1454,11 @@ function go(hash){if(location.hash===hash)route();else location.hash=hash;}
 function route(){
   routeReady=true;
   const m=location.hash.match(/^#\/([a-z]*)\/?(.*)$/)||[];
+  if(m[1]==="watch"){
+    const id=decodeURIComponent(m[2]||"");
+    history.replaceState(null,"",location.pathname+location.search);
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){if(allVideos.length)setTimeout(()=>jumpToVideo(id));else pendingWatch=id;}
+  }
   let name=["search","upload","saved","me","u","settings","inbox","dms","dm","sound","admin"].includes(m[1])?m[1]:"feed";
   // User ids land in inline handlers, so anything that isn't a uuid is refused here.
   if((name==="u"||name==="dm"||name==="sound")&&m[2]&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decodeURIComponent(m[2])))name="feed";
@@ -1493,6 +1514,7 @@ function openAuth(){
   setTimeout(()=>$("email").focus(),50);
 }
 async function signOut(){
+  try{const sub=await currentSub();if(sub&&db)await db.rpc("remove_push_subscription",{p_endpoint:sub.endpoint});}catch{}
   if(db)await db.auth.signOut();
   toast("Signed out");
   go("#/");
@@ -1560,6 +1582,7 @@ async function updateAccount(){
       await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks(),loadAdmin()]);
       updateLikeUI();
       maybeOnboard();
+      syncPush();
       watchInbox();
       if(routeReady)route();
     }
@@ -2014,6 +2037,7 @@ async function loadVideos(){
   if(feedMode==="foryou")rankFeed();
   renderFeed();
   $("feed").scrollTop=0;
+  if(pendingWatch){const id=pendingWatch;pendingWatch=null;setTimeout(()=>jumpToVideo(id));}
   // If the first fetch already reached the end, create the first repeated pass
   // immediately so even a tiny feed can scroll and continue looping.
   if(!hasMore&&videos.length)appendLoopBatch();
@@ -3693,6 +3717,7 @@ function renderSettings(){
   setMessage("profileStatus","");
   $("passwordForm").reset();setMessage("passwordStatus","");
   markTheme();
+  renderPush();
 }
 // ---------- Theme ----------
 const lightQuery=matchMedia("(prefers-color-scheme: light)");
@@ -4640,6 +4665,75 @@ $("installGo").addEventListener("click",async()=>{
 $("installSection").hidden=!canInstall();
 // Offer it once someone has been watching for a bit.
 setTimeout(()=>showInstall(false),45000);
+
+
+// ---------- Phone notifications ----------
+// The service worker shows pushes sent by the push-send edge function. iPhone/iPad only allow this
+// from the home-screen app, and the permission prompt must come from a tap.
+const VAPID_PUBLIC="BCkbRLVqdsoL3xgTIjWuXPfZA7hhWqFP9IrTFwqfK61ujG2srqacd3vzFyuz59jbmcGlIMcC7O7TP2mQls_dyVg";
+const PUSH_KEY="4leaf_push_later";
+let swReg=null;
+const pushSupported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const b64u=s=>Uint8Array.from(atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function currentSub(){try{return swReg?await swReg.pushManager.getSubscription():null;}catch{return null;}}
+async function savePushSub(sub){
+  const j=sub.toJSON();
+  const {error}=await db.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+  if(error)throw error;
+}
+async function enablePush(){
+  if(!currentUser){openAuth();return;}
+  const perm=await Notification.requestPermission();
+  if(perm==="granted"){
+    const reg=swReg||await navigator.serviceWorker.ready;
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+    await savePushSub(sub);
+    toast("Notifications are on");
+  }
+  $("pushCard").hidden=true;
+  renderPush();
+}
+async function disablePush(){
+  const sub=await currentSub();
+  if(sub){try{await db.rpc("remove_push_subscription",{p_endpoint:sub.endpoint});}catch{}await sub.unsubscribe().catch(()=>{});}
+  toast("Notifications are off");renderPush();
+}
+// Re-link this device to whoever is signed in now (covers switching accounts on one device).
+async function syncPush(){
+  if(!currentUser||!pushSupported()||Notification.permission!=="granted")return;
+  const sub=await currentSub();if(sub)savePushSub(sub).catch(()=>{});
+}
+async function renderPush(){
+  const note=$("pushNote"),btn=$("pushBtn");
+  btn.hidden=true;
+  if(!pushSupported()){note.textContent=isAppleTouch()&&!isInstalled()?"On iPhone and iPad, add 4leaf to your home screen first, then turn notifications on from the app.":"This browser can't show notifications.";return;}
+  if(Notification.permission==="denied"){note.textContent="Notifications are blocked for 4leaf. You can allow them again in your device's settings.";return;}
+  const on=Notification.permission==="granted"&&!!(await currentSub());
+  note.textContent=on?"On for this device: likes, comments, follows, mentions and DMs.":"Get notified about likes, comments, follows, mentions and DMs, even when 4leaf is closed.";
+  btn.innerHTML=on?`${icon("bell")}Turn off on this device`:`${icon("bell")}Turn on notifications`;
+  btn.dataset.on=on?"1":"";btn.hidden=false;
+}
+$("pushBtn").addEventListener("click",async()=>{
+  const b=$("pushBtn");setBusy(b,true);
+  try{b.dataset.on?await disablePush():await enablePush();}
+  catch(e){toast("Couldn't change notifications. "+(e.message||""));}
+  finally{setBusy(b,false);}
+});
+$("pushGo").addEventListener("click",async()=>{const b=$("pushGo");setBusy(b,true);try{await enablePush();}catch(e){toast("Couldn't turn on notifications. "+(e.message||""));}finally{setBusy(b,false);}});
+$("pushLater").addEventListener("click",()=>{$("pushCard").hidden=true;try{localStorage.setItem(PUSH_KEY,String(Date.now()));}catch{}});
+// In the installed app, offer notifications once (then every 2 weeks if dismissed).
+function offerPush(){
+  if(!currentUser||!pushSupported()||Notification.permission!=="default"||!isInstalled())return;
+  let later=0;try{later=Number(localStorage.getItem(PUSH_KEY))||0;}catch{}
+  if(Date.now()-later<14*864e5||!$("installCard").hidden||!$("onboard").hidden||document.querySelector(".overlay.open"))return;
+  $("pushCard").hidden=false;
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(r=>{swReg=r;syncPush();}).catch(()=>{});
+  // A tapped notification asks the open app to show the right screen.
+  navigator.serviceWorker.addEventListener("message",e=>{if(typeof e.data?.open==="string")location.hash=e.data.open||"#/";});
+}
+setTimeout(offerPush,20000);
 
 // ---------- Boot ----------
 setAuthMode(false);
