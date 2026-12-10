@@ -2282,15 +2282,14 @@ $("commentImageFile").addEventListener("change",e=>{
   $("commentAttachImg").src=commentImage.preview;$("commentAttach").hidden=false;
   updateCommentSend();$("commentInput").focus();
 });
-// GIF library (KLIPY). The key is a public, rate-limited client key from partner.klipy.com.
-const KLIPY_KEY="";
+// GIF library (KLIPY) through our small Render service (gif-proxy/), which keeps the KLIPY key secret.
+const GIF_API="https://myfyp-gifs.onrender.com";
 const KLIPY_URL=/^https:\/\/([a-z0-9-]+\.)*klipy\.com\//;
 let gifTimer=0,gifReq=0,gifPage=1,gifHasNext=false,gifLoading=false;
 function toggleGifPicker(){$("gifPicker").hidden?openGifPicker():closeGifPicker();}
 function openGifPicker(){
   if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to comment.");return;}
   $("gifPicker").hidden=false;
-  if(!KLIPY_KEY){$("gifGrid").innerHTML=`<p class="gif-note">GIF search isn't switched on yet. You can still upload your own.</p>`;return;}
   $("gifQuery").value="";loadGifs(true);$("gifQuery").focus();
 }
 function closeGifPicker(){$("gifPicker").hidden=true;}
@@ -2309,18 +2308,22 @@ async function loadGifs(reset){
   const q=$("gifQuery").value.trim(),grid=$("gifGrid");
   if(reset){gifPage=1;grid.scrollTop=0;grid.innerHTML=`<p class="gif-note">Loading…</p>`;}
   const req=++gifReq;gifLoading=true;
-  const params=new URLSearchParams({page:gifPage,per_page:24,rating:"pg-13",customer_id:currentUser?.id||"guest"});
+  const params=new URLSearchParams({page:gifPage,cid:currentUser?.id||""});
   if(q)params.set("q",q);
-  let items=null;
+  // The free Render service sleeps when idle; say so if it takes a while to answer.
+  const slow=setTimeout(()=>{if(req===gifReq&&reset)grid.innerHTML=`<p class="gif-note">Waking up the GIF library, this can take up to a minute…</p>`;},3000);
+  let items=null,off=false;
   try{
-    const r=await fetch(`https://api.klipy.com/api/v1/${encodeURIComponent(KLIPY_KEY)}/gifs/${q?"search":"trending"}?${params}`);
+    const r=await fetch(`${GIF_API}/gifs?${params}`);
+    off=r.status===503;
     const j=await r.json();
     if(r.ok){items=j?.data?.data||[];gifHasNext=!!j?.data?.has_next;}
   }catch{}
+  clearTimeout(slow);
   gifLoading=false;
   if(req!==gifReq)return;
   if(reset)grid.innerHTML="";
-  if(items===null){if(reset)grid.innerHTML=`<p class="gif-note">Couldn't reach the GIF library. Try again in a moment.</p>`;return;}
+  if(items===null){if(reset)grid.innerHTML=`<p class="gif-note">${off?"GIF search isn't switched on yet. You can still upload your own.":"Couldn't reach the GIF library. Try again in a moment."}</p>`;return;}
   const html=items.map(gifTile).join("");
   if(reset&&!html){grid.innerHTML=`<p class="gif-note">No GIFs found${q?` for "${escapeHTML(q)}"`:""}.</p>`;return;}
   grid.insertAdjacentHTML("beforeend",html);
@@ -2353,6 +2356,7 @@ function bumpComments(id,d){
 }
 async function openComments(id){
   if(!db)return;
+  fetch(`${GIF_API}/health`).catch(()=>{}); // wake the sleeping GIF service before anyone taps GIF
   commentVideo=id;
   const list=$("commentList");
   list.innerHTML=`<div class="search-empty">Loading…</div>`;
