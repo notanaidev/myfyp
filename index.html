@@ -267,7 +267,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .top-inbox{text-decoration:none}
 
 /* DMs */
-.segs .badge{position:static;box-shadow:none;margin-left:2px}
+.segs .badge,.act-chip .badge{position:static;box-shadow:none;margin-left:6px;display:inline-block;vertical-align:1px}
 .page-chat{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;z-index:5;display:flex;flex-direction:column;background:var(--ink)}
 .chat-head{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .chat-who{display:flex;align-items:center;gap:10px;font-size:15px;color:inherit}
@@ -885,16 +885,13 @@ button.c-heart:hover>svg.i{color:var(--heart)}
       <button class="act-chip" role="tab" data-filter="comments" aria-selected="false">Comments</button>
       <button class="act-chip" role="tab" data-filter="mentions" aria-selected="false">Mentions</button>
       <button class="act-chip" role="tab" data-filter="follows" aria-selected="false">Follows</button>
+      <button class="act-chip" role="tab" data-filter="messages" aria-selected="false">Messages<i class="badge dm-badge" hidden></i></button>
     </div>
     <div id="inboxList"></div>
-  </div>
-</section>
-
-<section class="page page-doc" data-page="dms" aria-labelledby="dmsTitle" hidden>
-  <div class="doc doc-narrow">
-    <h1 class="doc-title" id="dmsTitle">DMs</h1>
-    <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
-    <div id="dmList"></div>
+    <div id="actDms" hidden>
+      <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
+      <div id="dmList"></div>
+    </div>
   </div>
 </section>
 
@@ -1272,7 +1269,7 @@ function route(){
     openAuth();
     if(m[1]==="upload")setMessage("authMessage","Sign in to upload videos.");
   }
-  showPage(name==="me"||name==="u"?"profile":name);
+  showPage(name==="me"||name==="u"?"profile":name==="dms"?"inbox":name);
   const navName=name==="dm"?"dms":name;
   document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===navName));
   if(name==="search")renderSearchPage();
@@ -1281,8 +1278,8 @@ function route(){
   else if(name==="me")renderProfile(currentUser.id);
   else if(name==="u")renderProfile(decodeURIComponent(m[2]));
   else if(name==="settings")renderSettings();
-  else if(name==="inbox"){if(m[2]==="dms")go("#/dms");else renderInbox();} // old #/inbox/dms links
-  else if(name==="dms")renderMessages();
+  else if(name==="inbox"){if(m[2]==="dms")go("#/dms");else{if(actFilter==="messages")actFilter="all";setActMode();renderInbox();}} // old #/inbox/dms links
+  else if(name==="dms"){actFilter="messages";setActMode();renderMessages();}
   else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/dms");}
   else if(name==="sound"){if(m[2])renderSound(decodeURIComponent(m[2]),"page");else go("#/");}
   else if(name==="admin"){if(isAdmin)renderAdmin();else go("#/");}
@@ -2947,7 +2944,7 @@ function watchInbox(){
       }
       await needProfiles([m.sender_id]);
       refreshBadge();
-      if(document.body.dataset.page==="dms")renderMessages();
+      if(location.hash.startsWith("#/dms"))renderMessages();
       else toast(`${nameOf(m.sender_id)} sent you a DM`);
     })
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:`recipient_id=eq.${currentUser.id}`},({new:m})=>{
@@ -2994,9 +2991,16 @@ function actRowHTML(g){
     <span class="act-text">${names} ${ACT_VERB[n.type]||""}<time>${timeAgo(n.created_at)}</time>${quote}</span>
     ${right}</div>`;
 }
+// Messages is one of Activity's chips; it shows the DM list in place of the activity rows.
+function setActMode(){
+  const dms=actFilter==="messages";
+  document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.filter===actFilter)));
+  $("inboxList").hidden=dms;$("actDms").hidden=!dms;
+}
 function drawInbox(){
   const list=$("inboxList"),types=ACT_TYPES[actFilter];
-  document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.filter===actFilter)));
+  setActMode();
+  if(actFilter==="messages")return;
   const rows=actRows.filter(n=>!types||types.includes(n.type));
   if(!rows.length){
     list.innerHTML=actFilter==="all"?emptyNote("bell","Nothing here yet","Likes, comments, mentions and new followers show up here.")
@@ -3034,7 +3038,10 @@ async function renderInbox(){
 }
 document.querySelector(".act-chips").addEventListener("click",e=>{
   const b=e.target.closest("[data-filter]");if(!b)return;
-  actFilter=b.dataset.filter;drawInbox();
+  actFilter=b.dataset.filter;
+  if(actFilter==="messages")go("#/dms");
+  else if(location.hash.startsWith("#/dms"))go("#/inbox");
+  else drawInbox();
 });
 // ---------- DMs ----------
 // People can message each other only while they follow each other; the database enforces this too.
