@@ -157,7 +157,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .nav-upload:active .upload-mark{transform:scale(.94)}
 .nav-upload>span:last-child{display:none}
 .nav-signin{display:none}
-.nav-inbox{display:none}
+.nav-inbox,.nav-settings{display:none}
 .nav-item .badge{right:-9px}
 
 /* Feed */
@@ -450,6 +450,8 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .stats div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats b{font-size:17px}
 .stats small{font-size:12px;color:var(--muted)}
+.page.swipe-in{animation:swipe-in .28s var(--ease)}
+@keyframes swipe-in{from{transform:translateX(-48px);opacity:0}}
 .prof-handle{margin:-4px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
 .prof-bio{margin:0;max-width:420px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .prof-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -631,7 +633,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   .nav-item.active{background:var(--raise-2)}
   .nav-upload{padding:0 12px}
   .nav-upload>span:last-child{display:inline}
-  .nav-inbox{display:flex}
+  .nav-inbox,.nav-settings{display:flex}
   .nav-admin{display:flex}
   .upload-mark{width:28px;height:28px;border-radius:8px;margin:0 -2px}
   .upload-mark svg.i{width:16px;height:16px}
@@ -894,6 +896,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
     <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
+    <a class="nav-item nav-settings" data-nav="settings" href="#/settings"><svg class="i"><use href="#i-settings"/></svg><span>Settings</span></a>
   </nav>
   <button class="btn btn-primary nav-signin" id="navSignIn" onclick="openAuth()">Sign in</button>
 </aside>
@@ -4437,6 +4440,38 @@ $("obBody").addEventListener("click",e=>{
   if(e.target.closest("#obFollowAll"))$("obPeople").querySelectorAll("[data-action=follow]:not(.following)").forEach(b=>toggleFollow(b.dataset.uid));
 });
 $("obBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="obName"&&!$("obNext").disabled)$("obNext").click();});
+
+
+// ---------- Swipes ----------
+// Touch only: a quick sideways swipe. On a video, swipe right opens the creator's profile;
+// on the comments panel, swipe left closes it.
+function onSwipe(el,fn){
+  let x0=null,y0=0,t0=0;
+  el.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1||e.target.closest("input,textarea,.seek,.gif-picker,#gifPicker")){x0=null;return;}
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();
+  },{passive:true});
+  el.addEventListener("touchend",e=>{
+    if(x0===null)return;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)&&Date.now()-t0<700)fn(dx>0?"right":"left");
+  },{passive:true});
+}
+onSwipe($("feed"),dir=>{
+  if(dir!=="right"||document.querySelector(".overlay.open"))return;
+  const v=allVideos.find(v=>String(v.id)===String(activeId));
+  if(!v)return;
+  const page=document.querySelector('[data-page="profile"]');
+  page.classList.remove("swipe-in");void page.offsetWidth;page.classList.add("swipe-in");
+  openUserProfile(v.user_id);
+});
+document.querySelector('[data-page="profile"]').addEventListener("animationend",e=>e.currentTarget.classList.remove("swipe-in"));
+onSwipe($("commentsModal").querySelector(".dialog"),dir=>{
+  if(dir!=="left")return;
+  const d=$("commentsModal").querySelector(".dialog");
+  d.style.transition="transform .18s,opacity .18s";d.style.transform="translateX(-48px)";d.style.opacity="0";
+  setTimeout(()=>{closeModal("commentsModal");d.style.transition=d.style.transform=d.style.opacity="";},180);
+});
 
 // ---------- Keyboard ----------
 const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","soundModal","reportModal","manageModal","avatarCropModal","shareModal"];
