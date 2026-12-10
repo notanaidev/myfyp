@@ -574,7 +574,6 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .gif-note{column-span:all;margin:24px 8px;text-align:center;color:var(--muted);font-size:13px}
 .gif-picker-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 8px}
 .gif-picker-foot .btn{height:32px;padding:0 12px;font-size:13px;border-radius:999px}
-.gif-picker-foot span{font-size:11px;color:var(--muted)}
 .gif-picker:not([hidden])~.comment-form{border-top:0}
 .comment-attach{position:relative;align-self:flex-start;margin:10px 12px 0;border-radius:12px;overflow:hidden;background:var(--raise)}
 .comment-attach img{display:block;max-width:140px;max-height:140px}
@@ -971,7 +970,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
         <button class="icon-btn" type="button" onclick="closeGifPicker()" aria-label="Close GIF search"><svg class="i"><use href="#i-x"/></svg></button>
       </div>
       <div class="gif-grid" id="gifGrid"></div>
-      <div class="gif-picker-foot"><button class="btn btn-ghost" type="button" onclick="uploadOwnGif()"><svg class="i"><use href="#i-upload"/></svg>Upload your own</button><span>Powered by KLIPY</span></div>
+      <div class="gif-picker-foot"><button class="btn btn-ghost" type="button" onclick="uploadOwnGif()"><svg class="i"><use href="#i-upload"/></svg>Upload your own</button></div>
     </div>
     <div class="comment-attach" id="commentAttach" hidden><img id="commentAttachImg" alt="GIF to post"><button type="button" onclick="clearCommentImage()" aria-label="Remove GIF"><svg class="i"><use href="#i-x"/></svg></button></div>
     <form class="comment-form" id="commentForm">
