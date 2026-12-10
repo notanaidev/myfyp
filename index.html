@@ -659,8 +659,8 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   .short.loading .player::before,.btn.busy::after{animation:spin 1.4s linear infinite!important}
 }
 /* Activity */
-.act-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-.act-chip{flex-shrink:0;height:34px;padding:0 14px;border-radius:999px;background:var(--raise);color:var(--muted);font-size:13px;font-weight:600;transition:background .15s,color .15s}
+.act-chips{display:flex;gap:8px;overflow-x:auto;margin:6px 0 10px;padding-bottom:2px;scrollbar-width:none}
+.act-chip{flex-shrink:0;height:34px;padding:0 15px;border-radius:999px;background:var(--raise);color:var(--muted);font-size:13px;font-weight:600;transition:background .15s,color .15s}
 .act-chip:hover{color:var(--paper)}
 .act-chip[aria-selected=true]{background:var(--paper);color:var(--ink)}
 .act-group h2,.dm-label{margin:20px 0 6px;font:700 13px/1.2 var(--font);color:var(--muted)}
