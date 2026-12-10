@@ -137,7 +137,12 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:500;text-decoration:none;transition:color .15s}
 .nav-item svg.i{width:22px;height:22px}
 .nav-item:hover,.nav-item.active{color:var(--paper)}
-
+.upload-mark{width:48px;height:32px;border-radius:10px;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;transition:transform .15s var(--ease),background .15s}
+.upload-mark svg.i{width:22px;height:22px;stroke-width:2.6}
+.nav-upload{padding:0}
+.nav-upload:hover .upload-mark{background:var(--sun-2)}
+.nav-upload:active .upload-mark{transform:scale(.94)}
+.nav-upload>span:last-child{display:none}
 .nav-signin{display:none}
 .nav-inbox{display:none}
 .nav-item .badge{right:-9px}
@@ -579,8 +584,12 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   .nav-item{flex-direction:row;gap:14px;height:46px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600}
   .nav-item:hover{background:var(--raise)}
   .nav-item.active{background:var(--raise-2)}
+  .nav-upload{padding:0 12px}
+  .nav-upload>span:last-child{display:inline}
   .nav-inbox{display:flex}
   .nav-admin{display:flex}
+  .upload-mark{width:28px;height:28px;border-radius:8px;margin:0 -2px}
+  .upload-mark svg.i{width:16px;height:16px}
   .nav-signin{display:inline-flex;margin-top:auto;background:var(--sun);color:var(--on-sun)}
   .nav-signin[hidden]{display:none}
   .toast{top:24px}
@@ -626,32 +635,32 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 
 <body data-page="feed">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.1" /><path d="m20.6 20.6-4.95-4.95" /></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.6 10.1 11 3.9a1.6 1.6 0 0 1 2 0l7.4 6.2c.38.32.6.79.6 1.28V19a2 2 0 0 1-2 2h-3.8v-5.2a1 1 0 0 0-1-1H9.8a1 1 0 0 0-1 1V21H5a2 2 0 0 1-2-2v-7.62c0-.5.22-.96.6-1.28Z" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7.6" r="4.1" /><path d="M4.6 20.6v-.4a6.2 6.2 0 0 1 6.2-6.2h2.4a6.2 6.2 0 0 1 6.2 6.2v.4" /></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956" /> <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> <path d="m6.18 5.276 3.1 3.899" /></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
-  <symbol id="i-like" viewBox="0 0 24 24"><path d="M12 20.2c-.35 0-.7-.12-.98-.36C6.3 15.9 2.8 12.9 2.8 8.85 2.8 6.05 5 3.8 7.75 3.8c1.7 0 3.25.86 4.25 2.2 1-1.34 2.55-2.2 4.25-2.2 2.75 0 4.95 2.25 4.95 5.05 0 4.05-3.5 7.05-8.22 11-.28.23-.63.35-.98.35Z" /></symbol>
-  <symbol id="i-like-on" viewBox="0 0 24 24"><path d="M12 20.2c-.35 0-.7-.12-.98-.36C6.3 15.9 2.8 12.9 2.8 8.85 2.8 6.05 5 3.8 7.75 3.8c1.7 0 3.25.86 4.25 2.2 1-1.34 2.55-2.2 4.25-2.2 2.75 0 4.95 2.25 4.95 5.05 0 4.05-3.5 7.05-8.22 11-.28.23-.63.35-.98.35Z" /></symbol>
-  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M12 3.6c5 0 9.1 3.6 9.1 8.05S17 19.7 12 19.7c-1.2 0-2.35-.2-3.4-.58L4.3 20.5a.5.5 0 0 1-.6-.62l1.08-3.53C3.6 15.02 2.9 13.4 2.9 11.65 2.9 7.2 7 3.6 12 3.6Z" /></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><path d="M13.4 5.05v3.4C7.5 8.9 3.6 12.5 3 18.8c2.2-3.05 5.4-4.5 10.4-4.5v3.65a.6.6 0 0 0 1.02.43l6.8-6.6a.6.6 0 0 0 0-.86l-6.8-6.3a.6.6 0 0 0-1.02.43Z" /></symbol>
+  <symbol id="i-like" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
+  <symbol id="i-like-on" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="m15 17 5-5-5-5" /> <path d="M4 18v-2a4 4 0 0 1 4-4h12" /></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol>
-  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v15.1a.6.6 0 0 1-.94.5L12 16.4l-6.06 4.2a.6.6 0 0 1-.94-.5V5a1.5 1.5 0 0 1 1.5-1.5Z" /></symbol>
-  <symbol id="i-bookmark-on" viewBox="0 0 24 24"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v15.1a.6.6 0 0 1-.94.5L12 16.4l-6.06 4.2a.6.6 0 0 1-.94-.5V5a1.5 1.5 0 0 1 1.5-1.5Z" /></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
+  <symbol id="i-bookmark-on" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol>
   <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol>
   <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
   <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
-  <symbol id="i-saved" viewBox="0 0 24 24"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v15.1a.6.6 0 0 1-.94.5L12 16.4l-6.06 4.2a.6.6 0 0 1-.94-.5V5a1.5 1.5 0 0 1 1.5-1.5Z" /></symbol>
+  <symbol id="i-saved" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol>
-  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18.4V6.1a1 1 0 0 1 .8-.98l9-1.85a1 1 0 0 1 1.2.98V16.4" /><path d="m9 9.6 11-2.25" /><circle cx="6.5" cy="18.4" r="2.5" /><circle cx="17.5" cy="16.4" r="2.5" /></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="m19 6-5.2-3.9a.5.5 0 0 0-.8.4V18" /> <circle cx="9" cy="18" r="4" /></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol>
@@ -661,8 +670,6 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></symbol>
-  <symbol id="i-create" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" /><path d="M12 8.2v7.6" /><path d="M8.2 12h7.6" /></symbol>
-  <symbol id="i-inbox" viewBox="0 0 24 24"><rect x="2.8" y="4.6" width="18.4" height="14.8" rx="3.6" /><path d="m3.6 7.6 7.25 5.05a2 2 0 0 0 2.3 0L20.4 7.6" /></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
   <symbol id="i-reply-to" viewBox="0 0 24 24"><path d="m15 10 5 5-5 5" /><path d="M4 4v7a4 4 0 0 0 4 4h12" /></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M3 9h18" /> <path d="M3 15h18" /> <path d="M9 3v18" /> <path d="M15 3v18" /></symbol>
@@ -673,16 +680,16 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
-  <symbol id="i-heart-small" viewBox="0 0 24 24"><path d="M12 20.2c-.35 0-.7-.12-.98-.36C6.3 15.9 2.8 12.9 2.8 8.85 2.8 6.05 5 3.8 7.75 3.8c1.7 0 3.25.86 4.25 2.2 1-1.34 2.55-2.2 4.25-2.2 2.75 0 4.95 2.25 4.95 5.05 0 4.05-3.5 7.05-8.22 11-.28.23-.63.35-.98.35Z" /></symbol>
+  <symbol id="i-heart-small" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol>
 </svg>
 
 <aside class="appnav" aria-label="Primary">
   <a class="brand" href="#/" aria-label="myfyp home"><img class="logo-mark" src="icons/logo-mark.png?v=2" alt=""><span class="logo">my<span>fyp</span></span></a>
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
-    <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-search"/></svg><span>Discover</span></a>
-    <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><svg class="i"><use href="#i-create"/></svg><span>Upload</span></a>
-    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-inbox"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
+    <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
+    <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
+    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
     <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
     <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
@@ -698,7 +705,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
   </div>
   <div class="top-actions">
-    <a class="top-btn top-inbox" href="#/inbox" aria-label="Inbox"><span class="bell"><svg class="i"><use href="#i-inbox"/></svg><i class="badge" hidden></i></span></a>
+    <a class="top-btn top-inbox" href="#/inbox" aria-label="Inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span></a>
     <button class="top-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle sound"><svg class="i"><use href="#i-mute"/></svg></button>
     <button class="top-btn" onclick="showDetails()" aria-label="Video details"><svg class="i"><use href="#i-more"/></svg></button>
   </div>
