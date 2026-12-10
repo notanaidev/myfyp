@@ -11,10 +11,11 @@
 if(t==="system")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
 document.documentElement.dataset.theme=t;})();
 </script>
-<meta name="description" content="myfyp — short-form video, simply.">
-<title>myfyp</title>
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="4leaf — short-form video, simply.">
+<title>4leaf</title>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -29,15 +30,15 @@ document.documentElement.dataset.theme=t;})();
   --ink-3:#1f2025;
   --paper:#f4f4f0;
   --muted:#8c909a;
-  --sun:#ffd23f;
-  --sun-2:#ffc61a;
+  --sun:#3ccf6e;
+  --sun-2:#2fb85e;
   --heart:#ff4d5e;
   --line:rgba(244,244,240,.1);
   --raise:rgba(244,244,240,.06);
   --raise-2:rgba(244,244,240,.1);
   --danger:#ff6b78;
   --ok:#5bd69a;
-  --accent:#ffd23f;
+  --accent:#3ccf6e;
   --on-sun:#101114;
   --line-2:rgba(244,244,240,.25);
   --paper-hover:#fff;
@@ -53,7 +54,7 @@ document.documentElement.dataset.theme=t;})();
   --ink:#f6f6f3;--ink-2:#ffffff;--ink-3:#ebebe6;
   --paper:#141519;--muted:#666a73;
   --line:rgba(20,21,25,.1);--raise:rgba(20,21,25,.05);--raise-2:rgba(20,21,25,.09);
-  --danger:#d32f40;--ok:#1d9a5f;--accent:#946600;
+  --danger:#d32f40;--ok:#1d9a5f;--accent:#1a7f3c;
   --line-2:rgba(20,21,25,.22);--paper-hover:#000;
 }
 :root[data-theme=light] .theme-dark{
@@ -61,7 +62,7 @@ document.documentElement.dataset.theme=t;})();
   --ink:#101114;--ink-2:#17181c;--ink-3:#1f2025;
   --paper:#f4f4f0;--muted:#8c909a;
   --line:rgba(244,244,240,.1);--raise:rgba(244,244,240,.06);--raise-2:rgba(244,244,240,.1);
-  --danger:#ff6b78;--ok:#5bd69a;--accent:#ffd23f;
+  --danger:#ff6b78;--ok:#5bd69a;--accent:#3ccf6e;
   --line-2:rgba(244,244,240,.25);--paper-hover:#fff;
   color:var(--paper);
 }
@@ -439,7 +440,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 
 .upload-layout{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:40px;align-items:start}
 .dropzone{position:relative;aspect-ratio:9/12;border:1.5px dashed var(--line-2);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:13px;overflow:hidden;transition:border-color .2s,background .2s}
-.dropzone:hover,.dropzone.drag{border-color:var(--sun);background:rgba(255,210,63,.06)}
+.dropzone:hover,.dropzone.drag{border-color:var(--sun);background:rgba(60,207,110,.06)}
 .dropzone:has(input:focus-visible){outline:2px solid var(--sun);outline-offset:3px}
 .dropzone input{position:absolute;inset:0;z-index:3;opacity:0;cursor:pointer}
 .dropzone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
@@ -555,7 +556,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .replies-toggle svg.i{width:16px;height:16px;transition:transform .2s var(--ease)}
 .replies-toggle[aria-expanded=true] svg.i{transform:rotate(180deg)}
 .comment.flash{animation:flash 1.2s var(--ease)}
-@keyframes flash{from{background:rgba(255,210,63,.14)}}
+@keyframes flash{from{background:rgba(60,207,110,.14)}}
 .replying{display:flex;align-items:center;gap:8px;padding:8px 16px 0;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
 .replying b{color:var(--paper);font-weight:600}
 .replying button{margin-left:auto;color:var(--muted);display:grid;place-items:center}
@@ -780,7 +781,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 </svg>
 
 <aside class="appnav" aria-label="Primary">
-  <a class="brand" href="#/" aria-label="myfyp home"><img class="logo-mark" src="icons/logo-mark.png?v=2" alt=""><span class="logo">my<span>fyp</span></span></a>
+  <a class="brand" href="#/" aria-label="4leaf home"><img class="logo-mark" src="icons/logo-mark.svg" alt=""><span class="logo"><span>4</span>leaf</span></a>
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
@@ -796,7 +797,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 
 <div class="page page-feed theme-dark" data-page="feed">
 <header class="topbar">
-  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.png?v=2" alt="">my<span>fyp</span></a>
+  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.svg" alt=""><span>4</span>leaf</a>
   <div class="top-tabs" role="tablist" aria-label="Feed">
     <button class="top-tab" id="tabFollowing" role="tab" aria-selected="false" onclick="setFeedMode('following')">Following</button>
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
@@ -870,7 +871,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
         <div class="sugg" id="tagSuggestions"></div>
         <div class="progress" id="progress" hidden><div id="progressBar"></div></div>
         <p class="message" id="uploadStatus" role="status"></p>
-        <button class="btn btn-sun btn-block" id="uploadButton" disabled><svg class="i"><use href="#i-send"/></svg>Post to myfyp</button>
+        <button class="btn btn-sun btn-block" id="uploadButton" disabled><svg class="i"><use href="#i-send"/></svg>Post to 4leaf</button>
       </div>
     </form>
   </div>
@@ -998,7 +999,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <div class="dialog" role="dialog" aria-labelledby="authTitle">
     <button class="icon-btn dialog-close" onclick="closeModal('authModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="authTitle">Welcome back</h2>
-    <p class="sub" id="authSub">Sign in to your myfyp account.</p>
+    <p class="sub" id="authSub">Sign in to your 4leaf account.</p>
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" id="tabSignIn" onclick="setAuthMode(false)">Sign in</button>
       <button role="tab" aria-selected="false" id="tabSignUp" onclick="setAuthMode(true)">Create account</button>
@@ -1327,7 +1328,7 @@ function setAuthMode(signUp){
   $("tabSignIn").setAttribute("aria-selected",String(!signUp));
   $("tabSignUp").setAttribute("aria-selected",String(signUp));
   $("authTitle").textContent=signUp?"Create your account":"Welcome back";
-  $("authSub").textContent=signUp?"Start sharing videos on myfyp.":"Sign in to your myfyp account.";
+  $("authSub").textContent=signUp?"Start sharing videos on 4leaf.":"Sign in to your 4leaf account.";
   $("authSubmit").textContent=signUp?"Create account":"Sign in";
   $("password").autocomplete=signUp?"new-password":"current-password";
   $("forgotBtn").hidden=signUp;
@@ -1348,7 +1349,7 @@ $("authForm").addEventListener("submit",async e=>{
   closeModal("authModal");
   $("authForm").reset();
   updateAccount();
-  toast("Welcome to myfyp");
+  toast("Welcome to 4leaf");
 });
 
 async function forgotPassword(){
@@ -3298,7 +3299,7 @@ $("shareCopy").addEventListener("click",()=>{
 });
 $("shareMore").addEventListener("click",()=>{
   const v=allVideos.find(x=>String(x.id)===String(shareId));
-  navigator.share?.({title:v?.title||"myfyp",url:shareURL(shareId)}).catch(()=>{});
+  navigator.share?.({title:v?.title||"4leaf",url:shareURL(shareId)}).catch(()=>{});
 });
 
 // ---------- Sounds ----------
@@ -4185,10 +4186,10 @@ function openSharedShort(){
 // ---------- PWA manifest (inline blob) ----------
 try{
   const manifest={
-    name:"myfyp",short_name:"myfyp",description:"Short-form video, simply.",
+    name:"4leaf",short_name:"4leaf",description:"Short-form video, simply.",
     start_url:location.pathname,display:"standalone",background_color:"#101114",theme_color:"#101114",
     // Full URLs: the manifest is served from a blob, so relative paths wouldn't resolve.
-    icons:[192,512].map(s=>({src:new URL(`icons/icon-${s}.png`,location.href).href,sizes:`${s}x${s}`,type:"image/png",purpose:"any"}))
+    icons:[192,512].map(s=>({src:new URL(`icons/icon-${s}.png?v=3`,location.href).href,sizes:`${s}x${s}`,type:"image/png",purpose:"any"}))
   };
   const blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
   const link=document.createElement("link");
