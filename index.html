@@ -450,6 +450,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .stats div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stats b{font-size:17px}
 .stats small{font-size:12px;color:var(--muted)}
+.prof-handle{margin:-4px 0 0;font-size:14px;font-weight:600;color:var(--muted)}
 .prof-bio{margin:0;max-width:420px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .prof-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 
@@ -1054,6 +1055,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     </div>
     <div class="prof">
       <span id="userProfileAvatar"></span>
+      <p class="prof-handle" id="userProfileHandle" hidden></p>
       <div class="stats" id="userProfileMeta"></div>
       <p class="prof-bio" id="userProfileBio" hidden></p>
       <div class="prof-actions" id="userProfileActions"></div>
@@ -1066,13 +1068,14 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 <section class="page page-doc" data-page="settings" aria-labelledby="profileTitle" hidden>
   <div class="doc doc-narrow">
     <h1 class="doc-title" id="profileTitle">Edit profile</h1>
-    <p class="doc-lede">Your photo and username show on your videos and comments.</p>
+    <p class="doc-lede">Your photo and name show on your videos and comments. You can change your display name anytime and your username once a week.</p>
     <form id="profileForm">
       <div class="profile-row">
         <span id="profilePreview"></span>
         <label class="btn btn-ghost btn-file">Change photo<input id="avatarFile" type="file" accept="image/*" hidden></label>
       </div>
-      <label class="field"><span class="field-label">Username <small>3–20 letters, numbers or _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off"></label>
+      <label class="field"><span class="field-label">Display name <small id="displayCount">0/40</small></span><input class="input" id="profileDisplay" maxlength="40" autocomplete="nickname" placeholder="How your name shows on 4leaf" oninput="$('displayCount').textContent=this.value.length+'/40'"></label>
+      <label class="field"><span class="field-label">Username <small id="usernameHint">3–20 letters, numbers or _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off" aria-describedby="usernameHint"></label>
       <label class="field"><span class="field-label">Bio <small id="bioCount">0/160</small></span><textarea class="input" id="profileBio" maxlength="160" rows="3" placeholder="Tell people what you post about" oninput="$('bioCount').textContent=this.value.length+'/160'"></textarea></label>
       <p class="message" id="profileStatus" role="status"></p>
       <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
@@ -1607,13 +1610,13 @@ async function suggestMentions(el){
   const w=mentionWord(el);
   if(!w||!db){hideMentions();return;}
   const req=++mentionReq;
-  const {data}=await db.from("profiles").select("id,username,avatar_url").ilike("username",w.q.replace(/_/g,"\\_")+"%").order("username").limit(5);
+  const {data}=await db.from("profiles").select("id,username,display_name,avatar_url").ilike("username",w.q.replace(/_/g,"\\_")+"%").order("username").limit(5);
   if(req!==mentionReq||document.activeElement!==el)return;
   const list=(data||[]).filter(p=>!blocked.has(p.id));
   if(!list.length){hideMentions();return;}
   list.forEach(p=>{profiles[p.id]={...profiles[p.id],...p};});
   const pop=$("mentionPop"),r=el.getBoundingClientRect();
-  pop.innerHTML=list.map(p=>`<button type="button" role="option" data-pick="${escapeHTML(p.username)}">${avatarHTML(profiles[p.id],"sm")}<span>@${escapeHTML(p.username)}</span></button>`).join("");
+  pop.innerHTML=list.map(p=>`<button type="button" role="option" data-pick="${escapeHTML(p.username)}">${avatarHTML(profiles[p.id],"sm")}<span>@${escapeHTML(p.username)}${p.display_name?` <small>${escapeHTML(p.display_name)}</small>`:""}</span></button>`).join("");
   pop.style.left=Math.max(8,r.left)+"px";pop.style.width=Math.min(280,r.width)+"px";
   pop.style.bottom=(innerHeight-r.top+6)+"px";
   pop.hidden=false;mentionFor=el;
@@ -1640,7 +1643,7 @@ function sectionHTML(v,i){
   const st=stats[String(v.id)]||{likes:0,comments:0};
   const isFollowing=following.has(v.user_id);
   const isSelf=currentUser&&v.user_id===currentUser.id;
-  const uid=escapeHTML(v.user_id),name=escapeHTML(nameOf(v.user_id));
+  const uid=escapeHTML(v.user_id),name=escapeHTML(shownName(v.user_id));
   const poster=escapeHTML(posterURL(v));
   return `
   <section class="short" data-id="${escapeHTML(v.id)}" data-index="${i}" aria-label="${escapeHTML(v.title||"Video")}">
@@ -2452,7 +2455,7 @@ function commentHTML(c){
   const uid=escapeHTML(c.user_id),reply=!!c.parent_id;
   const to=reply&&c.reply_to?`<span class="c-to"><svg class="i"><use href="#i-reply-to"/></svg><button class="c-user" data-user="${escapeHTML(c.reply_to)}">${escapeHTML(nameOf(c.reply_to))}</button></span>`:"";
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
-    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
+    <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(shownName(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
     ${c.image_path||c.gif_url?`<img class="comment-img" src="${escapeHTML(c.image_path?commentImageURL(c.image_path):c.gif_url)}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(c.image_path?commentImageURL(c.image_path,true):c.gif_url)}">`:""}
     <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
@@ -2851,6 +2854,8 @@ function avatarHTML(p,cls="md"){
   return `<img class="av ${cls}" src="${escapeHTML(p?.avatar_url||"icons/default-avatar.jpg")}" alt="" decoding="async">`;
 }
 const nameOf=uid=>"@"+(profiles[uid]?.username||"user");
+// Display name when someone set one, otherwise @username.
+const shownName=uid=>profiles[uid]?.display_name||nameOf(uid);
 function renderAvatarBtn(){
   if(!currentUser)return;
   const me=profiles[currentUser.id]||{username:currentUser.email};
@@ -2898,7 +2903,8 @@ async function renderProfile(uid){
   const isFollowing=following.has(uid);
   const u=escapeHTML(uid);
   $("userProfileAvatar").innerHTML=avatarHTML(p,"lg");
-  $("userProfileName").textContent="@"+p.username;
+  $("userProfileName").textContent=p.display_name||"@"+p.username;
+  $("userProfileHandle").textContent="@"+p.username;$("userProfileHandle").hidden=!p.display_name;
   $("settingsLink").hidden=!mine;
   $("userProfileMeta").innerHTML="";
   $("userProfileBio").innerHTML=captionHTML(p.bio||"");$("userProfileBio").hidden=!p.bio;
@@ -3113,9 +3119,9 @@ function actSection(iso,isNew){
 }
 function actRowHTML(g){
   const n=g.items[0],actors=g.actors,v=n.video_id&&actVideos[n.video_id];
-  const names=actors.length===1?`<b>${escapeHTML(nameOf(actors[0]))}</b>`
-    :actors.length===2?`<b>${escapeHTML(nameOf(actors[0]))}</b> and <b>${escapeHTML(nameOf(actors[1]))}</b>`
-    :`<b>${escapeHTML(nameOf(actors[0]))}</b> and ${actors.length-1} others`;
+  const names=actors.length===1?`<b>${escapeHTML(shownName(actors[0]))}</b>`
+    :actors.length===2?`<b>${escapeHTML(shownName(actors[0]))}</b> and <b>${escapeHTML(shownName(actors[1]))}</b>`
+    :`<b>${escapeHTML(shownName(actors[0]))}</b> and ${actors.length-1} others`;
   const badge=ACT_BADGE[n.type]||"bell";
   const quote=n.body&&n.type!=="like"&&n.type!=="follow"?`<span class="act-quote">${captionHTML(n.body)}</span>`:"";
   const right=v?`<img class="act-thumb" src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`
@@ -3196,14 +3202,14 @@ async function renderMessages(){
   const followsMe=new Set((fol.data||[]).map(r=>r.follower_id));
   const fresh=[...following].filter(u=>followsMe.has(u)&&!blocked.has(u)&&!latest.has(u));
   await needProfiles([...latest.keys(),...fresh]);
-  const nameAttr=u=>escapeHTML(nameOf(u).toLowerCase());
+  const nameAttr=u=>escapeHTML((nameOf(u)+" "+(profiles[u]?.display_name||"")).toLowerCase());
   let html="";
   if(fresh.length)html+=`<h2 class="dm-label">Start a chat</h2><div class="dm-strip">${fresh.map(u=>`<a class="dm-person" href="#/dm/${encodeURIComponent(u)}" data-name="${nameAttr(u)}">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></a>`).join("")}</div>`;
   if(latest.size)html+=`<h2 class="dm-label">Chats</h2><div class="dm-list">${[...latest].map(([o,m])=>{
     const n=unread[o]||0;
     return `<a class="dm-row${n?" unread":""}" href="#/dm/${encodeURIComponent(o)}" data-name="${nameAttr(o)}">
       ${avatarHTML(profiles[o],"lg")}
-      <span class="dm-main"><b>${escapeHTML(nameOf(o))}</b><span class="dm-prev">${m.sender_id===me?"You: ":""}${escapeHTML(m.body)}</span></span>
+      <span class="dm-main"><b>${escapeHTML(shownName(o))}</b><span class="dm-prev">${m.sender_id===me?"You: ":""}${escapeHTML(m.body)}</span></span>
       <span class="dm-side"><time>${timeAgo(m.created_at)}</time>${n?`<i class="dm-count">${n>9?"9+":n}</i>`:""}</span></a>`;}).join("")}</div>`;
   list.innerHTML=html||emptyNote("send","No DMs yet","Once you and someone follow each other, you can DM them here.");
   filterDms();
@@ -3339,7 +3345,7 @@ async function renderChat(uid){
     needProfiles([uid])
   ]);
   if(dmWith!==uid)return;
-  $("chatWho").innerHTML=avatarHTML(profiles[uid],"md")+`<b>${escapeHTML(nameOf(uid))}</b>`;
+  $("chatWho").innerHTML=avatarHTML(profiles[uid],"md")+`<b>${escapeHTML(shownName(uid))}</b>`;
   $("chatWho").onclick=()=>openUserProfile(uid);
   log.innerHTML="";
   await loadDmVideos((res.data||[]).filter(m=>m.video_id).map(m=>m.video_id));
@@ -3609,11 +3615,21 @@ let avatarCropGesture=null;
 let avatarCropLoadId=0;
 const AVATAR_MAX_ZOOM=4;
 
+// Usernames can change once every 7 days; returns when the next change is allowed, or null if it is now.
+function usernameUnlocksAt(p){
+  if(!p?.username_changed_at)return null;
+  const t=new Date(new Date(p.username_changed_at).getTime()+7*864e5);
+  return t>new Date()?t:null;
+}
 function renderSettings(){
   if(!currentUser)return;
   if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
   const me=profiles[currentUser.id];
   $("profileName").value=me?.username||"";
+  $("profileDisplay").value=me?.display_name||"";$("displayCount").textContent=$("profileDisplay").value.length+"/40";
+  const next=usernameUnlocksAt(me);
+  $("profileName").readOnly=!!next;
+  $("usernameHint").textContent=next?`You can change it again on ${next.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}`:me?.username_changed_at?"You can change this once a week":"3–20 letters, numbers or _";
   $("profileBio").value=me?.bio||"";$("bioCount").textContent=$("profileBio").value.length+"/160";
   $("profilePreview").innerHTML=avatarHTML(me||{username:currentUser.email},"lg");
   avatarBlob=null;$("avatarFile").value="";
@@ -3808,8 +3824,12 @@ $("profileForm").addEventListener("submit",async e=>{
       if(error)throw error;
       avatar_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
-    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username,avatar_url,bio:$("profileBio").value.trim()||null}).select().single();
-    if(error)throw error.code==="23505"?new Error("That username is taken."):error;
+    const display_name=$("profileDisplay").value.replace(/\s+/g," ").trim()||null;
+    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username,display_name,avatar_url,bio:$("profileBio").value.trim()||null}).select().single();
+    if(error){
+      const when=/Next change: (\S+)/.exec(error.message||"");
+      throw error.code==="23505"?new Error("That username is taken."):when?new Error(`You can change your username once a week. Try again on ${new Date(when[1]).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}.`):error;
+    }
     profiles[currentUser.id]=data;
     renderAvatarBtn();
     if(avatarBlobURL){URL.revokeObjectURL(avatarBlobURL);avatarBlobURL=null;}
@@ -4133,7 +4153,7 @@ async function fetchSearch(q){
     try{
       const [vids,ppl,tg]=await Promise.all([
         liveVideos(()=>db.from("videos").select("*").or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).order("created_at",{ascending:false}).limit(40)),
-        db.from("profiles").select("*").ilike("username",`%${safe}%`).limit(20),
+        db.from("profiles").select("*").or(`username.ilike.%${safe}%,display_name.ilike.%${safe}%`).limit(20),
         liveVideos(()=>db.from("videos").select("title,description").or(`title.ilike.%#${safe}%,description.ilike.%#${safe}%`).limit(300))
       ]);
       videos=vids.error?local():(vids.data||[]);
@@ -4175,7 +4195,7 @@ async function searchSounds(videos,people){
 function accountRowHTML(p){
   const uid=escapeHTML(p.id),me=currentUser&&p.id===currentUser.id,on=following.has(p.id);
   return `<div class="s-row" data-user="${uid}" tabindex="0" role="button">${avatarHTML(p,"lg")}
-    <span class="s-main"><b>@${escapeHTML(p.username)}</b>${p.bio?`<small>${escapeHTML(p.bio)}</small>`:""}</span>
+    <span class="s-main"><b>${escapeHTML(p.display_name||"@"+p.username)}</b><small>${p.display_name?"@"+escapeHTML(p.username)+(p.bio?" · ":""):""}${p.bio?escapeHTML(p.bio):""}</small></span>
     ${currentUser&&!me?`<button class="btn btn-sun ${on?"following":""}" type="button" data-action="follow" data-uid="${uid}">${on?"Following":"Follow"}</button>`:""}</div>`;
 }
 function soundRowHTML(s){
