@@ -762,13 +762,13 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .ob-hero{width:132px;height:132px;margin:0 0 28px -6px}
 
 /* clover pieces */
-/* The real logo, cut diagonally into its four leaves (top, right, bottom, left); each leaf turns green as a step is done. */
+/* The real logo, cut into four quarters through the middle of the leaves; each quarter turns green as a step is done. */
 .clv{position:relative;display:block;width:100%;height:100%}
 .clv i{position:absolute;inset:0;background:var(--line-2);-webkit-mask:url(icons/logo-mark.png?v=4) center/contain no-repeat;mask:url(icons/logo-mark.png?v=4) center/contain no-repeat;transform-origin:50% 46%;transition:background .45s var(--ease)}
-.clv i:nth-child(1){clip-path:polygon(0 0,100% 0,50% 46%)}
-.clv i:nth-child(2){clip-path:polygon(100% 0,100% 100%,50% 46%)}
-.clv i:nth-child(3){clip-path:polygon(100% 100%,0 100%,50% 46%)}
-.clv i:nth-child(4){clip-path:polygon(0 100%,0 0,50% 46%)}
+.clv i:nth-child(1){clip-path:inset(0 50% 54% 0)}
+.clv i:nth-child(2){clip-path:inset(0 0 54% 50%)}
+.clv i:nth-child(3){clip-path:inset(46% 0 0 50%)}
+.clv i:nth-child(4){clip-path:inset(46% 50% 0 0)}
 .clv i.on{background:var(--sun);animation:leaf-pop .55s cubic-bezier(.3,1.6,.5,1)}
 .clv.bloom i.on{animation-fill-mode:both}
 .clv.bloom i:nth-child(2){animation-delay:.09s}
@@ -4248,7 +4248,7 @@ const OB_CATS=[
   ["edits","🎬","Edits",["edit","edits"]],["fitness","💪","Fitness",["fitness","gym"]],
   ["study","📚","Study",["study","studytok"]],["diy","🛠️","DIY",["diy","howto"]]
 ];
-// Leaves fill clockwise from the top.
+// Leaves fill clockwise from the top left.
 function cloverSVG(filled,extra=""){
   return `<span class="clv ${extra}">${[0,1,2,3].map(i=>`<i class="${i<filled?"on":""}"></i>`).join("")}</span>`;
 }
