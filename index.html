@@ -265,24 +265,9 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .bell{position:relative;display:grid;place-items:center}
 .badge{position:absolute;top:-5px;right:-8px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--heart);color:#fff;font:700 10px/17px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--ink)}
 .top-inbox{text-decoration:none}
-.notifs{display:flex;flex-direction:column;margin-top:6px}
-.notif{display:flex;align-items:center;gap:12px;padding:12px 10px;margin:0 -10px;border-radius:12px;cursor:pointer;transition:background .15s}
-.notif:hover{background:var(--raise)}
-.notif.unread{background:rgba(255,210,63,.06)}
-.notif.unread:hover{background:rgba(255,210,63,.1)}
-.notif-body{flex:1;min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-.notif-body b{font-weight:700}
-.notif-body small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
-.notif-thumb{width:44px;height:58px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--raise)}
-.notif-follow{height:32px;padding:0 12px;font-size:13px;flex-shrink:0}
 
 /* DMs */
 .segs .badge{position:static;box-shadow:none;margin-left:2px}
-.dm-row{text-decoration:none;color:inherit}
-.dm-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-row.unread small{color:var(--paper);font-weight:600}
-.dm-time{flex-shrink:0;align-self:flex-start;margin-top:3px;font-size:12px;color:var(--muted)}
-.dm-start{color:inherit;text-decoration:none}
 .page-chat{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;z-index:5;display:flex;flex-direction:column;background:var(--ink)}
 .chat-head{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .chat-who{display:flex;align-items:center;gap:10px;font-size:15px;color:inherit}
@@ -671,6 +656,53 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   *{animation:none!important;transition:none!important}
   .short.loading .player::before,.btn.busy::after{animation:spin 1.4s linear infinite!important}
 }
+/* Activity */
+.act-chips{display:flex;gap:8px;overflow-x:auto;margin:6px 0 10px;padding-bottom:2px;scrollbar-width:none}
+.act-chip{flex-shrink:0;height:34px;padding:0 15px;border-radius:999px;background:var(--raise);color:var(--muted);font-size:13px;font-weight:600;transition:background .15s,color .15s}
+.act-chip:hover{color:var(--paper)}
+.act-chip[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.act-group h2,.dm-label{margin:20px 0 6px;font:700 13px/1.2 var(--font);color:var(--muted)}
+.act-row{position:relative;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;margin:0 -12px 0 -18px;border-radius:14px;cursor:pointer;transition:background .15s}
+.act-row:hover,.act-row:focus-visible{background:var(--raise)}
+.act-row.new::before{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--sun)}
+.act-av{position:relative;flex-shrink:0;width:48px;height:48px}
+.act-av .av{width:48px;height:48px;font-size:17px}
+.act-av.stack .av{position:absolute;width:36px;height:36px;font-size:13px}
+.act-av.stack .av:first-child{top:0;left:0}
+.act-av.stack .av:nth-child(2){right:0;bottom:0;box-shadow:0 0 0 2.5px var(--ink)}
+.act-type{position:absolute;right:-4px;bottom:-4px;z-index:1;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--ink);color:#fff;font:800 11px/1 var(--font);font-style:normal}
+.act-type svg.i{width:12px;height:12px}
+.t-like,.t-heart{background:var(--heart)}
+.t-comment,.t-reply{background:#3d8bfd}
+.t-mention{background:#8b5cf6}
+.t-follow{background:var(--sun);color:var(--on-sun)}
+.t-post{background:var(--ok);color:#0e2419}
+.act-text{flex:1;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.act-text b{font-weight:700}
+.act-text time{margin-left:6px;font-size:13px;color:var(--muted)}
+.act-quote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;color:var(--muted);font-size:13px}
+.act-thumb{width:46px;height:62px;border-radius:8px;object-fit:cover;flex-shrink:0;background:var(--raise)}
+.act-follow{height:32px;padding:0 14px;font-size:13px;flex-shrink:0;border-radius:999px}
+
+/* DMs list */
+.dm-search{margin:6px 0 4px}
+.dm-strip{display:flex;gap:16px;overflow-x:auto;padding:4px 4px 8px;margin:0 -4px;scrollbar-width:none}
+.dm-person{display:flex;flex-direction:column;align-items:center;gap:7px;width:68px;flex-shrink:0;color:inherit;text-decoration:none}
+.dm-person .av{width:60px;height:60px;font-size:22px;box-shadow:0 0 0 2.5px var(--ink),0 0 0 4.5px var(--sun);transition:transform .15s var(--ease)}
+.dm-person:hover .av{transform:scale(1.05)}
+.dm-person span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.dm-row{display:flex;align-items:center;gap:14px;padding:10px 12px;margin:0 -12px;border-radius:14px;color:inherit;text-decoration:none;transition:background .15s}
+.dm-row:hover,.dm-row:focus-visible{background:var(--raise)}
+.dm-row .av{width:54px;height:54px;font-size:20px;flex-shrink:0}
+.dm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dm-main b{font-size:15px;font-weight:600}
+.dm-prev{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row.unread b{font-weight:800}
+.dm-row.unread .dm-prev{color:var(--paper);font-weight:600}
+.dm-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0}
+.dm-side time{font-size:12px;color:var(--muted)}
+.dm-row.unread .dm-side time{color:var(--accent);font-weight:600}
+.dm-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--sun);color:var(--on-sun);font:800 11px/20px var(--font);text-align:center;font-style:normal}
 </style>
 </head>
 
@@ -736,8 +768,8 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
-    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Inbox</span></a>
-    <a class="nav-item nav-inbox" data-nav="dms" href="#/inbox/dms"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
+    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Activity</span></a>
+    <a class="nav-item nav-inbox" data-nav="dms" href="#/dms"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
     <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
     <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
@@ -753,7 +785,8 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
   </div>
   <div class="top-actions">
-    <a class="top-btn top-inbox" href="#/inbox" aria-label="Inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span></a>
+    <a class="top-btn top-inbox" href="#/dms" aria-label="DMs"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span></a>
+    <a class="top-btn top-inbox" href="#/inbox" aria-label="Activity"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span></a>
     <button class="top-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle sound"><svg class="i"><use href="#i-mute"/></svg></button>
     <button class="top-btn" onclick="showDetails()" aria-label="Video details"><svg class="i"><use href="#i-more"/></svg></button>
   </div>
@@ -827,19 +860,29 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 
 <section class="page page-doc" data-page="inbox" aria-labelledby="inboxTitle" hidden>
   <div class="doc doc-narrow">
-    <h1 class="doc-title" id="inboxTitle">Inbox</h1>
-    <div class="segs" role="tablist" aria-label="Inbox">
-      <button role="tab" aria-selected="true" data-iseg="activity" onclick="go('#/inbox')"><svg class="i"><use href="#i-bell"/></svg>Activity</button>
-      <button role="tab" aria-selected="false" data-iseg="messages" onclick="go('#/inbox/dms')"><svg class="i"><use href="#i-send"/></svg>DMs<i class="badge dm-badge" hidden></i></button>
+    <h1 class="doc-title" id="inboxTitle">Activity</h1>
+    <div class="act-chips" role="tablist" aria-label="Show">
+      <button class="act-chip" role="tab" data-filter="all" aria-selected="true">All</button>
+      <button class="act-chip" role="tab" data-filter="likes" aria-selected="false">Likes</button>
+      <button class="act-chip" role="tab" data-filter="comments" aria-selected="false">Comments</button>
+      <button class="act-chip" role="tab" data-filter="mentions" aria-selected="false">Mentions</button>
+      <button class="act-chip" role="tab" data-filter="follows" aria-selected="false">Follows</button>
     </div>
     <div id="inboxList"></div>
-    <div id="dmList" hidden></div>
+  </div>
+</section>
+
+<section class="page page-doc" data-page="dms" aria-labelledby="dmsTitle" hidden>
+  <div class="doc doc-narrow">
+    <h1 class="doc-title" id="dmsTitle">DMs</h1>
+    <label class="searchbar dm-search"><svg class="i"><use href="#i-search"/></svg><input id="dmSearch" type="search" placeholder="Search your DMs" autocomplete="off" aria-label="Search your DMs"></label>
+    <div id="dmList"></div>
   </div>
 </section>
 
 <section class="page page-chat" data-page="dm" aria-label="Chat" hidden>
   <header class="chat-head">
-    <a class="icon-btn" href="#/inbox/dms" aria-label="Back to DMs"><svg class="i"><use href="#i-chev-left"/></svg></a>
+    <a class="icon-btn" href="#/dms" aria-label="Back to DMs"><svg class="i"><use href="#i-chev-left"/></svg></a>
     <button class="chat-who" id="chatWho" type="button"></button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>
@@ -1195,13 +1238,13 @@ async function liveVideos(build,finish=q=>q){
 
 // ---------- Pages ----------
 // Hash routes: #/ feed, #/search, #/upload, #/saved, #/inbox, #/me, #/u/<user id>, #/settings
-const AUTH_PAGES=new Set(["upload","saved","me","settings","inbox","dm","admin"]);
+const AUTH_PAGES=new Set(["upload","saved","me","settings","inbox","dms","dm","admin"]);
 let routeReady=false;
 function go(hash){if(location.hash===hash)route();else location.hash=hash;}
 function route(){
   routeReady=true;
   const m=location.hash.match(/^#\/([a-z]*)\/?(.*)$/)||[];
-  let name=["search","upload","saved","me","u","settings","inbox","dm","sound","admin"].includes(m[1])?m[1]:"feed";
+  let name=["search","upload","saved","me","u","settings","inbox","dms","dm","sound","admin"].includes(m[1])?m[1]:"feed";
   // User ids land in inline handlers, so anything that isn't a uuid is refused here.
   if((name==="u"||name==="dm"||name==="sound")&&m[2]&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decodeURIComponent(m[2])))name="feed";
   if(name==="u"&&currentUser&&m[2]===currentUser.id)name="me";
@@ -1212,7 +1255,7 @@ function route(){
     if(m[1]==="upload")setMessage("authMessage","Sign in to upload videos.");
   }
   showPage(name==="me"||name==="u"?"profile":name);
-  const navName=name==="dm"||(name==="inbox"&&/^#\/inbox\/dms/.test(location.hash))?"dms":name;
+  const navName=name==="dm"?"dms":name;
   document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===navName));
   if(name==="search")renderSearchPage();
   else if(name==="upload")renderUploadPage();
@@ -1220,8 +1263,9 @@ function route(){
   else if(name==="me")renderProfile(currentUser.id);
   else if(name==="u")renderProfile(decodeURIComponent(m[2]));
   else if(name==="settings")renderSettings();
-  else if(name==="inbox")setInboxSeg(m[2]==="dms"?"messages":"activity");
-  else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/inbox/dms");}
+  else if(name==="inbox"){if(m[2]==="dms")go("#/dms");else renderInbox();} // old #/inbox/dms links
+  else if(name==="dms")renderMessages();
+  else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/dms");}
   else if(name==="sound"){if(m[2])renderSound(decodeURIComponent(m[2]),"page");else go("#/");}
   else if(name==="admin"){if(isAdmin)renderAdmin();else go("#/");}
 }
@@ -2873,7 +2917,7 @@ function watchInbox(){
         const {data:p}=await db.from("profiles").select("*").eq("id",n.actor_id).maybeSingle();
         if(p)profiles[p.id]=p;
       }
-      if(document.body.dataset.page==="inbox"&&inboxSeg==="activity")renderInbox();
+      if(document.body.dataset.page==="inbox")renderInbox();
       else{refreshBadge();toast(`${nameOf(n.actor_id)} ${notifText(n,true)}`);}
     })
     .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:`recipient_id=eq.${currentUser.id}`},async ({new:m})=>{
@@ -2885,7 +2929,7 @@ function watchInbox(){
       }
       await needProfiles([m.sender_id]);
       refreshBadge();
-      if(document.body.dataset.page==="inbox"&&inboxSeg==="messages")renderMessages();
+      if(document.body.dataset.page==="dms")renderMessages();
       else toast(`${nameOf(m.sender_id)} sent you a DM`);
     })
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"messages",filter:`recipient_id=eq.${currentUser.id}`},({new:m})=>{
@@ -2905,48 +2949,83 @@ function notifText(n,plain){
   if(n.type==="mention")return plain?"mentioned you":`mentioned you: ${captionHTML(n.body||"")}`;
   return plain?"commented on your video":`commented: ${captionHTML(n.body||"")}`;
 }
+// ---------- Activity ----------
+let actFilter="all",actRows=[],actVideos={},actUnread=new Set();
+const ACT_TYPES={all:null,likes:["like","heart"],comments:["comment","reply"],mentions:["mention"],follows:["follow"]};
+const ACT_VERB={like:"liked your video",comment:"commented",reply:"replied to your comment",heart:"hearted your comment",
+  follow:"started following you",post:"posted a new video",mention:"mentioned you"};
+const ACT_BADGE={like:"like-on",comment:"comment",reply:"comment",heart:"heart-small",follow:"user",post:"play",mention:"@"};
+function actSection(iso,isNew){
+  if(isNew)return "New";
+  const d=new Date(iso),now=new Date();
+  if(d.toDateString()===now.toDateString())return "Today";
+  return now-d<7*864e5?"This week":"Earlier";
+}
+function actRowHTML(g){
+  const n=g.items[0],actors=g.actors,v=n.video_id&&actVideos[n.video_id];
+  const names=actors.length===1?`<b>${escapeHTML(nameOf(actors[0]))}</b>`
+    :actors.length===2?`<b>${escapeHTML(nameOf(actors[0]))}</b> and <b>${escapeHTML(nameOf(actors[1]))}</b>`
+    :`<b>${escapeHTML(nameOf(actors[0]))}</b> and ${actors.length-1} others`;
+  const badge=ACT_BADGE[n.type]||"bell";
+  const quote=n.body&&n.type!=="like"&&n.type!=="follow"?`<span class="act-quote">${captionHTML(n.body)}</span>`:"";
+  const right=v?`<img class="act-thumb" src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`
+    :n.type==="follow"&&!following.has(n.actor_id)?`<button class="btn btn-sun act-follow" type="button" data-action="follow" data-uid="${escapeHTML(n.actor_id)}">Follow back</button>`:"";
+  return `<div class="act-row${g.isNew?" new":""}" role="button" tabindex="0" data-open="${v?"v:"+escapeHTML(v.id):"u:"+escapeHTML(n.actor_id)}">
+    <span class="act-av${actors.length>1?" stack":""}">${actors.slice(0,2).map(u=>avatarHTML(profiles[u],"xl")).join("")}
+      <i class="act-type t-${escapeHTML(n.type)}" aria-hidden="true">${badge==="@"?"@":icon(badge)}</i></span>
+    <span class="act-text">${names} ${ACT_VERB[n.type]||""}<time>${timeAgo(n.created_at)}</time>${quote}</span>
+    ${right}</div>`;
+}
+function drawInbox(){
+  const list=$("inboxList"),types=ACT_TYPES[actFilter];
+  document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.filter===actFilter)));
+  const rows=actRows.filter(n=>!types||types.includes(n.type));
+  if(!rows.length){
+    list.innerHTML=actFilter==="all"?emptyNote("bell","Nothing here yet","Likes, comments, mentions and new followers show up here.")
+      :emptyNote("bell","Nothing here yet","Try another filter, or check back later.");
+    return;
+  }
+  // Group into sections; likes on the same video in a section collapse into one row.
+  const sections=new Map();
+  for(const n of rows){
+    const isNew=actUnread.has(n.id),sec=actSection(n.created_at,isNew);
+    if(!sections.has(sec))sections.set(sec,[]);
+    const groups=sections.get(sec);
+    const same=n.type==="like"&&groups.find(g=>g.items[0].type==="like"&&g.items[0].video_id===n.video_id);
+    if(same){same.items.push(n);if(!same.actors.includes(n.actor_id))same.actors.push(n.actor_id);same.isNew=same.isNew||isNew;}
+    else groups.push({items:[n],actors:[n.actor_id],isNew});
+  }
+  list.innerHTML=[...sections].map(([sec,groups])=>`<section class="act-group" aria-label="${sec}"><h2>${sec}</h2>${groups.map(actRowHTML).join("")}</section>`).join("");
+}
 async function renderInbox(){
   if(!currentUser||!db)return;
   const list=$("inboxList");
   if(!list.children.length)list.innerHTML=gridNote("Loading…");
-  const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(60);
-  if(error){list.innerHTML=emptyNote("search-x","Couldn't load your inbox","Check your connection and try again.");return;}
+  const {data,error}=await db.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(80);
+  if(error){list.innerHTML=emptyNote("search-x","Couldn't load your activity","Check your connection and try again.");return;}
   const rows=(data||[]).filter(n=>!blocked.has(n.actor_id));
-  if(!rows.length){list.innerHTML=emptyNote("bell","No notifications yet","Likes, comments and new followers will show up here.");refreshBadge();return;}
-  const missing=[...new Set(rows.map(n=>n.actor_id))].filter(u=>!profiles[u]);
-  const vids=[...new Set(rows.map(n=>n.video_id).filter(Boolean))];
-  const [ppl,vres]=await Promise.all([
-    missing.length?db.from("profiles").select("*").in("id",missing):{data:[]},
+  rows.filter(n=>!n.read_at).forEach(n=>actUnread.add(n.id));
+  const vids=[...new Set(rows.map(n=>n.video_id).filter(id=>id&&!actVideos[id]))];
+  const [,vres]=await Promise.all([
+    needProfiles(rows.map(n=>n.actor_id)),
     vids.length?db.from("videos").select("id,storage_path").in("id",vids):{data:[]}
   ]);
-  (ppl.data||[]).forEach(p=>{profiles[p.id]=p;});
-  const videoById=Object.fromEntries((vres.data||[]).map(v=>[v.id,v]));
-  list.innerHTML=`<div class="notifs">${rows.map(n=>{
-    const v=n.video_id&&videoById[n.video_id];
-    const actor=escapeHTML(n.actor_id);
-    const right=v?`<img class="notif-thumb" src="${escapeHTML(posterURL(v))}" alt="">`
-      :n.type==="follow"&&!following.has(n.actor_id)?`<span class="btn btn-sun notif-follow" data-action="follow" data-uid="${actor}">Follow back</span>`:"";
-    return `<div class="notif${n.read_at?"":" unread"}" role="button" tabindex="0" data-open="${v?"v:"+escapeHTML(v.id):"u:"+actor}">
-      ${avatarHTML(profiles[n.actor_id],"md")}
-      <div class="notif-body"><b>${escapeHTML(nameOf(n.actor_id))}</b> ${notifText(n)}<small>${timeAgo(n.created_at)}</small></div>
-      ${right}</div>`;
-  }).join("")}</div>`;
+  (vres.data||[]).forEach(v=>{actVideos[v.id]=v;});
+  actRows=rows;drawInbox();
   db.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",currentUser.id).is("read_at",null).then(refreshBadge,()=>{});
 }
+document.querySelector(".act-chips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-filter]");if(!b)return;
+  actFilter=b.dataset.filter;drawInbox();
+});
 // ---------- DMs ----------
 // People can message each other only while they follow each other; the database enforces this too.
-let inboxSeg="activity",dmWith=null,lastMsgAt=0;
+let dmWith=null,lastMsgAt=0;
 async function needProfiles(ids){
   const missing=[...new Set(ids)].filter(u=>u&&!profiles[u]);
   if(!missing.length)return;
   const {data}=await db.from("profiles").select("*").in("id",missing);
   (data||[]).forEach(p=>{profiles[p.id]=p;});
-}
-function setInboxSeg(seg){
-  inboxSeg=seg;
-  document.querySelectorAll("[data-iseg]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.iseg===seg)));
-  $("inboxList").hidden=seg!=="activity";$("dmList").hidden=seg!=="messages";
-  if(seg==="messages")renderMessages();else renderInbox();
 }
 async function renderMessages(){
   if(!currentUser||!db)return;
@@ -2965,16 +3044,25 @@ async function renderMessages(){
     if(m.recipient_id===me&&!m.read_at)unread[o]=(unread[o]||0)+1;
   }
   const followsMe=new Set((fol.data||[]).map(r=>r.follower_id));
-  const mutuals=[...following].filter(u=>followsMe.has(u)&&!blocked.has(u)&&!latest.has(u));
-  await needProfiles([...latest.keys(),...mutuals]);
+  const fresh=[...following].filter(u=>followsMe.has(u)&&!blocked.has(u)&&!latest.has(u));
+  await needProfiles([...latest.keys(),...fresh]);
+  const nameAttr=u=>escapeHTML(nameOf(u).toLowerCase());
   let html="";
-  if(mutuals.length)html+=`<div class="section-label">Start a chat</div><div class="users">${mutuals.map(u=>`<a class="ucard dm-start" href="#/dm/${encodeURIComponent(u)}">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></a>`).join("")}</div>`;
-  if(latest.size)html+=`<div class="notifs">${[...latest].map(([o,m])=>`<a class="notif dm-row${unread[o]?" unread":""}" href="#/dm/${encodeURIComponent(o)}">
-      ${avatarHTML(profiles[o],"xl")}
-      <div class="notif-body"><b>${escapeHTML(nameOf(o))}</b><small>${m.sender_id===me?"You: ":""}${escapeHTML(m.body)}</small></div>
-      <span class="dm-time">${timeAgo(m.created_at)}</span></a>`).join("")}</div>`;
+  if(fresh.length)html+=`<h2 class="dm-label">Start a chat</h2><div class="dm-strip">${fresh.map(u=>`<a class="dm-person" href="#/dm/${encodeURIComponent(u)}" data-name="${nameAttr(u)}">${avatarHTML(profiles[u],"lg")}<span>${escapeHTML(nameOf(u))}</span></a>`).join("")}</div>`;
+  if(latest.size)html+=`<h2 class="dm-label">Chats</h2><div class="dm-list">${[...latest].map(([o,m])=>{
+    const n=unread[o]||0;
+    return `<a class="dm-row${n?" unread":""}" href="#/dm/${encodeURIComponent(o)}" data-name="${nameAttr(o)}">
+      ${avatarHTML(profiles[o],"lg")}
+      <span class="dm-main"><b>${escapeHTML(nameOf(o))}</b><span class="dm-prev">${m.sender_id===me?"You: ":""}${escapeHTML(m.body)}</span></span>
+      <span class="dm-side"><time>${timeAgo(m.created_at)}</time>${n?`<i class="dm-count">${n>9?"9+":n}</i>`:""}</span></a>`;}).join("")}</div>`;
   list.innerHTML=html||emptyNote("send","No DMs yet","Once you and someone follow each other, you can DM them here.");
+  filterDms();
 }
+function filterDms(){
+  const q=$("dmSearch").value.trim().replace(/^@/,"").toLowerCase();
+  $("dmList").querySelectorAll("[data-name]").forEach(el=>{el.hidden=!!q&&!el.dataset.name.includes(q);});
+}
+$("dmSearch").addEventListener("input",filterDms);
 const msgTime=iso=>new Date(iso).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"});
 function addMsg(m){
   const log=$("chatLog");
@@ -3087,7 +3175,7 @@ function showTyping(on){
 }
 async function renderChat(uid){
   if(!currentUser||!db)return;
-  if(uid===currentUser.id){go("#/inbox/dms");return;}
+  if(uid===currentUser.id){go("#/dms");return;}
   dmWith=uid;lastMsgAt=0;
   stopEditing();chatMsgs.clear();leaveTyping();
   if(gifTarget==="dm")closeGifPicker();
@@ -3355,6 +3443,7 @@ $("adminBody").addEventListener("click",async e=>{
 $("inboxList").addEventListener("click",e=>{
   const f=e.target.closest("[data-action=follow]");
   if(f){e.stopPropagation();toggleFollow(f.dataset.uid);f.remove();return;}
+  if(e.target.closest("[data-tag],[data-mention]"))return;
   const row=e.target.closest("[data-open]");if(!row)return;
   const [kind,id]=row.dataset.open.split(/:(.*)/);
   if(kind==="v")jumpToVideo(id);else openUserProfile(id);
