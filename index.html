@@ -739,17 +739,6 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .s-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
 .s-cover svg.i{position:relative;width:20px;height:20px;color:#fff}
 
-/* Lucky */
-.lucky-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;margin-right:6px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-size:14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);transition:background .15s,transform .12s var(--ease)}
-.lucky-btn:hover{background:var(--sun-2)}
-.lucky-btn:active{transform:scale(.95)}
-.lucky-btn svg.i{width:18px;height:18px}
-.nav-lucky{display:none}
-.lucky-btn.spin svg.i,.nav-lucky.spin svg.i{animation:lucky-spin .7s var(--ease)}
-@keyframes lucky-spin{from{transform:rotate(0) scale(.6)}60%{transform:rotate(300deg) scale(1.25)}to{transform:rotate(360deg) scale(1)}}
-@media (max-width:720px){.lucky-btn{width:38px;padding:0;justify-content:center;margin-right:2px}.lucky-btn span{display:none}}
-@media (min-width:900px){.nav-lucky{display:flex}.nav-lucky svg.i{color:var(--sun)}}
-
 /* Welcome screen */
 .ob{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:var(--ink);color:var(--paper);overflow:hidden}
 .ob[hidden]{display:none}
@@ -872,9 +861,6 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <symbol id="i-music" viewBox="0 0 256 256"><path d="M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"/></symbol>
   <symbol id="i-history" viewBox="0 0 256 256"><path d="M140,80v41.21l34.17,20.5a12,12,0,1,1-12.34,20.58l-40-24A12,12,0,0,1,116,128V80a12,12,0,0,1,24,0ZM128,28A99.38,99.38,0,0,0,57.24,57.34c-4.69,4.74-9,9.37-13.24,14V64a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H72a12,12,0,0,0,0-24H57.77C63,86,68.37,80.22,74.26,74.26a76,76,0,1,1,1.58,109,12,12,0,0,0-16.48,17.46A100,100,0,1,0,128,28Z"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol>
-  <symbol id="i-clover" viewBox="0 0 256 256"><path d="M213.25,169.21C228.34,162.67,236,146.11,236,120s-7.66-42.68-22.75-49.22c-10.66-4.61-23.59-3.6-39.17,3.14,6.73-15.58,7.75-28.51,3.14-39.17C170.67,19.66,154.12,12,128,12S85.33,19.66,78.78,34.75c-4.61,10.66-3.59,23.59,3.14,39.17-15.58-6.74-28.51-7.75-39.17-3.14C27.66,77.32,20,93.88,20,120s7.66,42.67,22.75,49.21A35.35,35.35,0,0,0,57,172.05q11.15,0,24.94-6c-6.73,15.59-7.75,28.52-3.14,39.17C85.33,220.34,101.88,228,128,228s42.67-7.66,49.22-22.76a34.2,34.2,0,0,0,1.53-4.33c7.57,13.18,14,27.41,17.61,42A12,12,0,0,0,208,252a12.28,12.28,0,0,0,2.92-.36,12,12,0,0,0,8.73-14.55c-6-24.11-18.23-46.91-31.51-66.33A50.24,50.24,0,0,0,199,172.05,35.35,35.35,0,0,0,213.25,169.21ZM100.81,44.29C103.09,39,113,36,128,36s24.91,3,27.19,8.29c1.12,2.57,3.44,13-13.53,38.81-4.63,7-9.59,13.51-13.66,18.52-4.07-5-9-11.48-13.66-18.52C97.37,57.26,99.69,46.86,100.81,44.29ZM52.29,147.19C47,144.91,44,135,44,120s3-24.91,8.29-27.19A11.53,11.53,0,0,1,56.91,92C62.47,92,73,94.45,91.1,106.34A228.36,228.36,0,0,1,109.62,120c-5,4.07-11.48,9-18.52,13.66C65.26,150.63,54.86,148.31,52.29,147.19Zm102.9,48.52C152.91,201,143,204,128,204s-24.91-3-27.19-8.29c-1.12-2.58-3.44-13,13.53-38.81,4.63-7,9.59-13.51,13.66-18.52,4.07,5,9,11.48,13.66,18.52C158.63,182.74,156.31,193.13,155.19,195.71Zm9.71-62.05c-7-4.63-13.51-9.59-18.52-13.66a228.36,228.36,0,0,1,18.52-13.66c25.84-17,36.24-14.65,38.81-13.53C209,95.09,212,105,212,120s-3,24.91-8.29,27.19C201.14,148.31,190.74,150.63,164.9,133.66Z"/></symbol>
-  <symbol id="i-clover-on" viewBox="0 0 256 256"><path d="M228,120c0,22.63-6,36.72-17.93,41.87a27.3,27.3,0,0,1-11,2.13,41.75,41.75,0,0,1-8.4-.93,4.05,4.05,0,0,1-2.52-1.64,368.49,368.49,0,0,0-47.75-55.26,8,8,0,0,0-11,11.62c14.84,13.91,64.13,63.49,78.32,120.27a8,8,0,0,1-5.82,9.7A8.13,8.13,0,0,1,200,248a8,8,0,0,1-7.75-6.06c-4.12-16.47-11.65-32.48-20.46-47.09a25.85,25.85,0,0,1-1.9,7.21C164.72,214,150.63,220,128,220s-36.72-6-41.88-17.94c-5.45-12.58-.39-30.82,15-54.21.68-1,1.36-2,2-3l-3,2C82.84,158.27,68.35,164,56.89,164a27.3,27.3,0,0,1-11-2.13C34,156.72,28,142.63,28,120s6-36.72,17.93-41.88c12.59-5.45,30.83-.39,54.22,15l3,2q-1-1.5-2-3c-15.41-23.39-20.47-41.63-15-54.22C91.28,26,105.37,20,128,20s36.72,6,41.88,17.93c5.45,12.59.39,30.83-15,54.22q-1,1.53-2,3l3-2c23.39-15.41,41.63-20.47,54.22-15C222,83.28,228,97.37,228,120Z"/></symbol>
-  <symbol id="i-sparkle" viewBox="0 0 256 256"><path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"/></symbol>
   <symbol id="i-pin" viewBox="0 0 256 256"><path d="M238.15,78.54,177.46,17.86a20,20,0,0,0-28.3,0L97.2,70c-12.43-3.33-36.68-5.72-61.74,14.5a20,20,0,0,0-1.6,29.73l45.46,45.47-39.8,39.8a12,12,0,0,0,17,17l39.8-39.81,45.47,45.46A20,20,0,0,0,155.91,228c.46,0,.93,0,1.4-.05A20,20,0,0,0,171.87,220c4.69-6.23,11-16.13,14.44-28s3.45-22.88.16-33.4l51.7-51.87A20,20,0,0,0,238.15,78.54Zm-74.26,68.79a12,12,0,0,0-2.23,13.84c3.43,6.86,6.9,21-6.28,40.65L54.08,100.53c21.09-14.59,39.53-6.64,41-6a11.67,11.67,0,0,0,13.81-2.29l54.43-54.61,55,55Z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
@@ -900,7 +886,6 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
-    <button class="nav-item nav-lucky" type="button" onclick="feelingLucky(this)"><svg class="i"><use href="#i-clover"/></svg><span>Lucky</span></button>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
     <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Activity</span></a>
     <a class="nav-item nav-inbox" data-nav="dms" href="#/dms"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
@@ -919,7 +904,6 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
   </div>
   <div class="top-actions">
-    <button class="lucky-btn" type="button" onclick="feelingLucky(this)" aria-label="Lucky: play a random video you haven't seen"><svg class="i"><use href="#i-clover"/></svg><span>Lucky</span></button>
     <a class="top-btn top-inbox" href="#/dms" aria-label="DMs"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span></a>
     <a class="top-btn top-inbox" href="#/inbox" aria-label="Activity"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span></a>
     <button class="top-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle sound"><svg class="i"><use href="#i-mute"/></svg></button>
@@ -4251,22 +4235,6 @@ async function goHome(){
 }
 
 
-// ---------- Lucky ----------
-// Plays a random video you haven't watched; skips anything already picked this visit.
-const luckySeen=new Set();
-async function feelingLucky(btn){
-  if(!db)return;
-  if(btn){btn.classList.remove("spin");void btn.offsetWidth;btn.classList.add("spin");}
-  buzz(10);
-  const skip=[...luckySeen,activeId].filter(Boolean).slice(-200);
-  const {data,error}=await db.rpc("lucky_video",{skip});
-  const v=data?.[0];
-  if(error||!v){toast("No new videos right now. Check back soon.");return;}
-  luckySeen.add(v.id);
-  toast("🍀 Lucky pick");
-  jumpToVideo(v.id);
-}
-
 // ---------- Welcome screen ----------
 // Four steps, four leaves: each finished step grows a leaf on the clover.
 const OB_CATS=[
@@ -4355,7 +4323,7 @@ function obRender(){
     const list=names.length>2?names.slice(0,-1).join(", ")+" and "+names.at(-1):names.join(" and ");
     body.innerHTML=`<div class="ob-hero">${cloverSVG(4,"bloom")}</div>
       <h1 id="obTitle" tabindex="-1">You're all set${p?`, @${escapeHTML(p.username)}`:""}</h1>
-      <p class="ob-lede">${list?`Your feed now leans toward ${escapeHTML(list)}.`:"Your feed is ready."} Tap Lucky anytime for a random video you haven't seen yet.</p>`;
+      <p class="ob-lede">${list?`Your feed now leans toward ${escapeHTML(list)}.`:"Your feed is ready."}</p>`;
     $("obNext").textContent="Start watching";$("obNext").disabled=false;
   }
   body.classList.remove("enter");void body.offsetWidth;body.classList.add("enter");
