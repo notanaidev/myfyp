@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101114">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="4leaf">
 <meta name="color-scheme" content="dark light">
 <script>
 // Applied before paint so the page never flashes the wrong theme.
@@ -218,8 +223,11 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .play-state svg{width:72px;height:72px;padding:19px;border-radius:50%;background:rgba(16,17,20,.45);fill:var(--paper)}
 .short.paused .play-state{opacity:1}
 .burst{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;z-index:6;pointer-events:none;animation:burst .8s ease-out forwards}
-.burst svg{width:100%;height:100%;fill:var(--heart);filter:drop-shadow(0 4px 16px rgba(0,0,0,.4))}
-@keyframes burst{0%{opacity:0;transform:scale(.4) rotate(-12deg)}25%{opacity:1;transform:scale(1.15) rotate(-12deg)}100%{opacity:0;transform:translateY(-60%) scale(1) rotate(-12deg)}}
+.burst-clover,.burst b{position:absolute;background:var(--sun);-webkit-mask:url(icons/logo-mark.png?v=4) center/contain no-repeat;mask:url(icons/logo-mark.png?v=4) center/contain no-repeat}
+.burst-clover{inset:0;filter:drop-shadow(0 4px 16px rgba(0,0,0,.4))}
+.burst b{left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;opacity:0;animation:burst-bit .7s ease-out .08s forwards}
+@keyframes burst-bit{0%{opacity:1;transform:rotate(var(--a)) translateY(-20px) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d) - 30px)) scale(1)}}
+@keyframes burst{0%{opacity:0;transform:scale(.3) rotate(-25deg)}25%{opacity:1;transform:scale(1.18) rotate(0)}40%{transform:scale(1) rotate(0)}100%{opacity:0;transform:translateY(-60%) scale(.95) rotate(8deg)}}
 .speed-badge{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(16,17,20,.6);font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;z-index:6;pointer-events:none}
 .seek-hint{position:absolute;top:50%;transform:translateY(-50%);background:rgba(16,17,20,.6);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:6;pointer-events:none;animation:seekHint .7s ease forwards}
 .seek-hint.left{left:10%}
@@ -828,6 +836,23 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   .ob-next{flex:1;min-width:0}
   .ob-chip{height:44px;font-size:14px}
 }
+
+/* Install card */
+.install{position:fixed;z-index:250;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100vw - 24px));display:grid;grid-template-columns:56px 1fr;gap:14px 16px;padding:18px;border-radius:20px;background:var(--raise);border:1px solid var(--line-2);box-shadow:0 18px 50px rgba(0,0,0,.45);animation:install-in .35s var(--ease)}
+.install[hidden]{display:none}
+@keyframes install-in{from{opacity:0;transform:translate(-50%,16px)}}
+.install-icon{width:56px;height:56px;border-radius:14px}
+.install-text h2{margin:2px 0 4px;font:800 18px/1.2 var(--display);letter-spacing:-.01em}
+.install-text p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.install-steps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.install-steps li{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.step-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sun);color:var(--on-sun);font-size:12px;font-weight:800;margin-right:2px}
+.kbd{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;background:var(--raise-2);font-weight:600}
+.kbd svg.i{width:15px;height:15px}
+.install-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px}
+.install-actions .btn{height:40px}
+.settings-note{margin:0 0 12px;font-size:14px;color:var(--muted)}
+@media (min-width:900px){.install{left:auto;right:24px;transform:none}@keyframes install-in{from{opacity:0;transform:translateY(16px)}}}
 </style>
 </head>
 
@@ -865,6 +890,9 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <symbol id="i-music" viewBox="0 0 256 256"><path d="M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"/></symbol>
   <symbol id="i-history" viewBox="0 0 256 256"><path d="M140,80v41.21l34.17,20.5a12,12,0,1,1-12.34,20.58l-40-24A12,12,0,0,1,116,128V80a12,12,0,0,1,24,0ZM128,28A99.38,99.38,0,0,0,57.24,57.34c-4.69,4.74-9,9.37-13.24,14V64a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H72a12,12,0,0,0,0-24H57.77C63,86,68.37,80.22,74.26,74.26a76,76,0,1,1,1.58,109,12,12,0,0,0-16.48,17.46A100,100,0,1,0,128,28Z"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol>
+  <symbol id="i-export" viewBox="0 0 256 256"><path d="M220,112v96a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V112A20,20,0,0,1,56,92H76a12,12,0,0,1,0,24H60v88H196V116H180a12,12,0,0,1,0-24h20A20,20,0,0,1,220,112ZM96.49,72.49,116,53v83a12,12,0,0,0,24,0V53l19.51,19.52a12,12,0,1,0,17-17l-40-40a12,12,0,0,0-17,0l-40,40a12,12,0,1,0,17,17Z"/></symbol>
+  <symbol id="i-plus-square" viewBox="0 0 256 256"><path d="M208,28H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28Zm-4,176H52V52H204ZM76,128a12,12,0,0,1,12-12h28V88a12,12,0,0,1,24,0v28h28a12,12,0,0,1,0,24H140v28a12,12,0,0,1-24,0V140H88A12,12,0,0,1,76,128Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"/></symbol>
   <symbol id="i-pin" viewBox="0 0 256 256"><path d="M238.15,78.54,177.46,17.86a20,20,0,0,0-28.3,0L97.2,70c-12.43-3.33-36.68-5.72-61.74,14.5a20,20,0,0,0-1.6,29.73l45.46,45.47-39.8,39.8a12,12,0,0,0,17,17l39.8-39.81,45.47,45.46A20,20,0,0,0,155.91,228c.46,0,.93,0,1.4-.05A20,20,0,0,0,171.87,220c4.69-6.23,11-16.13,14.44-28s3.45-22.88.16-33.4l51.7-51.87A20,20,0,0,0,238.15,78.54Zm-74.26,68.79a12,12,0,0,0-2.23,13.84c3.43,6.86,6.9,21-6.28,40.65L54.08,100.53c21.09-14.59,39.53-6.64,41-6a11.67,11.67,0,0,0,13.81-2.29l54.43-54.61,55,55Z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
@@ -1091,6 +1119,11 @@ button.c-heart:hover>svg.i{color:var(--heart)}
         <button type="button" role="radio" data-theme-opt="system" onclick="setTheme('system')"><svg class="i"><use href="#i-monitor"/></svg>Device</button>
       </div>
     </div>
+    <div class="settings-section" id="installSection" hidden>
+      <h2 class="settings-h">App</h2>
+      <p class="settings-note">Add 4leaf to your home screen so it opens full screen like an app.</p>
+      <button class="btn btn-ghost" type="button" onclick="showInstall(true)"><svg class="i"><use href="#i-download"/></svg>Install 4leaf</button>
+    </div>
     <form id="passwordForm" class="settings-section">
       <h2 class="settings-h">Password</h2>
       <label class="field"><span class="field-label">New password <small>At least 6 characters</small></span><input class="input" id="pwNew" type="password" autocomplete="new-password" required minlength="6"></label>
@@ -1262,6 +1295,21 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <button class="ob-back" id="obBack" type="button">Back</button>
     <button class="btn btn-sun ob-next" id="obNext" type="button">Continue</button>
   </footer>
+</div>
+<div class="install" id="installCard" role="dialog" aria-labelledby="installTitle" hidden>
+  <img class="install-icon" src="icons/icon-192.png?v=4" alt="">
+  <div class="install-text">
+    <h2 id="installTitle">Get 4leaf on your home screen</h2>
+    <p id="installLede">Opens full screen like an app, one tap away. No app store needed.</p>
+    <ol class="install-steps" id="installSteps" hidden>
+      <li><span class="step-n">1</span>Tap <span class="kbd"><svg class="i"><use href="#i-export"/></svg>Share</span> in your browser's toolbar</li>
+      <li><span class="step-n">2</span>Choose <span class="kbd"><svg class="i"><use href="#i-plus-square"/></svg>Add to Home Screen</span></li>
+    </ol>
+  </div>
+  <div class="install-actions">
+    <button class="btn btn-ghost" id="installLater" type="button">Not now</button>
+    <button class="btn btn-sun" id="installGo" type="button"><svg class="i"><use href="#i-download"/></svg>Install</button>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2208,7 +2256,8 @@ $("feed").addEventListener("click",async e=>{
           b.className="burst";
           b.style.left=(e.clientX-r.left)+"px";
           b.style.top=(e.clientY-r.top)+"px";
-          b.innerHTML='<svg viewBox="0 0 24 24"><use href="#i-like-on"/></svg>';
+          // The 4leaf clover pops, with little clovers flying out around it.
+          b.innerHTML='<i class="burst-clover"></i>'+[0,60,120,180,240,300].map(a=>`<b style="--a:${a+Math.round(Math.random()*24-12)}deg;--d:${44+Math.round(Math.random()*22)}px"></b>`).join("");
           player.appendChild(b);
           setTimeout(()=>b.remove(),720);
         }
@@ -4552,20 +4601,40 @@ function openSharedShort(){
   requestAnimationFrame(()=>target.scrollIntoView());
 }
 
-// ---------- PWA manifest (inline blob) ----------
-try{
-  const manifest={
-    name:"4leaf",short_name:"4leaf",description:"Short-form video, simply.",
-    start_url:location.pathname,display:"standalone",background_color:"#101114",theme_color:"#101114",
-    // Full URLs: the manifest is served from a blob, so relative paths wouldn't resolve.
-    icons:[192,512].map(s=>({src:new URL(`icons/icon-${s}.png?v=4`,location.href).href,sizes:`${s}x${s}`,type:"image/png",purpose:"any"}))
-  };
-  const blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
-  const link=document.createElement("link");
-  link.rel="manifest";
-  link.href=URL.createObjectURL(blob);
-  document.head.appendChild(link);
-}catch{}
+
+// ---------- Install as an app ----------
+// Chrome/Edge/Android hand us an install prompt; Safari (iPhone/iPad/Mac) needs the Share → Add to Home Screen steps.
+const INSTALL_KEY="4leaf_install_later";
+let installEvent=null;
+const isInstalled=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isAppleTouch=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const canInstall=()=>!isInstalled()&&(!!installEvent||isAppleTouch());
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;$("installSection").hidden=!canInstall();});
+addEventListener("appinstalled",()=>{installEvent=null;$("installCard").hidden=true;$("installSection").hidden=true;toast("4leaf is on your home screen");});
+function showInstall(force){
+  if(!canInstall())return;
+  if(!force){
+    let later=0;try{later=Number(localStorage.getItem(INSTALL_KEY))||0;}catch{}
+    if(Date.now()-later<14*864e5||document.querySelector(".overlay.open")||!$("onboard").hidden)return;
+  }
+  const apple=!installEvent;
+  $("installLede").textContent=apple?"Opens full screen like an app, one tap away. Two quick steps:":"Opens full screen like an app, one tap away. No app store needed.";
+  $("installSteps").hidden=!apple;
+  $("installGo").hidden=apple;
+  $("installLater").textContent=apple?"Got it":"Not now";
+  $("installCard").hidden=false;
+}
+$("installLater").addEventListener("click",()=>{$("installCard").hidden=true;try{localStorage.setItem(INSTALL_KEY,String(Date.now()));}catch{}});
+$("installGo").addEventListener("click",async()=>{
+  if(!installEvent)return;
+  installEvent.prompt();
+  const {outcome}=await installEvent.userChoice.catch(()=>({}));
+  installEvent=null;$("installCard").hidden=true;
+  if(outcome!=="accepted")try{localStorage.setItem(INSTALL_KEY,String(Date.now()));}catch{}
+});
+$("installSection").hidden=!canInstall();
+// Offer it once someone has been watching for a bit.
+setTimeout(()=>showInstall(false),45000);
 
 // ---------- Boot ----------
 setAuthMode(false);
