@@ -749,7 +749,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .ob[data-step="1"] .ob-wall,.ob[data-step="2"] .ob-wall{opacity:.06}
 .ob-top,.ob-scroll,.ob-foot{position:relative;z-index:2}
 .ob-top{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 24px 8px}
-.ob-progress svg{display:block;width:34px;height:34px}
+.ob-progress{display:block;width:34px;height:34px}
 .ob-step{font-size:13px;font-weight:600;color:var(--muted)}
 .ob-skip{margin-left:auto;padding:8px 4px;font-size:14px;font-weight:600;color:var(--muted)}
 .ob-skip:hover{color:var(--paper)}
@@ -760,20 +760,21 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .ob-body h1{margin:0;font:800 clamp(34px,6vw,52px)/1 var(--display);letter-spacing:-.035em;text-wrap:balance}
 .ob-lede{margin:14px 0 0;max-width:44ch;font-size:17px;line-height:1.5;color:var(--muted);text-wrap:pretty}
 .ob-hero{width:132px;height:132px;margin:0 0 28px -6px}
-.ob-hero svg{width:100%;height:100%;display:block}
 
 /* clover pieces */
-.clv .leaf{fill:transparent;stroke:var(--line-2);stroke-width:2.2;transition:fill .45s var(--ease),stroke .45s var(--ease)}
-.clv .leaf-pop{transform-origin:0 0;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
-.clv .on .leaf{fill:var(--sun);stroke:var(--sun)}
-.clv .on .leaf-pop{animation:leaf-pop .55s cubic-bezier(.3,1.6,.5,1)}
-.clv .stem{fill:none;stroke:var(--line-2);stroke-width:4;stroke-linecap:round;transition:stroke .45s}
-.clv.full .stem{stroke:var(--sun)}
-@keyframes leaf-pop{from{transform:scale(.55)}}
-.clv.bloom .on .leaf-pop{animation:leaf-pop .6s cubic-bezier(.3,1.6,.5,1) both}
-.clv.bloom g:nth-of-type(2) .leaf-pop{animation-delay:.09s}
-.clv.bloom g:nth-of-type(3) .leaf-pop{animation-delay:.18s}
-.clv.bloom g:nth-of-type(4) .leaf-pop{animation-delay:.27s}
+/* The real logo, cut into four quarters through the middle of the leaves; each quarter turns green as a step is done. */
+.clv{position:relative;display:block;width:100%;height:100%}
+.clv i{position:absolute;inset:0;background:var(--line-2);-webkit-mask:url(icons/logo-mark.png?v=4) center/contain no-repeat;mask:url(icons/logo-mark.png?v=4) center/contain no-repeat;transform-origin:50% 46%;transition:background .45s var(--ease)}
+.clv i:nth-child(1){clip-path:inset(0 50% 54% 0)}
+.clv i:nth-child(2){clip-path:inset(0 0 54% 50%)}
+.clv i:nth-child(3){clip-path:inset(46% 0 0 50%)}
+.clv i:nth-child(4){clip-path:inset(46% 50% 0 0)}
+.clv i.on{background:var(--sun);animation:leaf-pop .55s cubic-bezier(.3,1.6,.5,1)}
+.clv.bloom i.on{animation-fill-mode:both}
+.clv.bloom i:nth-child(2){animation-delay:.09s}
+.clv.bloom i:nth-child(3){animation-delay:.18s}
+.clv.bloom i:nth-child(4){animation-delay:.27s}
+@keyframes leaf-pop{from{transform:scale(.6)}}
 
 /* username */
 .ob-field{display:flex;flex-direction:column;gap:8px;margin-top:32px;max-width:420px}
@@ -4247,11 +4248,9 @@ const OB_CATS=[
   ["edits","🎬","Edits",["edit","edits"]],["fitness","💪","Fitness",["fitness","gym"]],
   ["study","📚","Study",["study","studytok"]],["diy","🛠️","DIY",["diy","howto"]]
 ];
-const OB_LEAF="M0,-4.5 C-4,-10 -17,-18 -17,-30 C-17,-38 -11.5,-42.5 -6,-42.5 C-2.5,-42.5 -0.6,-40.5 0,-37.5 C0.6,-40.5 2.5,-42.5 6,-42.5 C11.5,-42.5 17,-38 17,-30 C17,-18 4,-10 0,-4.5Z";
 // Leaves fill clockwise from the top left.
 function cloverSVG(filled,extra=""){
-  const leaves=[315,45,135,225].map((a,i)=>`<g class="${i<filled?"on":""}" transform="translate(50 47) rotate(${a})"><g class="leaf-pop"><path class="leaf" d="${OB_LEAF}"/></g></g>`).join("");
-  return `<svg class="clv ${filled>=4?"full":""} ${extra}" viewBox="0 0 100 100"><path class="stem" d="M50,55 C50,69 52.5,80 58,91"/>${leaves}</svg>`;
+  return `<span class="clv ${extra}">${[0,1,2,3].map(i=>`<i class="${i<filled?"on":""}"></i>`).join("")}</span>`;
 }
 const ob={step:0,picked:new Set(),tags:new Set(),nameOK:false,nameTimer:null,suggest:null};
 const OB_KEY=uid=>"4leaf_onboarded_"+uid;
