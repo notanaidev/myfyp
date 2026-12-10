@@ -808,7 +808,8 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .ob-chip svg.i{width:0;height:16px;margin-left:-8px;opacity:0;transition:width .15s,margin .15s,opacity .15s}
 .ob-chip[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
 .ob-chip[aria-pressed=true] svg.i{width:16px;margin-left:0;opacity:1}
-.ob-chip.tag{height:40px;padding:0 14px;font-size:14px}
+.ob-chip.ob-tag{height:40px;padding:0 14px;font-size:14px}
+.ob-body h1:focus{outline:none}
 
 /* creators */
 .ob-people{display:flex;flex-direction:column;margin-top:24px}
@@ -1964,7 +1965,7 @@ async function loadVideos(){
   pendingLiveVideos.clear();
   pageOffset=PAGE_SIZE;
   hasMore=(data||[]).length===PAGE_SIZE;
-  allVideos=videos;
+  allVideos=videos;obFillWall();
   await loadExtras();
   if(feedMode==="foryou")rankFeed();
   renderFeed();
@@ -4293,13 +4294,17 @@ function maybeOnboard(){
   let seen=false;try{seen=!!localStorage.getItem(OB_KEY(currentUser.id));}catch{}
   if(force||(!p?.onboarded_at&&!seen))openOnboarding();
 }
+function obFillWall(){
+  if(!$("onboard").hidden&&!$("obWall").childElementCount&&allVideos.length)
+    $("obWall").innerHTML=allVideos.slice(0,24).map(v=>`<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`).join("");
+}
 function openOnboarding(){
   const p=profiles[currentUser.id];
   ob.step=0;ob.picked=new Set();ob.tags=new Set();ob.suggest=null;
   const saved=new Set(p?.interests||[]);
   OB_CATS.forEach(([k,,,tags])=>{if(tags.some(t=>saved.has(t)))ob.picked.add(k);});
   saved.forEach(t=>{if(!OB_CATS.some(c=>c[3].includes(t)))ob.tags.add(t);});
-  $("obWall").innerHTML=allVideos.slice(0,24).map(v=>`<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`).join("");
+  $("obWall").innerHTML="";
   $("onboard").hidden=false;
   document.body.classList.add("ob-open");
   activeVideo?.pause();
@@ -4314,6 +4319,7 @@ function obInterests(){
 function obRender(){
   const step=ob.step,p=profiles[currentUser.id],needName=!p;
   $("onboard").dataset.step=step;
+  obFillWall();
   $("obProgress").innerHTML=cloverSVG(step);
   $("obStep").textContent=step<3?`Step ${step+1} of 3`:"Done";
   $("obSkip").hidden=step===3;
@@ -4336,7 +4342,7 @@ function obRender(){
     body.innerHTML=`<h1 id="obTitle" tabindex="-1">What are you into?</h1>
       <p class="ob-lede">Pick at least 3. Your For You feed leans toward what you choose.</p>
       <div class="ob-chips" role="group" aria-label="Interests">${OB_CATS.map(chip).join("")}</div>
-      ${extra.length?`<h2 class="ob-sub">Popular on 4leaf</h2><div class="ob-chips" role="group" aria-label="Popular hashtags">${extra.map(t=>`<button class="ob-chip tag" type="button" data-tag-pick="${escapeHTML(t)}" aria-pressed="${ob.tags.has(t)}">#${escapeHTML(t)}${icon("check")}</button>`).join("")}</div>`:""}`;
+      ${extra.length?`<h2 class="ob-sub">Popular on 4leaf</h2><div class="ob-chips" role="group" aria-label="Popular hashtags">${extra.map(t=>`<button class="ob-chip ob-tag" type="button" data-tag-pick="${escapeHTML(t)}" aria-pressed="${ob.tags.has(t)}">#${escapeHTML(t)}${icon("check")}</button>`).join("")}</div>`:""}`;
     obCount();
   }else if(step===2){
     body.innerHTML=`<h1 id="obTitle" tabindex="-1">Creators to follow</h1>
