@@ -328,6 +328,8 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .mv-text{display:flex;flex-direction:column;gap:2px;padding:8px 10px;font-size:12px;line-height:1.35;white-space:normal}
 .mv-text b{font-weight:600}
 .mv-text span{color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* bubbles that clip (GIFs, shared videos) would otherwise shrink to nothing in a long chat */
+.chat-log>*{flex-shrink:0}
 .msg.msg-gif{padding:0;background:none;overflow:hidden;border-radius:14px}
 .msg-gif img{display:block;max-width:220px;max-height:260px;border-radius:14px;background:var(--raise)}
 .page-chat .gif-picker{padding:10px max(12px,calc((100% - 720px) / 2)) 0}
