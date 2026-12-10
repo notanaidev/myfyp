@@ -13,9 +13,8 @@ document.documentElement.dataset.theme=t;})();
 </script>
 <meta name="description" content="4leaf — short-form video, simply.">
 <title>4leaf</title>
-<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -781,7 +780,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 </svg>
 
 <aside class="appnav" aria-label="Primary">
-  <a class="brand" href="#/" aria-label="4leaf home"><img class="logo-mark" src="icons/logo-mark.svg" alt=""><span class="logo"><span>4</span>leaf</span></a>
+  <a class="brand" href="#/" aria-label="4leaf home"><img class="logo-mark" src="icons/logo-mark.png?v=4" alt=""><span class="logo"><span>4</span>leaf</span></a>
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
@@ -797,7 +796,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 
 <div class="page page-feed theme-dark" data-page="feed">
 <header class="topbar">
-  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.svg" alt=""><span>4</span>leaf</a>
+  <a class="logo top-logo" href="#/" aria-hidden="true" tabindex="-1"><img class="logo-mark" src="icons/logo-mark.png?v=4" alt=""><span>4</span>leaf</a>
   <div class="top-tabs" role="tablist" aria-label="Feed">
     <button class="top-tab" id="tabFollowing" role="tab" aria-selected="false" onclick="setFeedMode('following')">Following</button>
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
@@ -4189,7 +4188,7 @@ try{
     name:"4leaf",short_name:"4leaf",description:"Short-form video, simply.",
     start_url:location.pathname,display:"standalone",background_color:"#101114",theme_color:"#101114",
     // Full URLs: the manifest is served from a blob, so relative paths wouldn't resolve.
-    icons:[192,512].map(s=>({src:new URL(`icons/icon-${s}.png?v=3`,location.href).href,sizes:`${s}x${s}`,type:"image/png",purpose:"any"}))
+    icons:[192,512].map(s=>({src:new URL(`icons/icon-${s}.png?v=4`,location.href).href,sizes:`${s}x${s}`,type:"image/png",purpose:"any"}))
   };
   const blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
   const link=document.createElement("link");
