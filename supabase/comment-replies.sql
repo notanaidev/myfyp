@@ -54,3 +54,26 @@ begin
   return new;
 end;
 $$;
+
+-- You can't reply to your own reply: a reply aimed at yourself is pointed at the base comment's author instead.
+create or replace function public.check_comment_parent()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  author uuid;
+begin
+  if new.parent_id is not null then
+    select p.user_id into author from public.comments p
+    where p.id = new.parent_id and p.video_id = new.video_id and p.parent_id is null;
+    if not found then
+      raise exception 'invalid parent comment';
+    end if;
+    if new.reply_to = new.user_id then
+      new.reply_to := author;
+    end if;
+  end if;
+  return new;
+end;
+$$;

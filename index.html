@@ -2173,7 +2173,7 @@ function commentHTML(c){
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
     ${c.image_path?`<img class="comment-img" src="${escapeHTML(commentImageURL(c.image_path))}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(commentImageURL(c.image_path,true))}">`:""}
-    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
+    <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
 }
 // Comment votes: the like count is public, dislikes only change your own button.
@@ -2197,7 +2197,7 @@ function setHeart(el,c){
   const meta=el.querySelector(":scope > .comment-body > .comment-meta"),owner=commentOwnerVideo()?.user_id;
   meta?.querySelector(".c-heart")?.remove();
   const html=heartHTML(c,owner);
-  if(html)meta?.querySelector("[data-reply]")?.insertAdjacentHTML("beforebegin",html);
+  if(html)meta?.querySelector(".c-votes")?.insertAdjacentHTML("afterend",html);
 }
 const commentOwnerVideo=()=>allVideos.find(v=>String(v.id)===String(commentVideo));
 // Puts the pinned comment first with its label, and sets every Pin button's text.
