@@ -8,6 +8,8 @@ const env = Deno.env.toObject();
 const KEY = (env.CLOUDINARY_API_KEY || "").trim(), SECRET = (env.CLOUDINARY_API_SECRET || "").trim();
 const API = "https://api.cloudinary.com/v1_1/vfengiep/video"; // cloud name is public (it is in every video URL)
 const MAX_VIDEO = 100 * 1024 ** 2; // Cloudinary free plan limit
+const MAX_IMAGE = 10 * 1024 ** 2; // Cloudinary free plan image limit
+const IMAGE_API = "https://api.cloudinary.com/v1_1/vfengiep/image";
 const STREAM = "c_limit,w_1280,h_1280,q_auto,vc_h264"; // must match index.html's videoURL
 const PATH = /^([0-9a-f-]{36}\/[0-9a-f-]{36})\.[a-z0-9]+$/; // "<user id>/<uuid>.<ext>"
 
@@ -49,6 +51,16 @@ Deno.serve(async (req) => {
       url: `${API}/upload`,
       fields: { ...params, api_key: KEY, signature: sign(params, SECRET) },
     });
+  }
+
+  if (body.action === "sign_image") {
+    // GIFs and pictures in comments. Cloudinary also checks the real format against allowed_formats.
+    const size = Number(body.size);
+    if (!/^image\/(gif|png|jpeg|webp)$/.test(String(body.type || "")) || !(size > 0 && size <= MAX_IMAGE)) {
+      return json({ error: "GIFs and pictures must be GIF, PNG, JPG or WebP and under 10 MB." }, 400);
+    }
+    const params = { allowed_formats: "gif,png,jpg,webp", public_id: `${user.id}/c/${crypto.randomUUID()}`, timestamp };
+    return json({ url: `${IMAGE_API}/upload`, fields: { ...params, api_key: KEY, signature: sign(params, SECRET) } });
   }
 
   if (body.action === "sound") {

@@ -561,6 +561,16 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .replying svg.i{width:16px;height:16px}
 .replying:not([hidden])+.comment-form{border-top:0}
 .comment-form{display:flex;gap:8px;align-items:center;padding:10px 12px 14px;border-top:1px solid var(--line)}
+.gif-btn{flex-shrink:0;color:var(--muted)}
+.gif-btn:hover{color:var(--paper)}
+.gif-btn svg.i{width:24px;height:24px}
+.comment-attach{position:relative;align-self:flex-start;margin:10px 12px 0;border-radius:12px;overflow:hidden;background:var(--raise)}
+.comment-attach img{display:block;max-width:140px;max-height:140px}
+.comment-attach button{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(16,17,20,.7);color:#fff;display:grid;place-items:center}
+.comment-attach button svg.i{width:14px;height:14px}
+.comment-attach:not([hidden])+.comment-form{border-top:0}
+.comment-img{display:block;margin-top:6px;max-width:min(220px,100%);max-height:240px;border-radius:12px;background:var(--raise);cursor:zoom-in}
+.comment-text:empty{display:none}
 .comment-form .input{flex:1;height:42px;border-radius:999px;font-size:14px}
 .send{width:38px;height:38px;border-radius:50%;background:var(--sun);color:var(--on-sun);display:grid;place-items:center;flex-shrink:0;transition:opacity .15s}
 .send:disabled{opacity:.35;cursor:default}
@@ -646,6 +656,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <symbol id="i-thumb-up-on" viewBox="0 0 256 256"><path d="M234,80.12A24,24,0,0,0,216,72H160V56a40,40,0,0,0-40-40,8,8,0,0,0-7.16,4.42L75.06,96H32a16,16,0,0,0-16,16v88a16,16,0,0,0,16,16H204a24,24,0,0,0,23.82-21l12-96A24,24,0,0,0,234,80.12ZM32,112H72v88H32Z"/></symbol>
   <symbol id="i-thumb-down" viewBox="0 0 256 256"><path d="M243.78,156.53l-12-96A28,28,0,0,0,204,36H32A20,20,0,0,0,12,56v88a20,20,0,0,0,20,20H72.58l36.69,73.37A12,12,0,0,0,120,244a44.05,44.05,0,0,0,44-44V188h52a28,28,0,0,0,27.78-31.47ZM68,140H36V60H68Zm151,22.65a4,4,0,0,1-3,1.35H152a12,12,0,0,0-12,12v24a20,20,0,0,1-13.18,18.8L92,149.17V60H204a4,4,0,0,1,4,3.5l12,96A4,4,0,0,1,219,162.65Z"/></symbol>
   <symbol id="i-thumb-down-on" viewBox="0 0 256 256"><path d="M239.82,157l-12-96A24,24,0,0,0,204,40H32A16,16,0,0,0,16,56v88a16,16,0,0,0,16,16H75.06l37.78,75.58A8,8,0,0,0,120,240a40,40,0,0,0,40-40V184h56a24,24,0,0,0,23.82-27ZM72,144H32V56H72Z"/></symbol>
+  <symbol id="i-gif" viewBox="0 0 256 256"><path d="M148,72V184a12,12,0,0,1-24,0V72a12,12,0,0,1,24,0Zm84,12a12,12,0,0,0,0-24H176a12,12,0,0,0-12,12V184a12,12,0,0,0,24,0V140h36a12,12,0,0,0,0-24H188V84ZM96,116H72a12,12,0,0,0,0,24H84v12a20,20,0,0,1-40,0V104A20,20,0,0,1,64,84c9.42,0,18.18,6.45,20.38,15a12,12,0,1,0,23.24-6C102.7,73.88,84.35,60,64,60a44.05,44.05,0,0,0-44,44v48a44,44,0,0,0,88,0V128A12,12,0,0,0,96,116Z"/></symbol>
   <symbol id="i-minus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol>
   <symbol id="i-user" viewBox="0 0 256 256"><path d="M234.38,210a123.36,123.36,0,0,0-60.78-53.23,76,76,0,1,0-91.2,0A123.36,123.36,0,0,0,21.62,210a12,12,0,1,0,20.77,12c18.12-31.32,50.12-50,85.61-50s67.49,18.69,85.61,50a12,12,0,0,0,20.77-12ZM76,96a52,52,0,1,1,52,52A52.06,52.06,0,0,1,76,96Z"/></symbol>
@@ -942,8 +953,11 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <h2 id="commentsTitle">Comments</h2>
     <div class="comment-list" id="commentList"></div>
     <div class="replying" id="replyingBar" hidden>Replying to <b id="replyingName"></b><button type="button" onclick="clearReply()" aria-label="Cancel reply"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="comment-attach" id="commentAttach" hidden><img id="commentAttachImg" alt="GIF to post"><button type="button" onclick="clearCommentImage()" aria-label="Remove GIF"><svg class="i"><use href="#i-x"/></svg></button></div>
     <form class="comment-form" id="commentForm">
-      <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment" oninput="$('commentSend').disabled=!this.value.trim()">
+      <button class="icon-btn gif-btn" type="button" onclick="pickCommentImage()" aria-label="Add a GIF or picture" title="Add a GIF or picture"><svg class="i"><use href="#i-gif"/></svg></button>
+      <input type="file" id="commentImageFile" accept="image/gif,image/png,image/jpeg,image/webp" hidden>
+      <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment" oninput="updateCommentSend()">
       <button class="send" id="commentSend" disabled aria-label="Post comment"><svg class="i"><use href="#i-send"/></svg></button>
     </form>
   </div>
@@ -2158,6 +2172,7 @@ function commentHTML(c){
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
+    ${c.image_path?`<img class="comment-img" src="${escapeHTML(commentImageURL(c.image_path))}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(commentImageURL(c.image_path,true))}">`:""}
     <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}<button data-reply>Reply</button>${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
 }
@@ -2223,6 +2238,34 @@ function placeComment(c,scroll){
   setCommentsTitle();
   return el;
 }
+// ---------- GIFs and pictures in comments ----------
+// Stored on Cloudinary; f_auto keeps GIFs animated but sends a smaller animated WebP where it can.
+function commentImageURL(path,full){return `https://res.cloudinary.com/${CLOUDINARY_CLOUD}/image/upload/${full?"f_auto,q_auto":"c_limit,w_480,h_480,f_auto,q_auto"}/${path}`;}
+let commentImage=null;
+function updateCommentSend(){$("commentSend").disabled=!$("commentInput").value.trim()&&!commentImage;}
+function pickCommentImage(){
+  if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to comment.");return;}
+  $("commentImageFile").click();
+}
+function clearCommentImage(){
+  if(commentImage)URL.revokeObjectURL(commentImage.preview);
+  commentImage=null;$("commentAttach").hidden=true;$("commentImageFile").value="";
+  updateCommentSend();
+}
+$("commentImageFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(!/^image\/(gif|png|jpeg|webp)$/.test(f.type)){toast("Pick a GIF, PNG, JPG or WebP");e.target.value="";return;}
+  if(f.size>10*1024*1024){toast("GIFs must be under 10 MB");e.target.value="";return;}
+  clearCommentImage();
+  commentImage={file:f,preview:URL.createObjectURL(f)};
+  $("commentAttachImg").src=commentImage.preview;$("commentAttach").hidden=false;
+  updateCommentSend();$("commentInput").focus();
+});
+async function uploadCommentImage(file){
+  const sig=await media("sign_image",{size:file.size,type:file.type});
+  const res=await xhrUpload(file,sig.url,sig.fields,()=>{},{});
+  return res.public_id;
+}
 function clearReply(){replyTarget=null;$("replyingBar").hidden=true;$("commentInput").placeholder="Add a comment…";}
 function bumpComments(id,d){
   const st=stats[id]||(stats[id]={likes:0,comments:0});
@@ -2238,7 +2281,7 @@ async function openComments(id){
   const list=$("commentList");
   list.innerHTML=`<div class="search-empty">Loading…</div>`;
   $("commentsTitle").textContent="Comments";
-  $("commentInput").value="";$("commentSend").disabled=true;clearReply();
+  $("commentInput").value="";clearCommentImage();clearReply();
   openModal("commentsModal");
   const {data:rows,error}=await db.from("comments").select("*").eq("video_id",id).order("created_at",{ascending:true});
   if(commentVideo!==id)return;
@@ -2310,12 +2353,16 @@ async function openComments(id){
 }
 $("commentForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const body=$("commentInput").value.trim();
-  if(!body||!db)return;
+  const body=$("commentInput").value.trim(),img=commentImage;
+  if((!body&&!img)||!db)return;
   if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to comment.");return;}
-  const btn=$("commentForm").querySelector("button");
+  const btn=$("commentSend");
   btn.disabled=true;
   const row={video_id:commentVideo,user_id:currentUser.id,body};
+  if(img){
+    try{row.image_path=await uploadCommentImage(img.file);}
+    catch(err){btn.disabled=false;toast(err.message||"Couldn't upload that GIF");return;}
+  }
   if(replyTarget){row.parent_id=replyTarget.parent;row.reply_to=replyTarget.to;}
   const {data,error}=await db.from("comments").insert(row).select().single();
   btn.disabled=false;
@@ -2323,12 +2370,14 @@ $("commentForm").addEventListener("submit",async e=>{
   const el=placeComment(data,true);
   if(!data.parent_id)$("commentList").scrollTop=$("commentList").scrollHeight;
   else if(!el)toast("Reply posted");
-  $("commentInput").value="";$("commentSend").disabled=true;clearReply();
+  $("commentInput").value="";clearCommentImage();clearReply();
   bumpComments(commentVideo,1);
 });
 $("commentList").addEventListener("click",async e=>{
   const u=e.target.closest("[data-user]");
   if(u){closeModal("commentsModal");openUserProfile(u.dataset.user);return;}
+  const pic=e.target.closest(".comment-img");
+  if(pic){window.open(pic.dataset.full,"_blank","noopener");return;}
   const vote=e.target.closest("[data-vote]");
   if(vote){
     if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to like comments.");return;}
