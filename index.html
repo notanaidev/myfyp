@@ -383,6 +383,9 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .manage-form{margin-top:18px}
 .manage-thumb{display:block;width:72px;height:96px;border-radius:10px;object-fit:cover;background:var(--raise);margin-bottom:16px}
 .manage-delete{margin-top:10px}
+.manage-pin{margin-top:10px}
+.pin-badge{position:absolute;top:6px;left:6px;z-index:1;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-size:11px;font-weight:700}
+.pin-badge svg.i{width:12px;height:12px}
 
 /* Pages */
 .page-doc{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;background:var(--ink);z-index:5;scrollbar-width:thin;scrollbar-color:var(--raise-2) transparent}
@@ -735,6 +738,102 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .s-cover{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--raise);flex-shrink:0;display:grid;place-items:center}
 .s-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
 .s-cover svg.i{position:relative;width:20px;height:20px;color:#fff}
+
+/* Lucky */
+.lucky-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;margin-right:6px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-size:14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);transition:background .15s,transform .12s var(--ease)}
+.lucky-btn:hover{background:var(--sun-2)}
+.lucky-btn:active{transform:scale(.95)}
+.lucky-btn svg.i{width:18px;height:18px}
+.nav-lucky{display:none}
+.lucky-btn.spin svg.i,.nav-lucky.spin svg.i{animation:lucky-spin .7s var(--ease)}
+@keyframes lucky-spin{from{transform:rotate(0) scale(.6)}60%{transform:rotate(300deg) scale(1.25)}to{transform:rotate(360deg) scale(1)}}
+@media (max-width:720px){.lucky-btn{width:38px;padding:0;justify-content:center;margin-right:2px}.lucky-btn span{display:none}}
+@media (min-width:900px){.nav-lucky{display:flex}.nav-lucky svg.i{color:var(--sun)}}
+
+/* Welcome screen */
+.ob{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:var(--ink);color:var(--paper);overflow:hidden}
+.ob[hidden]{display:none}
+.ob-wall{position:absolute;inset:-10% -10%;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;transform:rotate(-8deg);opacity:.16;pointer-events:none;transition:opacity .5s}
+.ob-wall img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px}
+.ob-wall img:nth-child(6n+2),.ob-wall img:nth-child(6n+4),.ob-wall img:nth-child(6n+6){transform:translateY(-38%)}
+.ob::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 45%,var(--ink) 30%,transparent 100%),linear-gradient(to bottom,transparent 40%,var(--ink) 92%)}
+.ob[data-step="1"] .ob-wall,.ob[data-step="2"] .ob-wall{opacity:.06}
+.ob-top,.ob-scroll,.ob-foot{position:relative;z-index:2}
+.ob-top{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 24px 8px}
+.ob-progress svg{display:block;width:34px;height:34px}
+.ob-step{font-size:13px;font-weight:600;color:var(--muted)}
+.ob-skip{margin-left:auto;padding:8px 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.ob-skip:hover{color:var(--paper)}
+.ob-scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.ob-body{width:100%;max-width:640px;min-height:100%;margin:0 auto;padding:24px 24px 32px;display:flex;flex-direction:column;justify-content:center}
+.ob-body.enter{animation:ob-in .35s var(--ease)}
+@keyframes ob-in{from{opacity:0;transform:translateY(14px)}}
+.ob-body h1{margin:0;font:800 clamp(34px,6vw,52px)/1 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.ob-lede{margin:14px 0 0;max-width:44ch;font-size:17px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+.ob-hero{width:132px;height:132px;margin:0 0 28px -6px}
+.ob-hero svg{width:100%;height:100%;display:block}
+
+/* clover pieces */
+.clv .leaf{fill:transparent;stroke:var(--line-2);stroke-width:2.2;transition:fill .45s var(--ease),stroke .45s var(--ease)}
+.clv .leaf-pop{transform-origin:0 0;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.clv .on .leaf{fill:var(--sun);stroke:var(--sun)}
+.clv .on .leaf-pop{animation:leaf-pop .55s cubic-bezier(.3,1.6,.5,1)}
+.clv .stem{fill:none;stroke:var(--line-2);stroke-width:4;stroke-linecap:round;transition:stroke .45s}
+.clv.full .stem{stroke:var(--sun)}
+@keyframes leaf-pop{from{transform:scale(.55)}}
+.clv.bloom .on .leaf-pop{animation:leaf-pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.clv.bloom g:nth-of-type(2) .leaf-pop{animation-delay:.09s}
+.clv.bloom g:nth-of-type(3) .leaf-pop{animation-delay:.18s}
+.clv.bloom g:nth-of-type(4) .leaf-pop{animation-delay:.27s}
+
+/* username */
+.ob-field{display:flex;flex-direction:column;gap:8px;margin-top:32px;max-width:420px}
+.ob-field>span{font-size:14px;font-weight:600}
+.ob-handle{display:flex;align-items:center;height:56px;padding:0 16px;border-radius:14px;background:var(--raise);border:1.5px solid var(--line-2);transition:border-color .15s}
+.ob-handle:focus-within{border-color:var(--sun)}
+.ob-handle b{font:700 20px var(--display);color:var(--muted)}
+.ob-handle input{flex:1;min-width:0;height:100%;padding:0 0 0 2px;border:0;outline:0;background:none;font:600 19px var(--font)}
+.ob-hint{font-size:13px;color:var(--muted)}
+.ob-hint.ok{color:var(--ok)}
+.ob-hint.bad{color:var(--danger)}
+
+/* interests */
+.ob-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.ob-sub{margin:32px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.ob-sub+.ob-chips{margin-top:12px}
+.ob-chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--raise);border:1.5px solid var(--line);font-size:15px;font-weight:600;transition:background .15s,border-color .15s,color .15s,transform .12s var(--ease)}
+.ob-chip:hover{border-color:var(--line-2)}
+.ob-chip:active{transform:scale(.95)}
+.ob-chip .e{font-size:20px;line-height:1}
+.ob-chip svg.i{width:0;height:16px;margin-left:-8px;opacity:0;transition:width .15s,margin .15s,opacity .15s}
+.ob-chip[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
+.ob-chip[aria-pressed=true] svg.i{width:16px;margin-left:0;opacity:1}
+.ob-chip.tag{height:40px;padding:0 14px;font-size:14px}
+
+/* creators */
+.ob-people{display:flex;flex-direction:column;margin-top:24px}
+.ob-person{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ob-person:last-child{border-bottom:0}
+.ob-person .av.lg{width:52px;height:52px;flex-shrink:0}
+.ob-person .s-main b{font-size:15px}
+.ob-person .btn{height:36px;padding:0 18px;flex-shrink:0}
+.ob-all{align-self:flex-start;margin-top:14px;font-size:14px;font-weight:600;color:var(--accent)}
+.ob-all:hover{text-decoration:underline}
+.ob-none{margin-top:24px;color:var(--muted)}
+
+/* footer */
+.ob-foot{display:flex;align-items:center;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:12px 24px calc(20px + env(safe-area-inset-bottom))}
+.ob-back{height:52px;padding:0 8px;font-size:15px;font-weight:600;color:var(--muted)}
+.ob-back:hover{color:var(--paper)}
+.ob-back[hidden]{display:none}
+.ob-next{margin-left:auto;height:52px;min-width:200px;border-radius:14px;font-size:16px}
+.ob-next:disabled{opacity:.4}
+@media (max-width:720px){
+  .ob-body{justify-content:flex-start;padding-top:12px}
+  .ob-wall{grid-template-columns:repeat(4,1fr)}
+  .ob-next{flex:1;min-width:0}
+  .ob-chip{height:44px;font-size:14px}
+}
 </style>
 </head>
 
@@ -772,6 +871,9 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <symbol id="i-music" viewBox="0 0 256 256"><path d="M212.92,17.71a7.89,7.89,0,0,0-6.86-1.46l-128,32A8,8,0,0,0,72,56V166.1A36,36,0,1,0,88,196V102.25l112-28V134.1A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.71Z"/></symbol>
   <symbol id="i-history" viewBox="0 0 256 256"><path d="M140,80v41.21l34.17,20.5a12,12,0,1,1-12.34,20.58l-40-24A12,12,0,0,1,116,128V80a12,12,0,0,1,24,0ZM128,28A99.38,99.38,0,0,0,57.24,57.34c-4.69,4.74-9,9.37-13.24,14V64a12,12,0,0,0-24,0v40a12,12,0,0,0,12,12H72a12,12,0,0,0,0-24H57.77C63,86,68.37,80.22,74.26,74.26a76,76,0,1,1,1.58,109,12,12,0,0,0-16.48,17.46A100,100,0,1,0,128,28Z"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 256 256"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></symbol>
+  <symbol id="i-clover" viewBox="0 0 256 256"><path d="M213.25,169.21C228.34,162.67,236,146.11,236,120s-7.66-42.68-22.75-49.22c-10.66-4.61-23.59-3.6-39.17,3.14,6.73-15.58,7.75-28.51,3.14-39.17C170.67,19.66,154.12,12,128,12S85.33,19.66,78.78,34.75c-4.61,10.66-3.59,23.59,3.14,39.17-15.58-6.74-28.51-7.75-39.17-3.14C27.66,77.32,20,93.88,20,120s7.66,42.67,22.75,49.21A35.35,35.35,0,0,0,57,172.05q11.15,0,24.94-6c-6.73,15.59-7.75,28.52-3.14,39.17C85.33,220.34,101.88,228,128,228s42.67-7.66,49.22-22.76a34.2,34.2,0,0,0,1.53-4.33c7.57,13.18,14,27.41,17.61,42A12,12,0,0,0,208,252a12.28,12.28,0,0,0,2.92-.36,12,12,0,0,0,8.73-14.55c-6-24.11-18.23-46.91-31.51-66.33A50.24,50.24,0,0,0,199,172.05,35.35,35.35,0,0,0,213.25,169.21ZM100.81,44.29C103.09,39,113,36,128,36s24.91,3,27.19,8.29c1.12,2.57,3.44,13-13.53,38.81-4.63,7-9.59,13.51-13.66,18.52-4.07-5-9-11.48-13.66-18.52C97.37,57.26,99.69,46.86,100.81,44.29ZM52.29,147.19C47,144.91,44,135,44,120s3-24.91,8.29-27.19A11.53,11.53,0,0,1,56.91,92C62.47,92,73,94.45,91.1,106.34A228.36,228.36,0,0,1,109.62,120c-5,4.07-11.48,9-18.52,13.66C65.26,150.63,54.86,148.31,52.29,147.19Zm102.9,48.52C152.91,201,143,204,128,204s-24.91-3-27.19-8.29c-1.12-2.58-3.44-13,13.53-38.81,4.63-7,9.59-13.51,13.66-18.52,4.07,5,9,11.48,13.66,18.52C158.63,182.74,156.31,193.13,155.19,195.71Zm9.71-62.05c-7-4.63-13.51-9.59-18.52-13.66a228.36,228.36,0,0,1,18.52-13.66c25.84-17,36.24-14.65,38.81-13.53C209,95.09,212,105,212,120s-3,24.91-8.29,27.19C201.14,148.31,190.74,150.63,164.9,133.66Z"/></symbol>
+  <symbol id="i-clover-on" viewBox="0 0 256 256"><path d="M228,120c0,22.63-6,36.72-17.93,41.87a27.3,27.3,0,0,1-11,2.13,41.75,41.75,0,0,1-8.4-.93,4.05,4.05,0,0,1-2.52-1.64,368.49,368.49,0,0,0-47.75-55.26,8,8,0,0,0-11,11.62c14.84,13.91,64.13,63.49,78.32,120.27a8,8,0,0,1-5.82,9.7A8.13,8.13,0,0,1,200,248a8,8,0,0,1-7.75-6.06c-4.12-16.47-11.65-32.48-20.46-47.09a25.85,25.85,0,0,1-1.9,7.21C164.72,214,150.63,220,128,220s-36.72-6-41.88-17.94c-5.45-12.58-.39-30.82,15-54.21.68-1,1.36-2,2-3l-3,2C82.84,158.27,68.35,164,56.89,164a27.3,27.3,0,0,1-11-2.13C34,156.72,28,142.63,28,120s6-36.72,17.93-41.88c12.59-5.45,30.83-.39,54.22,15l3,2q-1-1.5-2-3c-15.41-23.39-20.47-41.63-15-54.22C91.28,26,105.37,20,128,20s36.72,6,41.88,17.93c5.45,12.59.39,30.83-15,54.22q-1,1.53-2,3l3-2c23.39-15.41,41.63-20.47,54.22-15C222,83.28,228,97.37,228,120Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 256 256"><path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"/></symbol>
   <symbol id="i-pin" viewBox="0 0 256 256"><path d="M238.15,78.54,177.46,17.86a20,20,0,0,0-28.3,0L97.2,70c-12.43-3.33-36.68-5.72-61.74,14.5a20,20,0,0,0-1.6,29.73l45.46,45.47-39.8,39.8a12,12,0,0,0,17,17l39.8-39.81,45.47,45.46A20,20,0,0,0,155.91,228c.46,0,.93,0,1.4-.05A20,20,0,0,0,171.87,220c4.69-6.23,11-16.13,14.44-28s3.45-22.88.16-33.4l51.7-51.87A20,20,0,0,0,238.15,78.54Zm-74.26,68.79a12,12,0,0,0-2.23,13.84c3.43,6.86,6.9,21-6.28,40.65L54.08,100.53c21.09-14.59,39.53-6.64,41-6a11.67,11.67,0,0,0,13.81-2.29l54.43-54.61,55,55Z"/></symbol>
   <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,36H48A20,20,0,0,0,28,56v56c0,54.29,26.32,87.22,48.4,105.29,23.71,19.39,47.44,26,48.44,26.29a12.1,12.1,0,0,0,6.32,0c1-.28,24.73-6.9,48.44-26.29,22.08-18.07,48.4-51,48.4-105.29V56A20,20,0,0,0,208,36Zm-4,76c0,35.71-13.09,64.69-38.91,86.15A126.28,126.28,0,0,1,128,219.38a126.14,126.14,0,0,1-37.09-21.23C65.09,176.69,52,147.71,52,112V60H204Z"/></symbol>
   <symbol id="i-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
@@ -797,6 +899,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <nav class="nav-items">
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
+    <button class="nav-item nav-lucky" type="button" onclick="feelingLucky(this)"><svg class="i"><use href="#i-clover"/></svg><span>Lucky</span></button>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
     <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Activity</span></a>
     <a class="nav-item nav-inbox" data-nav="dms" href="#/dms"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
@@ -815,6 +918,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <button class="top-tab active" id="tabForYou" role="tab" aria-selected="true" onclick="setFeedMode('foryou')">For You</button>
   </div>
   <div class="top-actions">
+    <button class="lucky-btn" type="button" onclick="feelingLucky(this)" aria-label="Lucky: play a random video you haven't seen"><svg class="i"><use href="#i-clover"/></svg><span>Lucky</span></button>
     <a class="top-btn top-inbox" href="#/dms" aria-label="DMs"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span></a>
     <a class="top-btn top-inbox" href="#/inbox" aria-label="Activity"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span></a>
     <button class="top-btn" id="soundBtn" onclick="toggleSound()" aria-label="Toggle sound"><svg class="i"><use href="#i-mute"/></svg></button>
@@ -1107,6 +1211,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
       <p class="message" id="manageStatus" role="status"></p>
       <button class="btn btn-sun btn-block" id="manageSave">Save caption</button>
     </form>
+    <button class="btn btn-ghost btn-block manage-pin" id="managePin" type="button"></button>
     <button class="btn btn-danger btn-block manage-delete" id="manageDelete"><svg class="i"><use href="#i-trash"/></svg>Delete video</button>
   </div>
 </div>
@@ -1153,6 +1258,19 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 </div>
 
 <div class="mention-pop" id="mentionPop" role="listbox" aria-label="People to mention" hidden></div>
+<div class="ob" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle" hidden>
+  <div class="ob-wall" id="obWall" aria-hidden="true"></div>
+  <header class="ob-top">
+    <span class="ob-progress" id="obProgress" aria-hidden="true"></span>
+    <span class="ob-step" id="obStep"></span>
+    <button class="ob-skip" id="obSkip" type="button">Skip</button>
+  </header>
+  <div class="ob-scroll"><div class="ob-body" id="obBody"></div></div>
+  <footer class="ob-foot">
+    <button class="ob-back" id="obBack" type="button">Back</button>
+    <button class="btn btn-sun ob-next" id="obNext" type="button">Continue</button>
+  </footer>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1396,6 +1514,7 @@ async function updateAccount(){
       lastUid=uid;
       await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks(),loadAdmin()]);
       updateLikeUI();
+      maybeOnboard();
       watchInbox();
       if(routeReady)route();
     }
@@ -2765,10 +2884,10 @@ async function loadMyLikes(){
 }
 
 // ---------- User profile view ----------
-function tileHTML(v){
+function tileHTML(v,showPin=false){
   const views=stats[String(v.id)]?.views||0;
-  return `<button class="video-tile" onclick="jumpToVideo('${escapeHTML(v.id)}')" aria-label="${escapeHTML(v.title||"Video")}">
-    <img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">
+  return `<button class="video-tile" onclick="jumpToVideo('${escapeHTML(v.id)}')" aria-label="${showPin&&v.pinned_at?"Pinned: ":""}${escapeHTML(v.title||"Video")}">
+    <img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">${showPin&&v.pinned_at?`<span class="pin-badge">${icon("pin")}Pinned</span>`:""}
     <span class="views">${icon("play")}${fmt(views)}</span>
   </button>`;
 }
@@ -2817,7 +2936,8 @@ async function renderProfile(uid){
     count(db.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",uid)),
     liveVideos(()=>db.from("videos").select("*").eq("user_id",uid).order("created_at",{ascending:false})).catch(()=>({error:true}))
   ]);
-  const videos=res.data||[];
+  // Pinned videos first (newest pin first), then everything else newest first.
+  const videos=(res.data||[]).sort((a,b)=>(!!b.pinned_at-!!a.pinned_at)||String(b.pinned_at||"").localeCompare(String(a.pinned_at||"")));
   profileVideos=videos;
   if(videos.length)await loadExtrasFor(videos);
   if(location.hash.indexOf(uid)<0&&!(mine&&location.hash==="#/me"))return; // navigated away meanwhile
@@ -2825,7 +2945,7 @@ async function renderProfile(uid){
   const stat=(n,label)=>`<div><b>${fmt(n)}</b><small>${label}</small></div>`;
   $("userProfileMeta").innerHTML=stat(followingCount,"Following")+stat(followers,followers===1?"Follower":"Followers")+stat(totalLikes,totalLikes===1?"Like":"Likes");
   if(res.error&&!videos.length){grid.innerHTML=emptyNote("search-x","Couldn't load videos","Check your connection and try again.");return;}
-  grid.innerHTML=videos.length?videos.map(v=>mine?`<div class="tile-wrap">${tileHTML(v)}<button class="tile-more" onclick="openManage('${escapeHTML(v.id)}')" aria-label="Edit or delete">${icon("more")}</button></div>`:tileHTML(v)).join("")
+  grid.innerHTML=videos.length?videos.map(v=>mine?`<div class="tile-wrap">${tileHTML(v,true)}<button class="tile-more" onclick="openManage('${escapeHTML(v.id)}')" aria-label="Edit or delete">${icon("more")}</button></div>`:tileHTML(v,true)).join("")
     :mine?emptyNote("film","Share your first video","Your posts will show up here.",`<a class="btn btn-sun" href="#/upload">Upload</a>`)
     :emptyNote("film","No posts yet","When they post, you'll see it here.");
 }
@@ -2906,6 +3026,7 @@ function openManage(id){
   $("manageCaption").value=v.title||"";
   $("manageCount").textContent=`${(v.title||"").length}/160`;
   setMessage("manageStatus","");
+  setPinButton(!!v.pinned_at);
   openModal("manageModal");
 }
 $("manageForm").addEventListener("submit",async e=>{
@@ -2921,6 +3042,18 @@ $("manageForm").addEventListener("submit",async e=>{
   closeModal("manageModal");toast("Caption saved");
 });
 $("manageDelete").addEventListener("click",()=>{if(manageId)deleteVideo(manageId);});
+function setPinButton(on){$("managePin").innerHTML=on?`${icon("pin")}Unpin from profile`:`${icon("pin")}Pin to profile`;$("managePin").dataset.on=on?"1":"";}
+$("managePin").addEventListener("click",async()=>{
+  if(!manageId||!currentUser)return;
+  const btn=$("managePin"),on=!btn.dataset.on;
+  setBusy(btn,true);
+  const {data,error}=await db.from("videos").update({pinned_at:on?new Date().toISOString():null}).eq("id",manageId).eq("user_id",currentUser.id).select("pinned_at").maybeSingle();
+  setBusy(btn,false);
+  if(error){setMessage("manageStatus",/up to 3/.test(error.message)?"You can pin up to 3 videos. Unpin one first.":"Couldn't update: "+error.message,"error");return;}
+  [...allVideos,...profileVideos].forEach(v=>{if(String(v.id)===manageId)v.pinned_at=data?.pinned_at||null;});
+  closeModal("manageModal");toast(on?"Pinned to your profile":"Unpinned");
+  if(document.body.dataset.page==="profile")renderProfile(currentUser.id);
+});
 
 // ---------- Inbox ----------
 let inboxChannel=null;
@@ -3955,13 +4088,13 @@ function rememberSearch(q){
 }
 function searchFor(q){$("searchInput").value=q;rememberSearch(q);runSearch();}
 // Hashtags used across loaded videos, most used first: [[tag, count], ...]
-function trendingTags(){
+function trendingTags(limit=5){
   const counts={};
   allVideos.forEach(v=>{
     const tags=new Set(((v.title||"")+" "+(v.description||"")).toLowerCase().match(/#[\p{L}\p{N}_]+/gu)||[]);
     tags.forEach(t=>{counts[t.slice(1)]=(counts[t.slice(1)]||0)+1;});
   });
-  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,limit);
 }
 function creatorHTML(p){
   return `<button class="ucard" onclick="openUserProfile('${escapeHTML(p.id)}')">${avatarHTML(p,"lg")}<span>@${escapeHTML(p.username)}</span></button>`;
@@ -4115,6 +4248,202 @@ async function goHome(){
   }
   f.scrollTo({top:0,behavior:"smooth"});
 }
+
+
+// ---------- Lucky ----------
+// Plays a random video you haven't watched; skips anything already picked this visit.
+const luckySeen=new Set();
+async function feelingLucky(btn){
+  if(!db)return;
+  if(btn){btn.classList.remove("spin");void btn.offsetWidth;btn.classList.add("spin");}
+  buzz(10);
+  const skip=[...luckySeen,activeId].filter(Boolean).slice(-200);
+  const {data,error}=await db.rpc("lucky_video",{skip});
+  const v=data?.[0];
+  if(error||!v){toast("No new videos right now. Check back soon.");return;}
+  luckySeen.add(v.id);
+  toast("🍀 Lucky pick");
+  jumpToVideo(v.id);
+}
+
+// ---------- Welcome screen ----------
+// Four steps, four leaves: each finished step grows a leaf on the clover.
+const OB_CATS=[
+  ["comedy","😂","Comedy",["comedy","funny"]],["music","🎵","Music",["music","singing"]],
+  ["dance","💃","Dance",["dance","dancechallenge"]],["gaming","🎮","Gaming",["gaming","gamer"]],
+  ["kpop","🫶","K-pop",["kpop","kpopfyp"]],["sports","⚽","Sports",["sports","football"]],
+  ["food","🍜","Food",["food","recipe"]],["beauty","💄","Beauty",["beauty","makeup"]],
+  ["fashion","👗","Fashion",["fashion","ootd"]],["animals","🐶","Animals",["animals","pets"]],
+  ["art","🎨","Art",["art","drawing"]],["travel","✈️","Travel",["travel","explore"]],
+  ["edits","🎬","Edits",["edit","edits"]],["fitness","💪","Fitness",["fitness","gym"]],
+  ["study","📚","Study",["study","studytok"]],["diy","🛠️","DIY",["diy","howto"]]
+];
+const OB_LEAF="M0,-4.5 C-4,-10 -17,-18 -17,-30 C-17,-38 -11.5,-42.5 -6,-42.5 C-2.5,-42.5 -0.6,-40.5 0,-37.5 C0.6,-40.5 2.5,-42.5 6,-42.5 C11.5,-42.5 17,-38 17,-30 C17,-18 4,-10 0,-4.5Z";
+// Leaves fill clockwise from the top left.
+function cloverSVG(filled,extra=""){
+  const leaves=[315,45,135,225].map((a,i)=>`<g class="${i<filled?"on":""}" transform="translate(50 47) rotate(${a})"><g class="leaf-pop"><path class="leaf" d="${OB_LEAF}"/></g></g>`).join("");
+  return `<svg class="clv ${filled>=4?"full":""} ${extra}" viewBox="0 0 100 100"><path class="stem" d="M50,55 C50,69 52.5,80 58,91"/>${leaves}</svg>`;
+}
+const ob={step:0,picked:new Set(),tags:new Set(),nameOK:false,nameTimer:null,suggest:null};
+const OB_KEY=uid=>"4leaf_onboarded_"+uid;
+function maybeOnboard(){
+  if(!currentUser)return;
+  const force=new URLSearchParams(location.search).has("welcome");
+  const p=profiles[currentUser.id];
+  let seen=false;try{seen=!!localStorage.getItem(OB_KEY(currentUser.id));}catch{}
+  if(force||(!p?.onboarded_at&&!seen))openOnboarding();
+}
+function openOnboarding(){
+  const p=profiles[currentUser.id];
+  ob.step=0;ob.picked=new Set();ob.tags=new Set();ob.suggest=null;
+  const saved=new Set(p?.interests||[]);
+  OB_CATS.forEach(([k,,,tags])=>{if(tags.some(t=>saved.has(t)))ob.picked.add(k);});
+  saved.forEach(t=>{if(!OB_CATS.some(c=>c[3].includes(t)))ob.tags.add(t);});
+  $("obWall").innerHTML=allVideos.slice(0,24).map(v=>`<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy">`).join("");
+  $("onboard").hidden=false;
+  document.body.classList.add("ob-open");
+  activeVideo?.pause();
+  obRender();
+}
+function obInterests(){
+  const tags=[];
+  OB_CATS.forEach(([k,,,t])=>{if(ob.picked.has(k))tags.push(...t);});
+  ob.tags.forEach(t=>tags.push(t));
+  return [...new Set(tags)].slice(0,20);
+}
+function obRender(){
+  const step=ob.step,p=profiles[currentUser.id],needName=!p;
+  $("onboard").dataset.step=step;
+  $("obProgress").innerHTML=cloverSVG(step);
+  $("obStep").textContent=step<3?`Step ${step+1} of 3`:"Done";
+  $("obSkip").hidden=step===3;
+  $("obBack").hidden=step===0||step===3;
+  const body=$("obBody");
+  if(step===0){
+    body.innerHTML=`<div class="ob-hero">${cloverSVG(0)}</div>
+      <h1 id="obTitle" tabindex="-1">Welcome to 4leaf</h1>
+      <p class="ob-lede">Short videos, picked for you. Three quick steps grow your clover, and then your feed is ready.</p>
+      ${needName?`<label class="ob-field"><span>Pick a username</span>
+        <span class="ob-handle"><b>@</b><input id="obName" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="obNameHint"></span>
+        <small class="ob-hint" id="obNameHint">3–20 letters, numbers or underscores.</small></label>`:""}`;
+    $("obNext").textContent=needName?"Continue":"Let's go";
+    $("obNext").disabled=needName;
+    if(needName)$("obName").addEventListener("input",obCheckName);
+  }else if(step===1){
+    const chip=([k,e,label])=>`<button class="ob-chip" type="button" data-cat="${k}" aria-pressed="${ob.picked.has(k)}"><span class="e" aria-hidden="true">${e}</span>${label}${icon("check")}</button>`;
+    const popular=trendingTags(8).map(([t])=>t).filter(t=>!OB_CATS.some(c=>c[3].includes(t)));
+    const extra=[...new Set([...popular,...ob.tags])];
+    body.innerHTML=`<h1 id="obTitle" tabindex="-1">What are you into?</h1>
+      <p class="ob-lede">Pick at least 3. Your For You feed leans toward what you choose.</p>
+      <div class="ob-chips" role="group" aria-label="Interests">${OB_CATS.map(chip).join("")}</div>
+      ${extra.length?`<h2 class="ob-sub">Popular on 4leaf</h2><div class="ob-chips" role="group" aria-label="Popular hashtags">${extra.map(t=>`<button class="ob-chip tag" type="button" data-tag-pick="${escapeHTML(t)}" aria-pressed="${ob.tags.has(t)}">#${escapeHTML(t)}${icon("check")}</button>`).join("")}</div>`:""}`;
+    obCount();
+  }else if(step===2){
+    body.innerHTML=`<h1 id="obTitle" tabindex="-1">Creators to follow</h1>
+      <p class="ob-lede">Picked from what you're into. You can change this anytime.</p>
+      <div class="ob-people" id="obPeople">${gridNote("Finding creators…")}</div>`;
+    $("obNext").textContent="Continue";$("obNext").disabled=false;
+    obLoadPeople();
+  }else{
+    const names=OB_CATS.filter(c=>ob.picked.has(c[0])).map(c=>c[2]);
+    const list=names.length>2?names.slice(0,-1).join(", ")+" and "+names.at(-1):names.join(" and ");
+    body.innerHTML=`<div class="ob-hero">${cloverSVG(4,"bloom")}</div>
+      <h1 id="obTitle" tabindex="-1">You're all set${p?`, @${escapeHTML(p.username)}`:""}</h1>
+      <p class="ob-lede">${list?`Your feed now leans toward ${escapeHTML(list)}.`:"Your feed is ready."} Tap Lucky anytime for a random video you haven't seen yet.</p>`;
+    $("obNext").textContent="Start watching";$("obNext").disabled=false;
+  }
+  body.classList.remove("enter");void body.offsetWidth;body.classList.add("enter");
+  document.querySelector(".ob-scroll").scrollTop=0;
+  setTimeout(()=>{const f=step===0&&$("obName");(f||$("obTitle"))?.focus({preventScroll:true});},60);
+}
+function obCount(){
+  const n=ob.picked.size+ob.tags.size;
+  $("obNext").disabled=n===0;
+  $("obNext").textContent=n===0?"Pick at least one":n<3?`Continue · ${n} picked`:`Continue · ${n} picked`;
+}
+function obCheckName(){
+  const el=$("obName"),hint=$("obNameHint");
+  const name=el.value.trim().toLowerCase();
+  if(el.value!==name)el.value=name;
+  ob.nameOK=false;$("obNext").disabled=true;clearTimeout(ob.nameTimer);
+  if(!/^[a-z0-9_]{3,20}$/.test(name)){hint.className="ob-hint"+(name.length>=3||/[^a-z0-9_]/.test(name)?" bad":"");hint.textContent="3–20 letters, numbers or underscores.";return;}
+  hint.className="ob-hint";hint.textContent="Checking…";
+  ob.nameTimer=setTimeout(async()=>{
+    const {data}=await db.from("profiles").select("id").eq("username",name).maybeSingle();
+    if($("obName")?.value.trim()!==name)return;
+    ob.nameOK=!data;
+    hint.className="ob-hint "+(data?"bad":"ok");
+    hint.textContent=data?`@${name} is taken. Try another.`:`@${name} is yours.`;
+    $("obNext").disabled=!!data;
+  },300);
+}
+async function obLoadPeople(){
+  const me=currentUser.id,tags=obInterests(),posts={},hits={};
+  try{
+    const safe=t=>t.replace(/[%,()*\\]/g,"");
+    const [match,all]=await Promise.all([
+      tags.length?db.from("videos").select("user_id").is("deleted_at",null).or(tags.map(t=>`title.ilike.%#${safe(t)}%`).join(",")).limit(200):{data:[]},
+      db.from("videos").select("user_id").is("deleted_at",null).limit(500)
+    ]);
+    (all.data||[]).forEach(r=>{posts[r.user_id]=(posts[r.user_id]||0)+1;});
+    (match.data||[]).forEach(r=>{hits[r.user_id]=(hits[r.user_id]||0)+1;});
+  }catch{}
+  // Creators who post what you picked come first, then the most active.
+  const rank=u=>(hits[u]||0)*10+(posts[u]||0);
+  const ids=Object.keys(posts).filter(u=>u!==me&&!blocked.has(u)).sort((a,b)=>rank(b)-rank(a)).slice(0,8);
+  if(ids.length)await needProfiles(ids);
+  const box=$("obPeople");if(!box)return;
+  const people=ids.map(u=>profiles[u]).filter(p=>p&&!p.banned_at);
+  if(!people.length){box.innerHTML=`<p class="ob-none">No suggestions yet. Once more people post, you'll find them in Discover.</p>`;return;}
+  box.innerHTML=people.map(p=>{
+    const on=following.has(p.id),n=posts[p.id]||0;
+    return `<div class="ob-person">${avatarHTML(p,"lg")}<span class="s-main"><b>@${escapeHTML(p.username)}</b><small>${p.bio?escapeHTML(p.bio):`${fmt(n)} video${n===1?"":"s"}`}</small></span>
+      <button class="btn btn-sun ${on?"following":""}" type="button" data-action="follow" data-uid="${escapeHTML(p.id)}">${on?"Following":"Follow"}</button></div>`;
+  }).join("");
+  if(people.length>1)box.insertAdjacentHTML("afterend",`<button class="ob-all" type="button" id="obFollowAll">Follow all</button>`);
+}
+async function obFinish(){
+  const p=profiles[currentUser.id];
+  try{localStorage.setItem(OB_KEY(currentUser.id),"1");}catch{}
+  if(!p)return;
+  const {data}=await db.from("profiles").update({interests:obInterests(),onboarded_at:new Date().toISOString()}).eq("id",currentUser.id).select().maybeSingle();
+  if(data)profiles[currentUser.id]=data;
+}
+function closeOnboarding(){
+  $("onboard").hidden=true;document.body.classList.remove("ob-open");
+  if(new URLSearchParams(location.search).has("welcome"))history.replaceState(null,"",location.pathname+location.hash);
+}
+$("obNext").addEventListener("click",async()=>{
+  const btn=$("obNext");
+  if(ob.step===0&&!profiles[currentUser.id]){
+    const username=$("obName").value.trim().toLowerCase();
+    if(!ob.nameOK)return;
+    setBusy(btn,true);
+    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username}).select().single();
+    setBusy(btn,false);
+    if(error){const h=$("obNameHint");h.className="ob-hint bad";h.textContent=error.code==="23505"?`@${username} was just taken. Try another.`:"Couldn't save: "+error.message;return;}
+    profiles[currentUser.id]=data;renderAvatarBtn();
+  }
+  if(ob.step===2){setBusy(btn,true);await obFinish();setBusy(btn,false);}
+  if(ob.step===3){closeOnboarding();if(feedMode==="foryou")loadVideos();return;}
+  ob.step++;obRender();
+});
+$("obBack").addEventListener("click",()=>{if(ob.step>0){ob.step--;obRender();}});
+$("obSkip").addEventListener("click",async()=>{
+  try{localStorage.setItem(OB_KEY(currentUser.id),"1");}catch{}
+  closeOnboarding();
+  if(profiles[currentUser.id])db.from("profiles").update({onboarded_at:new Date().toISOString(),...(ob.step>1?{interests:obInterests()}:{})}).eq("id",currentUser.id).then(()=>{},()=>{});
+});
+$("obBody").addEventListener("click",e=>{
+  const c=e.target.closest("[data-cat]");
+  if(c){const k=c.dataset.cat,on=!ob.picked.has(k);on?ob.picked.add(k):ob.picked.delete(k);c.setAttribute("aria-pressed",on);if(on)buzz(6);obCount();return;}
+  const t=e.target.closest("[data-tag-pick]");
+  if(t){const k=t.dataset.tagPick,on=!ob.tags.has(k);on?ob.tags.add(k):ob.tags.delete(k);t.setAttribute("aria-pressed",on);if(on)buzz(6);obCount();return;}
+  const f=e.target.closest("[data-action=follow]");
+  if(f){toggleFollow(f.dataset.uid);return;}
+  if(e.target.closest("#obFollowAll"))$("obPeople").querySelectorAll("[data-action=follow]:not(.following)").forEach(b=>toggleFollow(b.dataset.uid));
+});
+$("obBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="obName"&&!$("obNext").disabled)$("obNext").click();});
 
 // ---------- Keyboard ----------
 const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","soundModal","reportModal","manageModal","avatarCropModal","shareModal"];
