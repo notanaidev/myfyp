@@ -189,6 +189,10 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .short-title,.short-description{margin:0;font-size:14px;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere}
 .short-description{color:rgba(244,244,240,.8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tag{display:inline;font:inherit;font-weight:600;color:var(--accent);pointer-events:auto;cursor:pointer}
+.mention-pop{position:fixed;z-index:80;display:flex;flex-direction:column;padding:6px;border-radius:14px;background:var(--ink-2);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.mention-pop button{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:9px;font-size:14px;font-weight:600;color:var(--paper);text-align:left}
+.mention-pop button:hover{background:var(--raise)}
+.mention-pop .av{width:26px;height:26px;font-size:11px}
 .tag:hover{text-decoration:underline;text-underline-offset:2px}
 .sound{display:flex;align-items:center;gap:6px;font-size:13px;overflow:hidden;white-space:nowrap;max-width:240px}
 .sound svg.i{width:14px;height:14px}
@@ -324,6 +328,10 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .mv-text{display:flex;flex-direction:column;gap:2px;padding:8px 10px;font-size:12px;line-height:1.35;white-space:normal}
 .mv-text b{font-weight:600}
 .mv-text span{color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.msg.msg-gif{padding:0;background:none;overflow:hidden;border-radius:14px}
+.msg-gif img{display:block;max-width:220px;max-height:260px;border-radius:14px;background:var(--raise)}
+.page-chat .gif-picker{padding:10px max(12px,calc((100% - 720px) / 2)) 0}
+.page-chat .gif-picker:not([hidden])~.chat-form{border-top:0}
 .msg-seen{align-self:flex-end;margin:2px 6px 0;font-size:11px;color:var(--muted)}
 
 /* Sounds */
@@ -830,6 +838,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   <div class="chat-locked" id="chatLocked" hidden></div>
   <div class="replying" id="chatEditing" hidden>Editing message<button type="button" onclick="stopEditing()" aria-label="Cancel editing"><svg class="i"><use href="#i-x"/></svg></button></div>
   <form class="chat-form" id="chatForm">
+    <button class="icon-btn gif-btn" type="button" onclick="toggleGifPicker('dm')" aria-label="Send a GIF" title="Send a GIF"><svg class="i"><use href="#i-gif"/></svg></button>
     <input class="input" id="chatInput" maxlength="1000" placeholder="Message…" autocomplete="off" aria-label="Message" oninput="$('chatSend').disabled=!this.value.trim();if(!editingMsg)sendTyping(!!this.value.trim())" onkeydown="if(event.key==='Escape'&&editingMsg)stopEditing()">
     <button class="send" id="chatSend" disabled aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
   </form>
@@ -1051,6 +1060,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   </div>
 </div>
 
+<div class="mention-pop" id="mentionPop" role="listbox" aria-label="People to mention" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1197,7 +1207,7 @@ function route(){
 function showPage(name){
   const was=document.body.dataset.page;
   document.body.dataset.page=name;
-  if(name!=="dm"){leaveTyping();dmWith=null;}
+  if(name!=="dm"){leaveTyping();dmWith=null;if(gifTarget==="dm")closeGifPicker();}
   if(name!=="sound")stopSoundPreview();
   if(name!=="feed"&&was==="feed")flushWatch();
   document.querySelectorAll(".page").forEach(p=>{
@@ -1363,15 +1373,66 @@ function rankFeed(){
 
 // ---------- Section rendering ----------
 // Escapes a caption and highlights its #hashtags.
-const captionHTML=t=>escapeHTML(t).replace(/&#39;/g,"'").replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>');
+const captionHTML=t=>escapeHTML(t).replace(/&#39;/g,"'").replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>')
+  .replace(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_])/g,'$1<button type="button" class="tag mention" data-mention="$2">@$2</button>');
+// @name links: find the account by username (usernames are lowercase) and open its profile.
+async function openMention(name){
+  name=name.toLowerCase();
+  let p=Object.values(profiles).find(x=>x?.username===name);
+  if(!p&&db){const {data}=await db.from("profiles").select("*").eq("username",name).maybeSingle();if(data){profiles[data.id]=data;p=data;}}
+  if(!p){toast(`No one is called @${name}`);return;}
+  closeModal("commentsModal");openUserProfile(p.id);
+}
 function openTag(tag){$("searchInput").value="#"+tag;rememberSearch("#"+tag);closeModal("commentsModal");go("#/search");}
 // Capture phase, so a tap on a hashtag doesn't also pause the video underneath.
 document.addEventListener("click",e=>{
+  const m=e.target.closest("[data-mention]");
+  if(m){e.stopPropagation();e.preventDefault();openMention(m.dataset.mention);return;}
   const t=e.target.closest("[data-tag]");
   if(!t)return;
   e.stopPropagation();e.preventDefault();
   openTag(t.dataset.tag);
 },true);
+
+// ---------- @mention suggestions while typing ----------
+// Typing @ and a few letters in a comment, caption or bio lists matching usernames; tap one to fill it in.
+let mentionFor=null,mentionTimer=0,mentionReq=0;
+function mentionWord(el){
+  const before=el.value.slice(0,el.selectionStart),m=before.match(/(?:^|[^A-Za-z0-9_])@([A-Za-z0-9_]{1,20})$/);
+  return m?{q:m[1].toLowerCase(),start:el.selectionStart-m[1].length}:null;
+}
+function hideMentions(){$("mentionPop").hidden=true;mentionFor=null;}
+async function suggestMentions(el){
+  const w=mentionWord(el);
+  if(!w||!db){hideMentions();return;}
+  const req=++mentionReq;
+  const {data}=await db.from("profiles").select("id,username,avatar_url").ilike("username",w.q.replace(/_/g,"\\_")+"%").order("username").limit(5);
+  if(req!==mentionReq||document.activeElement!==el)return;
+  const list=(data||[]).filter(p=>!blocked.has(p.id));
+  if(!list.length){hideMentions();return;}
+  list.forEach(p=>{profiles[p.id]={...profiles[p.id],...p};});
+  const pop=$("mentionPop"),r=el.getBoundingClientRect();
+  pop.innerHTML=list.map(p=>`<button type="button" role="option" data-pick="${escapeHTML(p.username)}">${avatarHTML(profiles[p.id],"sm")}<span>@${escapeHTML(p.username)}</span></button>`).join("");
+  pop.style.left=Math.max(8,r.left)+"px";pop.style.width=Math.min(280,r.width)+"px";
+  pop.style.bottom=(innerHeight-r.top+6)+"px";
+  pop.hidden=false;mentionFor=el;
+}
+function pickMention(name){
+  const el=mentionFor,w=el&&mentionWord(el);if(!w)return hideMentions();
+  const end=el.selectionStart,text=name+" ";
+  el.value=el.value.slice(0,w.start)+text+el.value.slice(end);
+  const pos=w.start+text.length;el.setSelectionRange(pos,pos);
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+  hideMentions();el.focus();
+}
+["commentInput","title","manageCaption","profileBio"].forEach(id=>{
+  const el=$(id);if(!el)return;
+  el.addEventListener("input",()=>{clearTimeout(mentionTimer);if(mentionFor&&!mentionWord(el))hideMentions();mentionTimer=setTimeout(()=>suggestMentions(el),150);});
+  el.addEventListener("blur",()=>setTimeout(()=>{if(mentionFor===el)hideMentions();},150));
+  el.addEventListener("keydown",e=>{if(e.key==="Escape"&&mentionFor===el){hideMentions();e.stopPropagation();}});
+});
+$("mentionPop").addEventListener("mousedown",e=>e.preventDefault()); // keep the text box focused
+$("mentionPop").addEventListener("click",e=>{const b=e.target.closest("[data-pick]");if(b)pickMention(b.dataset.pick);});
 function sectionHTML(v,i){
   const isLiked=liked.has(String(v.id));
   const isSaved=saved.has(String(v.id));
@@ -2284,11 +2345,16 @@ $("commentImageFile").addEventListener("change",e=>{
 // GIF library (KLIPY) through our small Render service (gif-proxy/), which keeps the KLIPY key secret.
 const GIF_API="https://myfyp-gifs.onrender.com";
 const KLIPY_URL=/^https:\/\/([a-z0-9-]+\.)*klipy\.com\//;
-let gifTimer=0,gifReq=0,gifPage=1,gifHasNext=false,gifLoading=false;
-function toggleGifPicker(){$("gifPicker").hidden?openGifPicker():closeGifPicker();}
-function openGifPicker(){
+let gifTimer=0,gifReq=0,gifPage=1,gifHasNext=false,gifLoading=false,gifTarget="comment";
+// One picker, used by comments and DMs: it moves to sit above whichever box opened it.
+function toggleGifPicker(target="comment"){(!$("gifPicker").hidden&&gifTarget===target)?closeGifPicker():openGifPicker(target);}
+function openGifPicker(target="comment"){
   if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to comment.");return;}
-  $("gifPicker").hidden=false;
+  gifTarget=target;
+  const p=$("gifPicker");
+  (target==="dm"?$("chatEditing"):$("commentAttach")).before(p);
+  p.querySelector(".gif-picker-foot").hidden=target==="dm";
+  p.hidden=false;
   $("gifQuery").value="";loadGifs(true);$("gifQuery").focus();
 }
 function closeGifPicker(){$("gifPicker").hidden=true;}
@@ -2334,6 +2400,7 @@ $("gifGrid").addEventListener("scroll",e=>{
 });
 $("gifGrid").addEventListener("click",e=>{
   const b=e.target.closest("[data-gif]");if(!b)return;
+  if(gifTarget==="dm"){closeGifPicker();sendDmGif(b.dataset.gif);return;}
   clearCommentImage();
   commentImage={gifUrl:b.dataset.gif,preview:b.dataset.gif};
   $("commentAttachImg").src=b.dataset.gif;$("commentAttach").hidden=false;
@@ -2813,6 +2880,7 @@ function notifText(n,plain){
   if(n.type==="reply")return plain?"replied to your comment":`replied: ${captionHTML(n.body||"")}`;
   if(n.type==="heart")return plain?"hearted your comment":`hearted your comment: ${captionHTML(n.body||"")}`;
   if(n.type==="post")return plain?"posted a new video":`posted a new video: ${captionHTML(n.body||"")}`;
+  if(n.type==="mention")return plain?"mentioned you":`mentioned you: ${captionHTML(n.body||"")}`;
   return plain?"commented on your video":`commented: ${captionHTML(n.body||"")}`;
 }
 async function renderInbox(){
@@ -2897,7 +2965,7 @@ function addMsg(m){
   chatMsgs.set(m.id,m);
   const attrs=m.video_id?` data-video="${escapeHTML(m.video_id)}" role="button" tabindex="0" aria-label="Open shared video"`
     :me?` role="button" tabindex="0" title="Edit message"`:"";
-  const el=toEl(`<div class="msg${me?" me":""}${m.video_id?" msg-video":""}" data-mid="${escapeHTML(m.id)}"${attrs}>${msgInner(m)}</div>`);
+  const el=toEl(`<div class="msg${me?" me":""}${m.video_id?" msg-video":""}${m.gif_url?" msg-gif":""}" data-mid="${escapeHTML(m.id)}"${m.gif_url?"":attrs}>${msgInner(m)}</div>`);
   const typing=log.querySelector(".typing");
   if(typing)log.insertBefore(el,typing);else log.appendChild(el);
   if(m.video_id&&!(m.video_id in dmVideos))loadDmVideos([m.video_id]).then(()=>updateMsg(m));
@@ -2924,6 +2992,7 @@ function renderSeen(){
 const chatMsgs=new Map();
 let editingMsg=null;
 function msgInner(m){
+  if(m.gif_url)return `<img src="${escapeHTML(m.gif_url)}" alt="GIF" loading="lazy">`;
   if(m.video_id){
     const v=dmVideos[m.video_id];
     if(v===undefined)return `<div class="mv-text"><span>Loading video…</span></div>`;
@@ -2939,7 +3008,7 @@ function updateMsg(m){
   renderSeen();
 }
 function startEditing(id){
-  const m=chatMsgs.get(id);if(!m||m.video_id||$("chatForm").hidden)return;
+  const m=chatMsgs.get(id);if(!m||m.video_id||m.gif_url||$("chatForm").hidden)return;
   stopEditing();sendTyping(false);
   editingMsg=id;
   $("chatLog").querySelector(`[data-mid="${CSS.escape(id)}"]`)?.classList.add("editing");
@@ -2999,6 +3068,7 @@ async function renderChat(uid){
   if(uid===currentUser.id){go("#/inbox/dms");return;}
   dmWith=uid;lastMsgAt=0;
   stopEditing();chatMsgs.clear();leaveTyping();
+  if(gifTarget==="dm")closeGifPicker();
   const log=$("chatLog"),me=currentUser.id;
   log.innerHTML=gridNote("Loading…");
   $("chatInput").value="";$("chatSend").disabled=true;
@@ -3025,6 +3095,12 @@ async function renderChat(uid){
   else if(matchMedia("(hover:hover)").matches)$("chatInput").focus();
   log.scrollTop=log.scrollHeight;
   db.from("messages").update({read_at:new Date().toISOString()}).eq("sender_id",uid).eq("recipient_id",me).is("read_at",null).then(refreshBadge,()=>{});
+}
+async function sendDmGif(url){
+  const to=dmWith;if(!to||!currentUser||!db)return;
+  const {data,error}=await db.from("messages").insert({sender_id:currentUser.id,recipient_id:to,body:"Sent a GIF",gif_url:url}).select().single();
+  if(error){toast(/slow down/i.test(error.message||"")?"Slow down a little":/row-level security/i.test(error.message||"")?"You can only DM people who follow you back":"Couldn't send");return;}
+  if(dmWith===to)addMsg(data);
 }
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
