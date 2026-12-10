@@ -703,6 +703,23 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .dm-side time{font-size:12px;color:var(--muted)}
 .dm-row.unread .dm-side time{color:var(--accent);font-weight:600}
 .dm-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--sun);color:var(--on-sun);font:800 11px/20px var(--font);text-align:center;font-style:normal}
+/* Search tabs and result rows */
+.s-tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 2px;scrollbar-width:none;position:sticky;top:0;z-index:2;background:var(--ink);padding:6px 0}
+.s-tabs .s-n{font-weight:500;opacity:.6;margin-left:2px}
+#searchBody{transition:opacity .15s}
+#searchBody.stale{opacity:.45}
+.s-list{display:flex;flex-direction:column}
+.s-row{display:flex;align-items:center;gap:12px;padding:10px 8px;margin:0 -8px;border-radius:12px;cursor:pointer;transition:background .15s}
+.s-row:hover,.s-row:focus-visible{background:var(--raise)}
+.s-row .av.lg{width:52px;height:52px;font-size:20px;flex-shrink:0}
+.s-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.s-main b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-main small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-row>.btn{height:34px;padding:0 16px;font-size:13px;flex-shrink:0}
+.s-row>svg.i{width:18px;height:18px;color:var(--muted)}
+.s-cover{position:relative;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--raise);flex-shrink:0;display:grid;place-items:center}
+.s-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.s-cover svg.i{position:relative;width:20px;height:20px;color:#fff}
 </style>
 </head>
 
@@ -824,6 +841,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
       <input id="searchInput" type="search" placeholder="Search videos, people, #tags" oninput="searchVideos()" autocomplete="off" aria-label="Search videos, people and hashtags">
       <button type="button" class="icon-btn clear-q" id="clearQ" aria-label="Clear search" hidden onclick="$('searchInput').value='';runSearch();$('searchInput').focus()"><svg class="i"><use href="#i-x"/></svg></button>
     </form>
+    <div class="s-tabs" id="searchTabs" role="tablist" aria-label="Search results" hidden></div>
     <div id="searchBody"></div>
   </div>
 </section>
@@ -3908,7 +3926,14 @@ window.addEventListener("beforeunload",e=>{
 let searchTimer=null,searchSeq=0;
 function openSearch(){go("#/search");}
 function renderSearchPage(){runSearch();if(matchMedia("(pointer:fine)").matches)setTimeout(()=>$("searchInput").focus(),50);}
-function searchVideos(){clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,200);}
+// A leading # or @ jumps to the Hashtags or Accounts tab as you type it.
+let searchPrefix="";
+function searchVideos(){
+  const p=$("searchInput").value.trim()[0];
+  const pre=p==="#"||p==="@"?p:"";
+  if(pre!==searchPrefix){searchPrefix=pre;if(pre)searchTab=pre==="#"?"tags":"accounts";}
+  clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,200);
+}
 const RECENT_KEY="myfyp_recent";
 function recentSearches(){try{return JSON.parse(localStorage.getItem(RECENT_KEY))||[]}catch{return []}}
 function rememberSearch(q){
@@ -3936,7 +3961,9 @@ async function runSearch(){
   const q=raw.replace(/^[#@]/,"");
   const seq=++searchSeq;
   const box=$("searchBody");
+  if(!raw){searchTab="top";searchPrefix="";}
   if(!q){
+    $("searchTabs").hidden=true;box.classList.remove("stale");
     const recent=recentSearches();
     const tags=trendingTags();
     const seen=new Set(),creators=[];
@@ -3955,35 +3982,116 @@ async function runSearch(){
     return;
   }
   const needle=q.toLowerCase();
-  const local=()=>allVideos.filter(v=>((v.title||"")+" "+(v.description||"")).toLowerCase().includes(needle));
-  let results,creators=[];
-  if(!box.querySelector(".video-grid"))box.innerHTML=gridNote("Searching…");
-  if(db){
-    const safe=q.replace(/[%,()*\\]/g," ").trim();
-    try{
-      const [vids,ppl]=await Promise.all([
-        liveVideos(()=>db.from("videos").select("*").or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).order("created_at",{ascending:false}).limit(30)),
-        safe?db.from("profiles").select("*").ilike("username",`%${safe}%`).limit(12):Promise.resolve({data:[]})
-      ]);
-      results=vids.error?local():(vids.data||[]);
-      creators=(ppl.data||[]).filter(p=>!blocked.has(p.id));
-    }catch{results=local();}
-  }else results=local();
-  if(seq!==searchSeq)return;
-  results=results.filter(v=>!blocked.has(v.user_id));
-  await loadExtrasFor(results);
-  if(seq!==searchSeq)return;
-  creators.forEach(p=>{profiles[p.id]=p;});
-  const total=results.length+creators.length;
-  box.innerHTML=total
-    ?section(`${total} result${total===1?"":"s"} for “${escapeHTML(raw)}”`,
-      (creators.length?`<div class="users">${creators.map(creatorHTML).join("")}</div>`:"")
-      +(results.length?`<div class="video-grid">${results.map(tileHTML).join("")}</div>`:""))
-    :emptyNote("search-x","Nothing found","Try a different word or hashtag.");
+  if(searchData?.key!==needle){
+    if(box.firstElementChild&&$("searchTabs").hidden===false)box.classList.add("stale");else box.innerHTML=gridNote("Searching…");
+    const data=await fetchSearch(q);
+    if(seq!==searchSeq)return;
+    searchData=data;
+  }
+  box.classList.remove("stale");
+  drawSearch(raw);
 }
-$("searchBody").addEventListener("click",e=>{
-  const c=e.target.closest("[data-q]");if(c)searchFor(c.dataset.q);
+const SEARCH_TABS=[["top","Top"],["videos","Videos"],["accounts","Accounts"],["sounds","Sounds"],["tags","Hashtags"]];
+let searchTab="top",searchData=null;
+async function fetchSearch(q){
+  const needle=q.toLowerCase(),safe=q.replace(/[%,()*\\]/g," ").trim();
+  const local=()=>allVideos.filter(v=>((v.title||"")+" "+(v.description||"")).toLowerCase().includes(needle));
+  let videos=[],people=[],tagRows=[];
+  if(db&&safe){
+    try{
+      const [vids,ppl,tg]=await Promise.all([
+        liveVideos(()=>db.from("videos").select("*").or(`title.ilike.%${safe}%,description.ilike.%${safe}%`).order("created_at",{ascending:false}).limit(40)),
+        db.from("profiles").select("*").ilike("username",`%${safe}%`).limit(20),
+        liveVideos(()=>db.from("videos").select("title,description").or(`title.ilike.%#${safe}%,description.ilike.%#${safe}%`).limit(300))
+      ]);
+      videos=vids.error?local():(vids.data||[]);
+      people=(ppl.data||[]).filter(p=>!blocked.has(p.id));
+      tagRows=tg.data||[];
+    }catch{videos=local();}
+  }else{videos=local();tagRows=videos;}
+  videos=videos.filter(v=>!blocked.has(v.user_id));
+  people.forEach(p=>{profiles[p.id]=p;});
+  // Accounts that start with the query come first.
+  people.sort((a,b)=>(b.username.toLowerCase().startsWith(needle)-a.username.toLowerCase().startsWith(needle))||a.username.length-b.username.length);
+  // Hashtags: tags that start with the query, by how many videos use them.
+  const counts={};
+  tagRows.forEach(v=>new Set(((v.title||"")+" "+(v.description||"")).toLowerCase().match(/#[\p{L}\p{N}_]+/gu)||[]).forEach(t=>{t=t.slice(1);if(t.startsWith(needle))counts[t]=(counts[t]||0)+1;}));
+  const tags=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length).slice(0,30);
+  // Sounds: every original video is a sound. Matches by its title, or by the account that made it.
+  const sounds=await searchSounds(videos,people);
+  await loadExtrasFor([...videos,...sounds.map(s=>s.src)]);
+  return {key:needle,videos,people,tags,sounds};
+}
+async function searchSounds(videos,people){
+  if(!db)return [];
+  const ids=[...new Set(videos.map(v=>v.sound_id||v.id))];
+  const have={};videos.forEach(v=>{have[v.id]=v;});
+  try{
+    const [mine,missing]=await Promise.all([
+      people.length?liveVideos(()=>db.from("videos").select("*").is("sound_id",null).in("user_id",people.slice(0,10).map(p=>p.id)).order("created_at",{ascending:false}).limit(20)):{data:[]},
+      ids.some(id=>!have[id])?liveVideos(()=>db.from("videos").select("*").in("id",ids.filter(id=>!have[id]))):{data:[]}
+    ]);
+    [...(mine.data||[]),...(missing.data||[])].forEach(v=>{have[v.id]=v;if(!ids.includes(v.id))ids.push(v.id);});
+    const srcIds=ids.filter(id=>have[id]&&!blocked.has(have[id].user_id)).slice(0,40);
+    if(!srcIds.length)return [];
+    const {data:uses}=await liveVideos(()=>db.from("videos").select("sound_id").in("sound_id",srcIds));
+    const n={};(uses||[]).forEach(u=>{n[u.sound_id]=(n[u.sound_id]||0)+1;});
+    return srcIds.map(id=>({id,src:have[id],uses:1+(n[id]||0)}))
+      .sort((a,b)=>b.uses-a.uses||new Date(b.src.created_at)-new Date(a.src.created_at)).slice(0,20);
+  }catch{return [];}
+}
+function accountRowHTML(p){
+  const uid=escapeHTML(p.id),me=currentUser&&p.id===currentUser.id,on=following.has(p.id);
+  return `<div class="s-row" data-user="${uid}" tabindex="0" role="button">${avatarHTML(p,"lg")}
+    <span class="s-main"><b>@${escapeHTML(p.username)}</b>${p.bio?`<small>${escapeHTML(p.bio)}</small>`:""}</span>
+    ${currentUser&&!me?`<button class="btn btn-sun ${on?"following":""}" type="button" data-action="follow" data-uid="${uid}">${on?"Following":"Follow"}</button>`:""}</div>`;
+}
+function soundRowHTML(s){
+  return `<div class="s-row" data-sound="${escapeHTML(s.id)}" tabindex="0" role="button">
+    <span class="s-cover"><img src="${escapeHTML(posterURL(s.src))}" alt="" loading="lazy">${icon("music")}</span>
+    <span class="s-main"><b>original sound · ${escapeHTML(nameOf(s.src.user_id))}</b><small>${s.src.title?escapeHTML(s.src.title)+" · ":""}${fmt(s.uses)} video${s.uses===1?"":"s"}</small></span>${icon("chev-right")}</div>`;
+}
+function tagRowHTML([t,n]){
+  return `<button class="trend" data-q="#${escapeHTML(t)}" data-tab="videos"><span class="hash">#</span><span class="t"><b>${escapeHTML(t)}</b><small>${fmt(n)} video${n===1?"":"s"}</small></span>${icon("chev-right")}</button>`;
+}
+function drawSearch(raw){
+  const d=searchData,box=$("searchBody"),tabs=$("searchTabs");
+  const count={videos:d.videos.length,accounts:d.people.length,sounds:d.sounds.length,tags:d.tags.length};
+  tabs.hidden=false;
+  tabs.innerHTML=SEARCH_TABS.map(([k,l])=>`<button class="act-chip" type="button" role="tab" data-stab="${k}" aria-selected="${k===searchTab}">${l}${k!=="top"&&count[k]?` <span class="s-n">${count[k]>=20&&k!=="videos"?count[k]+"+":count[k]}</span>`:""}</button>`).join("");
+  const more=k=>count[k]>3?`<button type="button" data-stab="${k}">See all</button>`:"";
+  const grid=v=>`<div class="video-grid">${v.map(tileHTML).join("")}</div>`;
+  const list=(rows,fn)=>`<div class="s-list">${rows.map(fn).join("")}</div>`;
+  const none=(what)=>emptyNote("search-x",`No ${what} for “${escapeHTML(raw)}”`,"Try a different word or check the spelling.");
+  let html="";
+  if(searchTab==="top"){
+    html=(d.people.length?section("Accounts",`<div class="users">${d.people.slice(0,12).map(creatorHTML).join("")}</div>`,`<button type="button" data-stab="accounts">See all</button>`):"")
+      +(d.tags.length?section("Hashtags",`<div class="trend-list">${d.tags.slice(0,3).map(tagRowHTML).join("")}</div>`,more("tags")):"")
+      +(d.sounds.length?section("Sounds",list(d.sounds.slice(0,3),soundRowHTML),more("sounds")):"")
+      +(d.videos.length?section("Videos",grid(d.videos)):"");
+    if(!html)html=emptyNote("search-x","Nothing found","Try a different word or hashtag.");
+  }
+  else if(searchTab==="videos")html=d.videos.length?grid(d.videos):none("videos");
+  else if(searchTab==="accounts")html=d.people.length?list(d.people,accountRowHTML):none("accounts");
+  else if(searchTab==="sounds")html=d.sounds.length?list(d.sounds,soundRowHTML):none("sounds");
+  else html=d.tags.length?`<div class="trend-list">${d.tags.map(tagRowHTML).join("")}</div>`:none("hashtags");
+  box.innerHTML=html;
+}
+$("searchTabs").addEventListener("click",e=>{
+  const t=e.target.closest("[data-stab]");if(!t||!searchData)return;
+  searchTab=t.dataset.stab;drawSearch($("searchInput").value.trim());
 });
+$("searchBody").addEventListener("click",e=>{
+  const f=e.target.closest("[data-action=follow]");
+  if(f){e.stopPropagation();toggleFollow(f.dataset.uid);return;}
+  const t=e.target.closest("[data-stab]");
+  if(t){searchTab=t.dataset.stab;drawSearch($("searchInput").value.trim());$("searchTabs").scrollIntoView({block:"nearest"});return;}
+  const c=e.target.closest("[data-q]");
+  if(c){if(c.dataset.tab){searchTab=c.dataset.tab;searchPrefix=c.dataset.q[0];}searchFor(c.dataset.q);return;}
+  const snd=e.target.closest("[data-sound]");if(snd){openSoundPanel(snd.dataset.sound);return;}
+  const u=e.target.closest(".s-row[data-user]");if(u)openUserProfile(u.dataset.user);
+});
+$("searchBody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches(".s-row"))e.target.click();});
 
 async function goHome(){
   const f=$("feed");
