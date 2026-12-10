@@ -564,6 +564,18 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .gif-btn{flex-shrink:0;color:var(--muted)}
 .gif-btn:hover{color:var(--paper)}
 .gif-btn svg.i{width:24px;height:24px}
+.gif-picker{display:flex;flex-direction:column;gap:8px;height:min(380px,55vh);padding:10px 12px 0;border-top:1px solid var(--line)}
+.gif-picker-head{display:flex;align-items:center;gap:6px}
+.gif-picker-head .searchbar{flex:1}
+.gif-grid{flex:1;overflow-y:auto;columns:3 96px;column-gap:6px;scrollbar-width:thin}
+.gif-item{display:block;width:100%;margin:0 0 6px;break-inside:avoid;border-radius:8px;overflow:hidden;background:var(--raise)}
+.gif-item img{display:block;width:100%;height:auto}
+.gif-item:hover img,.gif-item:focus-visible img{opacity:.8}
+.gif-note{column-span:all;margin:24px 8px;text-align:center;color:var(--muted);font-size:13px}
+.gif-picker-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0 8px}
+.gif-picker-foot .btn{height:32px;padding:0 12px;font-size:13px;border-radius:999px}
+.gif-picker-foot span{font-size:11px;color:var(--muted)}
+.gif-picker:not([hidden])~.comment-form{border-top:0}
 .comment-attach{position:relative;align-self:flex-start;margin:10px 12px 0;border-radius:12px;overflow:hidden;background:var(--raise)}
 .comment-attach img{display:block;max-width:140px;max-height:140px}
 .comment-attach button{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(16,17,20,.7);color:#fff;display:grid;place-items:center}
@@ -953,9 +965,17 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <h2 id="commentsTitle">Comments</h2>
     <div class="comment-list" id="commentList"></div>
     <div class="replying" id="replyingBar" hidden>Replying to <b id="replyingName"></b><button type="button" onclick="clearReply()" aria-label="Cancel reply"><svg class="i"><use href="#i-x"/></svg></button></div>
+    <div class="gif-picker" id="gifPicker" hidden>
+      <div class="gif-picker-head">
+        <label class="searchbar"><svg class="i"><use href="#i-search"/></svg><input id="gifQuery" type="search" placeholder="Search GIFs" autocomplete="off" aria-label="Search GIFs"></label>
+        <button class="icon-btn" type="button" onclick="closeGifPicker()" aria-label="Close GIF search"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="gif-grid" id="gifGrid"></div>
+      <div class="gif-picker-foot"><button class="btn btn-ghost" type="button" onclick="uploadOwnGif()"><svg class="i"><use href="#i-upload"/></svg>Upload your own</button><span>Powered by KLIPY</span></div>
+    </div>
     <div class="comment-attach" id="commentAttach" hidden><img id="commentAttachImg" alt="GIF to post"><button type="button" onclick="clearCommentImage()" aria-label="Remove GIF"><svg class="i"><use href="#i-x"/></svg></button></div>
     <form class="comment-form" id="commentForm">
-      <button class="icon-btn gif-btn" type="button" onclick="pickCommentImage()" aria-label="Add a GIF or picture" title="Add a GIF or picture"><svg class="i"><use href="#i-gif"/></svg></button>
+      <button class="icon-btn gif-btn" type="button" onclick="toggleGifPicker()" aria-label="Add a GIF" title="Add a GIF"><svg class="i"><use href="#i-gif"/></svg></button>
       <input type="file" id="commentImageFile" accept="image/gif,image/png,image/jpeg,image/webp" hidden>
       <input class="input" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" aria-label="Add a comment" oninput="updateCommentSend()">
       <button class="send" id="commentSend" disabled aria-label="Post comment"><svg class="i"><use href="#i-send"/></svg></button>
@@ -2172,7 +2192,7 @@ function commentHTML(c){
   return `<div class="comment" data-cid="${escapeHTML(c.id)}" data-uid="${uid}"><button class="c-user" data-user="${uid}" aria-label="${escapeHTML(nameOf(c.user_id))}">${avatarHTML(profiles[c.user_id],reply?"sm":"md")}</button>
     <div class="comment-body"><div class="comment-head"><button class="c-user" data-user="${uid}">${escapeHTML(nameOf(c.user_id))}</button>${c.user_id===owner?` <span class="creator-tag">Creator</span>`:""}${to}</div>
     <div class="comment-text" data-body="${escapeHTML(c.body)}">${captionHTML(c.body)}</div>
-    ${c.image_path?`<img class="comment-img" src="${escapeHTML(commentImageURL(c.image_path))}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(commentImageURL(c.image_path,true))}">`:""}
+    ${c.image_path||c.gif_url?`<img class="comment-img" src="${escapeHTML(c.image_path?commentImageURL(c.image_path):c.gif_url)}" alt="GIF from ${escapeHTML(nameOf(c.user_id))}" loading="lazy" data-full="${escapeHTML(c.image_path?commentImageURL(c.image_path,true):c.gif_url)}">`:""}
     <div class="comment-meta">${timeAgo(c.created_at)}${c.edited_at?`<span class="comment-edited">Edited</span>`:""}${votesHTML(c)}${heartHTML(c,owner)}${reply&&mine?"":`<button data-reply>Reply</button>`}${!reply&&currentUser&&owner===currentUser.id?`<button data-pin>Pin</button>`:""}${mine?`<button data-edit="${escapeHTML(c.id)}">Edit</button>`:""}${mine||(currentUser&&owner===currentUser.id)?`<button class="comment-del" data-del="${escapeHTML(c.id)}">Delete</button>`:""}</div>
     ${reply?"":`<div class="replies" hidden></div><button class="replies-toggle" type="button" aria-expanded="false" hidden><svg class="i"><use href="#i-chev-down"/></svg><span></span></button>`}</div></div>`;
 }
@@ -2249,7 +2269,7 @@ function pickCommentImage(){
   $("commentImageFile").click();
 }
 function clearCommentImage(){
-  if(commentImage)URL.revokeObjectURL(commentImage.preview);
+  if(commentImage?.file)URL.revokeObjectURL(commentImage.preview);
   commentImage=null;$("commentAttach").hidden=true;$("commentImageFile").value="";
   updateCommentSend();
 }
@@ -2261,6 +2281,61 @@ $("commentImageFile").addEventListener("change",e=>{
   commentImage={file:f,preview:URL.createObjectURL(f)};
   $("commentAttachImg").src=commentImage.preview;$("commentAttach").hidden=false;
   updateCommentSend();$("commentInput").focus();
+});
+// GIF library (KLIPY). The key is a public, rate-limited client key from partner.klipy.com.
+const KLIPY_KEY="";
+const KLIPY_URL=/^https:\/\/([a-z0-9-]+\.)*klipy\.com\//;
+let gifTimer=0,gifReq=0,gifPage=1,gifHasNext=false,gifLoading=false;
+function toggleGifPicker(){$("gifPicker").hidden?openGifPicker():closeGifPicker();}
+function openGifPicker(){
+  if(!currentUser){closeModal("commentsModal");openAuth();setMessage("authMessage","Sign in to comment.");return;}
+  $("gifPicker").hidden=false;
+  if(!KLIPY_KEY){$("gifGrid").innerHTML=`<p class="gif-note">GIF search isn't switched on yet. You can still upload your own.</p>`;return;}
+  $("gifQuery").value="";loadGifs(true);$("gifQuery").focus();
+}
+function closeGifPicker(){$("gifPicker").hidden=true;}
+function uploadOwnGif(){closeGifPicker();pickCommentImage();}
+// Each KLIPY result has file.{hd,md,sm,xs}.{webp,gif,mp4}; small for the grid, medium for the comment.
+function gifFile(it,sizes){
+  for(const s of sizes){const f=it.file?.[s],v=f?.webp||f?.gif;if(v?.url)return v;}
+  return null;
+}
+function gifTile(it){
+  const thumb=gifFile(it,["sm","xs","md"]),pick=gifFile(it,["md","sm","hd"]);
+  if(!thumb||!pick||!KLIPY_URL.test(pick.url))return "";
+  return `<button class="gif-item" type="button" data-gif="${escapeHTML(pick.url)}" aria-label="${escapeHTML(it.title||"GIF")}"><img src="${escapeHTML(thumb.url)}" alt="" loading="lazy"${thumb.width?` width="${+thumb.width}" height="${+thumb.height}"`:""}></button>`;
+}
+async function loadGifs(reset){
+  const q=$("gifQuery").value.trim(),grid=$("gifGrid");
+  if(reset){gifPage=1;grid.scrollTop=0;grid.innerHTML=`<p class="gif-note">Loading…</p>`;}
+  const req=++gifReq;gifLoading=true;
+  const params=new URLSearchParams({page:gifPage,per_page:24,rating:"pg-13",customer_id:currentUser?.id||"guest"});
+  if(q)params.set("q",q);
+  let items=null;
+  try{
+    const r=await fetch(`https://api.klipy.com/api/v1/${encodeURIComponent(KLIPY_KEY)}/gifs/${q?"search":"trending"}?${params}`);
+    const j=await r.json();
+    if(r.ok){items=j?.data?.data||[];gifHasNext=!!j?.data?.has_next;}
+  }catch{}
+  gifLoading=false;
+  if(req!==gifReq)return;
+  if(reset)grid.innerHTML="";
+  if(items===null){if(reset)grid.innerHTML=`<p class="gif-note">Couldn't reach the GIF library. Try again in a moment.</p>`;return;}
+  const html=items.map(gifTile).join("");
+  if(reset&&!html){grid.innerHTML=`<p class="gif-note">No GIFs found${q?` for "${escapeHTML(q)}"`:""}.</p>`;return;}
+  grid.insertAdjacentHTML("beforeend",html);
+}
+$("gifQuery").addEventListener("input",()=>{clearTimeout(gifTimer);gifTimer=setTimeout(()=>loadGifs(true),300);});
+$("gifGrid").addEventListener("scroll",e=>{
+  const g=e.target;
+  if(gifHasNext&&!gifLoading&&g.scrollTop+g.clientHeight>g.scrollHeight-200){gifPage++;loadGifs(false);}
+});
+$("gifGrid").addEventListener("click",e=>{
+  const b=e.target.closest("[data-gif]");if(!b)return;
+  clearCommentImage();
+  commentImage={gifUrl:b.dataset.gif,preview:b.dataset.gif};
+  $("commentAttachImg").src=b.dataset.gif;$("commentAttach").hidden=false;
+  closeGifPicker();updateCommentSend();$("commentInput").focus();
 });
 async function uploadCommentImage(file){
   const sig=await media("sign_image",{size:file.size,type:file.type});
@@ -2282,7 +2357,7 @@ async function openComments(id){
   const list=$("commentList");
   list.innerHTML=`<div class="search-empty">Loading…</div>`;
   $("commentsTitle").textContent="Comments";
-  $("commentInput").value="";clearCommentImage();clearReply();
+  $("commentInput").value="";clearCommentImage();clearReply();closeGifPicker();
   openModal("commentsModal");
   const {data:rows,error}=await db.from("comments").select("*").eq("video_id",id).order("created_at",{ascending:true});
   if(commentVideo!==id)return;
@@ -2360,7 +2435,8 @@ $("commentForm").addEventListener("submit",async e=>{
   const btn=$("commentSend");
   btn.disabled=true;
   const row={video_id:commentVideo,user_id:currentUser.id,body};
-  if(img){
+  if(img?.gifUrl)row.gif_url=img.gifUrl;
+  else if(img){
     try{row.image_path=await uploadCommentImage(img.file);}
     catch(err){btn.disabled=false;toast(err.message||"Couldn't upload that GIF");return;}
   }
@@ -2371,7 +2447,7 @@ $("commentForm").addEventListener("submit",async e=>{
   const el=placeComment(data,true);
   if(!data.parent_id)$("commentList").scrollTop=$("commentList").scrollHeight;
   else if(!el)toast("Reply posted");
-  $("commentInput").value="";clearCommentImage();clearReply();
+  $("commentInput").value="";clearCommentImage();clearReply();closeGifPicker();
   bumpComments(commentVideo,1);
 });
 $("commentList").addEventListener("click",async e=>{
