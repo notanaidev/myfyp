@@ -234,7 +234,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 @keyframes countBump{40%{transform:translateY(-3px)}}
 .ring-burst{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--heart);pointer-events:none;animation:ring .46s var(--ease) forwards}
 @keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.5);opacity:0}}
-.disc{width:44px;height:44px;border-radius:50%;border:8px solid #2a2b30;overflow:hidden;animation:spin 5s linear infinite}
+.disc{display:block;width:44px;height:44px;padding:0;border-radius:50%;border:8px solid #2a2b30;overflow:hidden;animation:spin 5s linear infinite;cursor:pointer}
 .disc img{width:100%;height:100%;object-fit:cover;display:block}
 .short.paused .disc,.page-feed.off .disc{animation-play-state:paused}
 
@@ -517,9 +517,14 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .report-option:has(input:checked){border-color:var(--sun)}
 .report-option input{accent-color:var(--sun);width:18px;height:18px;margin:0}
 
-#commentsModal .dialog{padding:0;display:flex;flex-direction:column}
+.side-panel .dialog{padding:0;display:flex;flex-direction:column}
 #commentsModal h2{padding:14px 48px;text-align:center;font:600 14px/1.4 var(--font);letter-spacing:0}
-#commentsModal .dialog-close{top:8px;right:8px}
+.side-panel .dialog-close{top:8px;right:8px}
+.sound-panel{flex:1;min-height:0;overflow-y:auto;padding:48px 16px 16px;scrollbar-width:thin}
+.sound-panel .sound-head{gap:16px;margin-bottom:18px}
+.sound-panel .sound-cover{width:96px;height:96px;border-radius:12px}
+.sound-panel .doc-title{font-size:22px}
+.sound-panel .video-grid{grid-template-columns:repeat(3,1fr)}
 .comment-list{flex:1;max-height:56vh;overflow:auto;padding:4px 16px 12px;display:flex;flex-direction:column;gap:18px}
 .comment{display:flex;gap:10px;align-items:flex-start}
 .comment-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
@@ -600,8 +605,8 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 
 /* Wider screens */
 @media (min-width:721px){
-  #commentsModal{background:transparent;justify-content:flex-end;align-items:stretch;padding:0}
-  #commentsModal .dialog{width:400px;max-height:none;height:100%;border-radius:0;border-width:0 0 0 1px;animation:slide .3s var(--ease)}
+  .side-panel{background:transparent;justify-content:flex-end;align-items:stretch;padding:0}
+  .side-panel .dialog{width:400px;max-height:none;height:100%;border-radius:0;border-width:0 0 0 1px;animation:slide .3s var(--ease)}
   #commentsModal .comment-list{max-height:none}
   body.panel-open #feed,body.panel-open .topbar,body.panel-open .seek{right:400px}
   body.panel-open .pager{right:428px}
@@ -647,7 +652,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   .upload-layout{grid-template-columns:1fr;gap:16px}
   .overlay{align-items:flex-end;padding:0}
   .dialog{width:100%;border-radius:20px 20px 0 0;border-width:1px 0 0;padding:28px 16px calc(20px + env(safe-area-inset-bottom));max-height:90dvh;animation:sheet .3s var(--ease)}
-  #commentsModal .dialog{height:72dvh;padding:0 0 env(safe-area-inset-bottom)}
+  .side-panel .dialog{height:72dvh;padding:0 0 env(safe-area-inset-bottom)}
   #avatarCropModal{align-items:center;padding:12px}
   #avatarCropModal .crop-dialog{width:min(520px,100%);border:1px solid var(--line);border-radius:20px;padding:24px 18px calc(18px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px)}
   .crop-layout{grid-template-columns:minmax(0,1fr) 80px;gap:14px}
@@ -729,7 +734,8 @@ button.c-heart:hover>svg.i{color:var(--heart)}
     <a class="nav-item" data-nav="feed" href="#/" onclick="if(document.body.dataset.page==='feed'){event.preventDefault();goHome()}"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
     <a class="nav-item" data-nav="search" href="#/search"><svg class="i"><use href="#i-compass"/></svg><span>Discover</span></a>
     <a class="nav-item nav-upload" data-nav="upload" href="#/upload"><span class="upload-mark"><svg class="i"><use href="#i-plus"/></svg></span><span>Upload</span></a>
-    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge" hidden></i></span><span>Inbox</span></a>
+    <a class="nav-item nav-inbox" data-nav="inbox" href="#/inbox"><span class="bell"><svg class="i"><use href="#i-bell"/></svg><i class="badge act-badge" hidden></i></span><span>Inbox</span></a>
+    <a class="nav-item nav-inbox" data-nav="dms" href="#/inbox/dms"><span class="bell"><svg class="i"><use href="#i-send"/></svg><i class="badge dm-badge" hidden></i></span><span>DMs</span></a>
     <a class="nav-item nav-admin" data-nav="admin" href="#/admin" hidden><svg class="i"><use href="#i-shield"/></svg><span>Moderation</span></a>
     <a class="nav-item" data-nav="saved" href="#/saved"><svg class="i"><use href="#i-saved"/></svg><span>Saved</span></a>
     <a class="nav-item" data-nav="me" href="#/me"><span id="avatarIconWrap"><svg class="i"><use href="#i-user"/></svg></span><span>Me</span></a>
@@ -967,7 +973,17 @@ button.c-heart:hover>svg.i{color:var(--heart)}
   </div>
 </div>
 
-<div class="overlay" id="commentsModal" onclick="if(event.target===this)closeModal('commentsModal')">
+<div class="overlay side-panel" id="soundModal" onclick="if(event.target===this)closeModal('soundModal')">
+  <div class="dialog" role="dialog" aria-label="Sound">
+    <button class="icon-btn dialog-close" onclick="closeModal('soundModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="sound-panel">
+      <div class="sound-head" id="soundPanelHead"></div>
+      <div class="video-grid" id="soundPanelGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay side-panel" id="commentsModal" onclick="if(event.target===this)closeModal('commentsModal')">
   <div class="dialog" role="dialog" aria-label="Comments">
     <button class="icon-btn dialog-close" onclick="closeModal('commentsModal')" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
     <h2 id="commentsTitle">Comments</h2>
@@ -1123,7 +1139,10 @@ function openModal(id){
   const el=$(id);
   if(!document.querySelector(".overlay.open"))lastFocus=document.activeElement;
   el.classList.add("open");
-  if(id==="commentsModal")document.body.classList.add("panel-open");
+  if(el.classList.contains("side-panel")){
+    document.querySelectorAll(".side-panel.open").forEach(o=>{if(o!==el)closeModal(o.id);}); // one panel at a time
+    document.body.classList.add("panel-open");
+  }
   setTimeout(()=>{
     if(!el.classList.contains("open")||el.contains(document.activeElement))return;
     const target=el.querySelector("input:not([type=file]):not([type=radio]):not([hidden]),textarea")||el.querySelector(".dialog-close")||el.querySelector(".dialog");
@@ -1135,10 +1154,9 @@ function closeModal(id){
   const wasOpen=el.classList.contains("open");
   if(id==="avatarCropModal")discardAvatarCrop();
   el.classList.remove("open");
-  if(id==="commentsModal"){
-    document.body.classList.remove("panel-open");
-    if(commentChannel&&db){db.removeChannel(commentChannel);commentChannel=null;}
-  }
+  if(el.classList.contains("side-panel")&&!document.querySelector(".side-panel.open"))document.body.classList.remove("panel-open");
+  if(id==="commentsModal"&&commentChannel&&db){db.removeChannel(commentChannel);commentChannel=null;}
+  if(id==="soundModal")stopSoundPreview();
   if(wasOpen&&!document.querySelector(".overlay.open")&&lastFocus&&lastFocus.focus&&document.contains(lastFocus)){
     try{lastFocus.focus({preventScroll:true});}catch{}
   }
@@ -1192,7 +1210,8 @@ function route(){
     if(m[1]==="upload")setMessage("authMessage","Sign in to upload videos.");
   }
   showPage(name==="me"||name==="u"?"profile":name);
-  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===(name==="dm"?"inbox":name)));
+  const navName=name==="dm"||(name==="inbox"&&/^#\/inbox\/dms/.test(location.hash))?"dms":name;
+  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.dataset.nav===navName));
   if(name==="search")renderSearchPage();
   else if(name==="upload")renderUploadPage();
   else if(name==="saved")renderSaved();
@@ -1201,7 +1220,7 @@ function route(){
   else if(name==="settings")renderSettings();
   else if(name==="inbox")setInboxSeg(m[2]==="dms"?"messages":"activity");
   else if(name==="dm"){if(m[2])renderChat(decodeURIComponent(m[2]));else go("#/inbox/dms");}
-  else if(name==="sound"){if(m[2])renderSound(decodeURIComponent(m[2]));else go("#/");}
+  else if(name==="sound"){if(m[2])renderSound(decodeURIComponent(m[2]),"page");else go("#/");}
   else if(name==="admin"){if(isAdmin)renderAdmin();else go("#/");}
 }
 function showPage(name){
@@ -1216,7 +1235,7 @@ function showPage(name){
     else p.hidden=p.dataset.page!==name;
   });
   if(name!=="feed"){
-    closeModal("commentsModal");closeModal("detailsModal");closeModal("shareModal");
+    closeModal("commentsModal");closeModal("soundModal");closeModal("detailsModal");closeModal("shareModal");
     if(activeVideo)activeVideo.pause();
     document.querySelector(`.page[data-page="${name}"]`).scrollTop=0;
   }else if(was&&was!=="feed"&&activeVideo&&!activeVideo.closest(".short")?.classList.contains("paused")){
@@ -1474,7 +1493,8 @@ function sectionHTML(v,i){
       <button class="action" data-action="share" aria-label="Share">
         <span class="action-icon">${icon("share")}</span><span>Share</span>
       </button>
-      <div class="disc" aria-hidden="true"><img src="${poster}" alt="" loading="lazy"></div>
+      ${(()=>{const src=v.sound_id&&soundSources[v.sound_id];
+        return `<button class="disc" type="button" data-action="sound" data-sound="${escapeHTML(src?v.sound_id:v.id)}" aria-label="Videos with this sound"><img src="${escapeHTML(posterURL(src||v))}" alt="" loading="lazy"></button>`;})()}
     </div>
   </section>`;
 }
@@ -2026,7 +2046,7 @@ $("feed").addEventListener("click",async e=>{
     case "comment":openComments(id);break;
     case "save":toggleSave(id);break;
     case "share":openShare(id);break;
-    case "sound":go("#/sound/"+encodeURIComponent(action.dataset.sound));break;
+    case "sound":openSoundPanel(action.dataset.sound);break;
     case "more":showDetails(id);break;
     case "profile":openUserProfile(action.dataset.uid);break;
     case "follow":toggleFollow(action.dataset.uid);break;
@@ -2829,7 +2849,7 @@ $("manageDelete").addEventListener("click",()=>{if(manageId)deleteVideo(manageId
 let inboxChannel=null;
 // The bell shows unread activity plus unread DMs; the DMs tab shows DMs only.
 function setBadge(n,dm=0){
-  document.querySelectorAll(".badge").forEach(b=>{const v=b.classList.contains("dm-badge")?dm:n+dm;b.hidden=!v;b.textContent=v>99?"99+":String(v);});
+  document.querySelectorAll(".badge").forEach(b=>{const v=b.classList.contains("dm-badge")?dm:b.classList.contains("act-badge")?n:n+dm;b.hidden=!v;b.textContent=v>99?"99+":String(v);});
 }
 async function refreshBadge(){
   if(!currentUser||!db){setBadge(0);return;}
@@ -3175,45 +3195,58 @@ $("shareMore").addEventListener("click",()=>{
 
 // ---------- Sounds ----------
 // A sound is identified by the video it came from; other videos point at it with sound_id.
-let soundPageId=null,soundAudio=null;
+let soundPageId=null,soundPanelId=null,soundAudio=null;
 function stopSoundPreview(){
   if(soundAudio){soundAudio.pause();soundAudio=null;}
-  const b=$("soundPlay");if(b)b.innerHTML=icon("play");
+  document.querySelectorAll(".sound-play").forEach(b=>{b.innerHTML=icon("play");b.setAttribute("aria-label","Play sound");});
 }
-async function renderSound(id){
-  soundPageId=id;stopSoundPreview();
-  const head=$("soundHead"),grid=$("soundGrid");
+// where: "page" (#/sound/<id>) or "panel" (the side panel opened from a video)
+async function renderSound(id,where="page"){
+  const panel=where==="panel",head=$(panel?"soundPanelHead":"soundHead"),grid=$(panel?"soundPanelGrid":"soundGrid");
+  const current=()=>(panel?soundPanelId:soundPageId)===id;
+  if(panel)soundPanelId=id;else soundPageId=id;
+  stopSoundPreview();
   head.innerHTML="";grid.innerHTML=gridNote("Loading…");
   const [srcRes,usesRes]=await Promise.all([
     liveVideos(()=>db.from("videos").select("*").eq("id",id)),
     liveVideos(()=>db.from("videos").select("*").eq("sound_id",id).order("created_at",{ascending:false}).limit(60))
   ]);
   const src=srcRes.data?.[0];
-  if(soundPageId!==id)return;
+  if(!current())return;
   if(!src){grid.innerHTML=emptyNote("music","This sound isn't available","The video it came from was removed.");return;}
   soundSources[id]=src;
   const vids=[src,...(usesRes.data||[])].filter(v=>!blocked.has(v.user_id));
   await loadExtrasFor(vids);
-  if(soundPageId!==id)return;
+  if(!current())return;
   const uid=escapeHTML(src.user_id),n=vids.length;
-  head.innerHTML=`<div class="sound-cover"><img src="${escapeHTML(posterURL(src))}" alt=""><button class="sound-play" id="soundPlay" type="button" aria-label="Play sound">${icon("play")}</button></div>
-    <div class="sound-meta"><h1 class="doc-title">original sound</h1><button class="by c-user" data-user="${uid}" type="button">${escapeHTML(nameOf(src.user_id))}</button>
+  head.innerHTML=`<div class="sound-cover"><img src="${escapeHTML(posterURL(src))}" alt=""><button class="sound-play" type="button" data-sid="${escapeHTML(id)}" aria-label="Play sound">${icon("play")}</button></div>
+    <div class="sound-meta"><${panel?"h2":"h1"} class="doc-title">original sound</${panel?"h2":"h1"}><button class="by c-user" data-user="${uid}" type="button">${escapeHTML(nameOf(src.user_id))}</button>
     <small>${fmt(n)} video${n===1?"":"s"}</small>
-    <button class="btn btn-sun" type="button" onclick="useSound('${escapeHTML(id)}')">${icon("music")}Use this sound</button></div>`;
+    <button class="btn btn-sun" type="button" onclick="closeModal('soundModal');useSound('${escapeHTML(id)}')">${icon("music")}Use this sound</button></div>`;
   grid.innerHTML=vids.map(tileHTML).join("");
 }
-$("soundHead").addEventListener("click",e=>{
+function openSoundPanel(id){
+  if(!id||!db)return;
+  openModal("soundModal");
+  renderSound(id,"panel");
+}
+function soundHeadClick(e){
   const u=e.target.closest("[data-user]");
-  if(u){openUserProfile(u.dataset.user);return;}
-  const b=e.target.closest("#soundPlay");
-  if(!b||!soundPageId)return;
+  if(u){closeModal("soundModal");openUserProfile(u.dataset.user);return;}
+  const b=e.target.closest(".sound-play");
+  if(!b)return;
   if(soundAudio){stopSoundPreview();return;}
-  const src=soundSources[soundPageId];if(!src)return;
+  const src=soundSources[b.dataset.sid];if(!src)return;
   // Cloudinary hands back just the audio track when asked for .mp3
   soundAudio=new Audio(`${CLD}/${src.storage_path.replace(/\.[^.]+$/,".mp3")}`);
   soundAudio.onended=stopSoundPreview;
+  if(activeVideo)activeVideo.pause();
   soundAudio.play().then(()=>{b.innerHTML=icon("pause");b.setAttribute("aria-label","Pause sound");},()=>{toast("Couldn't play this sound");soundAudio=null;});
-});
+}
+$("soundHead").addEventListener("click",soundHeadClick);
+$("soundPanelHead").addEventListener("click",soundHeadClick);
+// On phones the panel covers the video, so close it when a video is picked.
+$("soundPanelGrid").addEventListener("click",e=>{if(e.target.closest(".video-tile")&&innerWidth<721)closeModal("soundModal");},true);
 
 // ---------- Moderation ----------
 let isAdmin=false,adminTab="reports",adminSearchTimer=0;
@@ -3872,7 +3905,7 @@ async function goHome(){
 }
 
 // ---------- Keyboard ----------
-const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","reportModal","manageModal","avatarCropModal","shareModal"];
+const MODAL_IDS=["authModal","resetModal","detailsModal","commentsModal","soundModal","reportModal","manageModal","avatarCropModal","shareModal"];
 document.addEventListener("keydown",e=>{
   const typing=/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
   if(e.key==="Escape"){
