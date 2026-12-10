@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="4leaf">
 <meta name="color-scheme" content="dark light">
 <script>
@@ -633,7 +633,7 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 }
 @media (min-width:900px){
   :root{--side:232px;--nav-h:0px}
-  .appnav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:28px 14px 20px;border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .appnav{top:0;bottom:0;right:auto;width:var(--side);height:auto;padding:calc(28px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));border-top:0;border-right:1px solid var(--line);display:flex;flex-direction:column}
   .brand{display:flex;padding:0 12px}
   .nav-items{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:auto;margin-top:32px}
   .nav-item{flex-direction:row;gap:14px;height:46px;padding:0 12px;border-radius:12px;font-size:15px;font-weight:600}
