@@ -1,0 +1,8 @@
+{
+  "name": "myfyp-gifs",
+  "private": true,
+  "description": "GIF search for myfyp comments. Holds the KLIPY key so it never ships in the public page.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=18" }
+}
