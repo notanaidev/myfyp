@@ -11,7 +11,7 @@ const MAX_VIDEO = 100 * 1024 ** 2; // Cloudinary free plan limit
 const MAX_IMAGE = 10 * 1024 ** 2; // Cloudinary free plan image limit
 const IMAGE_API = "https://api.cloudinary.com/v1_1/vfengiep/image";
 const STREAM = "c_limit,w_1280,h_1280,q_auto,vc_h264"; // must match index.html's videoURL
-const LITE = "c_limit,w_960,h_960,q_auto:eco,vc_h264"; // lighter copy for slow devices/connections; must match index.html
+const LITE = "c_limit,w_720,h_720,q_auto:eco,vc_h264"; // lighter copy for slow devices/connections; must match index.html
 const PATH = /^([0-9a-f-]{36}\/[0-9a-f-]{36})\.[a-z0-9]+$/; // "<user id>/<uuid>.<ext>"
 
 const cors = {

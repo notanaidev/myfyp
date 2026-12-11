@@ -1526,8 +1526,8 @@ function setBusy(btn,on){btn.classList.toggle("busy",on);btn.disabled=on;}
 const CLD=`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/video/upload`;
 // Streaming copy built by Cloudinary at upload (see media-upload); same transformation string.
 const STREAM="c_limit,w_1280,h_1280,q_auto,vc_h264";
-// Lighter copy (960px, smaller file) for slow devices and connections; also built at upload (see media-upload).
-const LITE="c_limit,w_960,h_960,q_auto:eco,vc_h264";
+// Lighter copy (720px, about half the size) for slow devices and connections; also built at upload (see media-upload).
+const LITE="c_limit,w_720,h_720,q_auto:eco,vc_h264";
 // Lite when the device says it's weak or saving data, or after this device stalled recently (remembered for a day).
 const LITE_KEY="4leaf_lite_until";
 let liteMode=(()=>{
