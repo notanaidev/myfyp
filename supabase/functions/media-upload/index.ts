@@ -1,5 +1,5 @@
 // Signs direct browser uploads to Cloudinary so video files never pass through Supabase.
-// Secrets: CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+// Secrets: CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (SUPABASE_SERVICE_ROLE_KEY is provided by Supabase)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createHash } from "node:crypto";
 
@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
     const public_id = `${user.id}/${crypto.randomUUID()}`;
     // Have Cloudinary build the streaming copy (H.264, max 1280px, auto quality) right after upload,
     // so the first viewer doesn't wait for it. Must match the transformation in index.html's videoURL.
-    const params = { eager: `${STREAM}/mp4`, eager_async: "true", public_id, timestamp };
+    // auto_transcription: Cloudinary writes "<public_id>.transcript" (timed words) for the captions button.
+    const params = { auto_transcription: "true", eager: `${STREAM}/mp4`, eager_async: "true", public_id, timestamp };
     return json({
       url: `${API}/upload`,
       fields: { ...params, api_key: KEY, signature: sign(params, SECRET) },
@@ -76,6 +77,25 @@ Deno.serve(async (req) => {
     const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });
     const r = await fetch(`${API}/explicit`, { method: "POST", body: form });
     return json({ ok: r.ok }, r.ok ? 200 : 502);
+  }
+
+  if (body.action === "transcribe") {
+    // Captions for a video uploaded before auto subtitles existed. Any signed-in viewer can ask,
+    // but each video is sent to Cloudinary only once (transcript_requested_at).
+    const admin = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+    const id = String(body.video_id || "");
+    if (!/^[0-9a-f-]{36}$/.test(id)) return json({ error: "Unknown video." }, 400);
+    const { data: claimed } = await admin.from("videos").update({ transcript_requested_at: new Date().toISOString() })
+      .eq("id", id).is("transcript_requested_at", null).is("deleted_at", null).select("storage_path").maybeSingle();
+    if (!claimed) return json({ ok: true, already: true });
+    const m = String(claimed.storage_path || "").match(PATH);
+    if (!m) return json({ error: "Unknown file." }, 400);
+    const params = { auto_transcription: "true", public_id: m[1], timestamp, type: "upload" };
+    const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });
+    const r = await fetch(`${API}/explicit`, { method: "POST", body: form });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) await admin.from("videos").update({ transcript_requested_at: null }).eq("id", id);
+    return json({ ok: r.ok, error: r.ok ? undefined : out?.error?.message }, r.ok ? 200 : 502);
   }
 
   if (body.action === "delete") {
