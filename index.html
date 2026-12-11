@@ -884,6 +884,34 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
 .opt-row[aria-checked=true] .switch{background:var(--sun)}
 .opt-row[aria-checked=true] .switch::after{transform:translateX(18px)}
+
+/* Bulk upload */
+.bulk{max-width:760px}
+.bulk-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bulk-count{flex:1;font-size:15px}
+.bulk-count b{font:800 20px var(--display);letter-spacing:-.01em}
+.bulk-count small{color:var(--muted);font-size:13.5px}
+.bulk-add{position:relative;overflow:hidden;height:38px}
+.bulk-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.bulk-total{height:6px;margin:0 0 18px}
+.bulk-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.bulk-item{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;padding:10px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+.bulk-item[data-state=posted]{opacity:.6}
+.bulk-item[data-state=failed]{border-color:var(--danger)}
+.bi-thumb{width:64px;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:var(--raise-2);display:grid;place-items:center;color:var(--muted)}
+.bi-thumb img{width:100%;height:100%;object-fit:cover}
+.bi-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.bi-cap{min-height:56px;resize:vertical;font-size:14px}
+.bi-meta{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.bi-meta span:first-child{flex:1}
+.bulk-item[data-state=failed] .bi-state{color:var(--danger)}
+.bulk-item[data-state=posted] .bi-state{color:var(--accent);font-weight:600}
+.bi-retry{font-size:12.5px;font-weight:700;color:var(--accent)}
+.bi-bar{height:3px;border-radius:2px;background:var(--raise-2);overflow:hidden}
+.bi-bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s ease}
+.bulk-actions{position:sticky;bottom:calc(var(--nav-h) + 8px);display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding:12px 0;background:linear-gradient(to top,var(--ink) 70%,transparent)}
+.bulk-actions .btn{height:46px;padding:0 22px}
+@media (max-width:720px){.bulk-actions .btn{flex:1}}
 </style>
 </head>
 
@@ -1018,13 +1046,13 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
     <h1 class="doc-title" id="uploadTitle">New post</h1>
     <form id="uploadForm" class="upload-layout">
       <div class="dropzone" id="dropzone">
-        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" required aria-label="Choose a video">
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime" multiple required aria-label="Choose videos">
         <video id="uploadPreview" muted loop playsinline hidden></video>
         <div class="drop-empty">
           <span class="drop-icon"><svg class="i"><use href="#i-film"/></svg></span>
           <div id="dropLabel"><strong>Drop a video</strong></div>
-          <small>MP4, WebM or MOV up to 100 MB. Vertical works best.</small>
-          <span class="pick">Select file</span>
+          <small>MP4, WebM or MOV up to 100 MB. Vertical works best.<br>Pick several at once to post them all.</small>
+          <span class="pick">Select files</span>
         </div>
         <span class="swap">Replace</span>
       </div>
@@ -1040,6 +1068,20 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
         <button class="btn btn-sun btn-block" id="uploadButton" disabled><svg class="i"><use href="#i-send"/></svg>Post to 4leaf</button>
       </div>
     </form>
+    <div class="bulk" id="bulk" hidden>
+      <div class="bulk-head">
+        <div class="bulk-count"><b id="bulkCount"></b><small id="bulkSummary"></small></div>
+        <label class="btn btn-ghost bulk-add"><svg class="i"><use href="#i-plus"/></svg>Add more<input type="file" id="bulkMore" accept="video/mp4,video/webm,video/quicktime" multiple></label>
+      </div>
+      <div class="progress bulk-total"><div id="bulkBar"></div></div>
+      <label class="field"><span class="field-label">Add to every caption <small>optional</small></span>
+        <input class="input" id="bulkTags" maxlength="60" placeholder="#fyp #kpop" autocomplete="off"></label>
+      <ol class="bulk-list" id="bulkList"></ol>
+      <div class="bulk-actions">
+        <button class="btn btn-ghost" id="bulkCancel" type="button">Cancel all</button>
+        <button class="btn btn-sun" id="bulkPost" type="button"><svg class="i"><use href="#i-send"/></svg>Post all</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -4189,6 +4231,11 @@ function updateDropLabel(){
 }
 
 $("videoFile").addEventListener("change",()=>{
+  if($("videoFile").files.length>1){
+    const files=[...$("videoFile").files];$("videoFile").value="";
+    discardPending();updateDropLabel();setUploadPreview(null);$("uploadButton").disabled=true;
+    bulkAdd(files);return;
+  }
   discardPending();
   updateDropLabel();
   const file=$("videoFile").files[0];
@@ -4247,6 +4294,180 @@ $("uploadForm").addEventListener("submit",async e=>{
 
 window.addEventListener("beforeunload",e=>{
   if(pending&&pending.state==="uploading"){e.preventDefault();e.returnValue="";}
+});
+
+
+// ---------- Bulk upload ----------
+// Picking several videos uploads them straight away (3 at a time) while captions are edited.
+// "Post all" publishes them in list order, each one as soon as its upload has finished.
+const BULK_MAX=100,BULK_PARALLEL=3;
+let bulkItems=[],bulkSeq=0,bulkPosting=false,bulkTimer=0;
+const fmtMB=b=>b>=1024**3?(b/1024**3).toFixed(1)+" GB":(b/1024**2).toFixed(1)+" MB";
+// "my_video-title (1).mp4" -> "my video title"
+const captionFromName=n=>n.replace(/\.[^.]+$/,"").replace(/\s*\(\d+\)$/,"").replace(/[_]+/g," ").replace(/\s+/g," ").trim().slice(0,160);
+function bulkAdd(files){
+  if(!currentUser){openAuth();return;}
+  const room=BULK_MAX-bulkItems.filter(i=>i.state!=="posted").length;
+  let skipped=0;
+  for(const file of files.slice(0,Math.max(0,room))){
+    const item={k:++bulkSeq,file,caption:captionFromName(file.name),state:"queued",percent:0,job:null,error:""};
+    if(!ALLOWED.includes(file.type)){item.state="failed";item.error="Not an MP4, WebM or MOV video";}
+    else if(file.size>MAX_SIZE){item.state="failed";item.error="Larger than 1 GB";}
+    bulkReset(item);
+    bulkItems.push(item);
+  }
+  skipped=files.length-Math.max(0,room);
+  if(skipped>0)toast(`You can add up to ${BULK_MAX} at a time, so ${skipped} weren't added`);
+  $("uploadForm").hidden=true;$("bulk").hidden=false;
+  bulkRender();bulkPump();bulkThumbs();
+  clearInterval(bulkTimer);bulkTimer=setInterval(bulkProgress,300);
+}
+// Each item gets a promise that settles when its upload finishes (renewed on retry).
+function bulkReset(item){
+  item.done=new Promise((res,rej)=>{item.resolve=res;item.reject=rej;});
+  item.done.catch(()=>{});
+}
+function bulkPump(){
+  const active=bulkItems.filter(i=>i.state==="uploading");
+  // Very large files are re-encoded in the browser first, which is heavy: let those run alone.
+  if(active.some(i=>shouldOptimize(i.file)))return;
+  for(const item of bulkItems){
+    if(item.state!=="queued")continue;
+    const heavy=shouldOptimize(item.file);
+    if(active.length>=BULK_PARALLEL||(heavy&&active.length))break;
+    item.state="uploading";item.job=startUpload(item.file);active.push(item);
+    item.job.promise.then(()=>{item.state="uploaded";item.resolve();},err=>{
+      item.state=err.cancelled?"removed":"failed";item.error=err.cancelled?"":err.message;item.reject(err);
+    }).finally(()=>{bulkRow(item);bulkProgress();bulkPump();});
+    if(heavy)break;
+  }
+  bulkProgress();
+}
+function bulkRowHTML(i){
+  return `<li class="bulk-item" data-k="${i.k}">
+    <span class="bi-thumb">${i.thumb?`<img src="${i.thumb}" alt="">`:icon("film")}</span>
+    <div class="bi-main">
+      <textarea class="input bi-cap" maxlength="160" rows="2" aria-label="Caption for ${escapeHTML(i.file.name)}" placeholder="Caption… add #hashtags"${i.state==="posted"||i.state==="posting"?" disabled":""}>${escapeHTML(i.caption)}</textarea>
+      <div class="bi-meta"><span class="bi-state"></span><span>${fmtMB(i.file.size)}</span></div>
+      <div class="bi-bar"><i></i></div>
+    </div>
+    <button class="icon-btn bi-x" type="button" aria-label="Remove ${escapeHTML(i.file.name)}">${icon("x")}</button>
+  </li>`;
+}
+function bulkRender(){$("bulkList").innerHTML=bulkItems.filter(i=>i.state!=="removed").map(bulkRowHTML).join("");bulkItems.forEach(bulkRow);bulkProgress();}
+const BULK_LABEL={queued:"Waiting",uploading:"Uploading",uploaded:"Uploaded",posting:"Posting…",posted:"Posted ✓",failed:"Failed"};
+function bulkRow(i){
+  const el=$("bulkList").querySelector(`[data-k="${i.k}"]`);
+  if(!el)return;
+  el.dataset.state=i.state;
+  const st=el.querySelector(".bi-state");
+  st.textContent=i.state==="uploading"?`${i.job?.stage==="optimizing"?"Optimizing":"Uploading"} ${i.job?.percent||0}%`
+    :i.state==="failed"?`Failed: ${i.error||"try again"}`:BULK_LABEL[i.state]||"";
+  el.querySelector(".bi-bar i").style.width=(i.state==="uploading"?i.job?.percent||0:["uploaded","posting","posted"].includes(i.state)?100:0)+"%";
+  if(i.state==="failed"&&!el.querySelector(".bi-retry")&&ALLOWED.includes(i.file.type)&&i.file.size<=MAX_SIZE)
+    st.insertAdjacentHTML("afterend",`<button class="bi-retry" type="button">Retry</button>`);
+  if(i.state!=="failed")el.querySelector(".bi-retry")?.remove();
+  el.querySelector(".bi-cap").disabled=i.state==="posted"||i.state==="posting";
+}
+function bulkProgress(){
+  const live=bulkItems.filter(i=>i.state!=="removed");
+  const n=live.length,posted=live.filter(i=>i.state==="posted").length,failed=live.filter(i=>i.state==="failed").length;
+  const total=live.reduce((a,i)=>a+i.file.size,0)||1;
+  const sent=live.reduce((a,i)=>a+i.file.size*(["uploaded","posting","posted"].includes(i.state)?1:i.state==="uploading"?(i.job?.percent||0)/100:0),0);
+  $("bulkCount").textContent=`${n} video${n===1?"":"s"}`;
+  $("bulkSummary").textContent=` · ${fmtMB(total)} · ${Math.round(sent/total*100)}% uploaded${posted?` · ${posted} posted`:""}${failed?` · ${failed} failed`:""}`;
+  $("bulkBar").style.width=(sent/total*100)+"%";
+  live.forEach(i=>{if(i.state==="uploading")bulkRow(i);});
+  const left=live.filter(i=>i.state!=="posted"&&i.state!=="failed").length;
+  $("bulkPost").disabled=bulkPosting||!left;
+  $("bulkPost").innerHTML=bulkPosting?`${icon("send")}Posting ${posted+1} of ${posted+left}…`:`${icon("send")}Post ${left} ${left===1?"video":"videos"}`;
+}
+// Small preview frames, made one at a time so a big batch doesn't decode dozens of videos at once.
+let bulkThumbBusy=false;
+async function bulkThumbs(){
+  if(bulkThumbBusy)return;bulkThumbBusy=true;
+  for(const i of bulkItems){
+    if(i.thumb||i.state==="removed"||i.state==="failed")continue;
+    i.thumb=await videoThumb(i.file).catch(()=>"");
+    const t=$("bulkList").querySelector(`[data-k="${i.k}"] .bi-thumb`);
+    if(t&&i.thumb)t.innerHTML=`<img src="${i.thumb}" alt="">`;
+  }
+  bulkThumbBusy=false;
+}
+function videoThumb(file){
+  return new Promise((resolve,reject)=>{
+    const v=document.createElement("video"),url=URL.createObjectURL(file);
+    const done=x=>{URL.revokeObjectURL(url);v.removeAttribute("src");v.load();x();};
+    v.muted=true;v.playsInline=true;v.preload="metadata";v.src=url;
+    v.onloadedmetadata=()=>{v.currentTime=Math.min(0.5,(v.duration||1)/2);};
+    v.onseeked=()=>{
+      const c=document.createElement("canvas"),w=96,h=Math.round(w*(v.videoHeight/v.videoWidth||16/9));
+      c.width=w;c.height=Math.min(h,192);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+      const d=c.toDataURL("image/jpeg",.7);done(()=>resolve(d));
+    };
+    v.onerror=()=>done(()=>reject(new Error("no preview")));
+    setTimeout(()=>done(()=>reject(new Error("timeout"))),8000);
+  });
+}
+async function bulkPostAll(){
+  if(bulkPosting||!currentUser)return;
+  bulkPosting=true;bulkProgress();
+  const extra=$("bulkTags").value.trim();
+  let posted=0;
+  for(const i of bulkItems){
+    if(["posted","removed","failed"].includes(i.state))continue;
+    try{await i.done;}catch{continue;} // failed uploads stay in the list with a Retry button
+    if(i.state==="removed")continue;
+    const caption=(i.caption.trim()||captionFromName(i.file.name)||"New video");
+    const title=(extra&&!caption.includes(extra)?`${caption} ${extra}`:caption).slice(0,160);
+    i.state="posting";bulkRow(i);
+    const {error}=await db.from("videos").insert({user_id:currentUser.id,title,description:null,storage_path:i.job.path,sound_id:null});
+    if(error){i.state="failed";i.error=error.message;} // the upload itself is fine: Retry just posts again
+    else{i.state="posted";posted++;}
+    bulkRow(i);bulkProgress();
+  }
+  bulkPosting=false;bulkProgress();
+  const failed=bulkItems.filter(i=>i.state==="failed").length;
+  if(posted)toast(`${posted} video${posted===1?"":"s"} posted${failed?` · ${failed} need${failed===1?"s":""} a retry`:""}`);
+  if(!failed&&posted){bulkClose();go("#/");loadVideos().then(()=>$("feed").scrollTo({top:0,behavior:"smooth"}));}
+  else if(posted)loadVideos();
+}
+function bulkClose(){
+  clearInterval(bulkTimer);bulkItems=[];$("bulkList").innerHTML="";$("bulkTags").value="";
+  $("bulk").hidden=true;$("uploadForm").hidden=false;
+}
+function bulkRemove(i){
+  if(i.state==="uploading")i.job?.cancel();
+  else if(i.state==="uploaded"&&i.job?.path)media("delete",{path:i.job.path}).catch(()=>{}); // don't leave unused files behind
+  if(i.state!=="posted")i.state="removed";
+  $("bulkList").querySelector(`[data-k="${i.k}"]`)?.remove();
+  bulkPump();bulkProgress();
+  if(!bulkItems.some(x=>x.state!=="removed"&&x.state!=="posted"))bulkClose();
+}
+$("bulkList").addEventListener("input",e=>{
+  const ta=e.target.closest(".bi-cap");if(!ta)return;
+  const i=bulkItems.find(x=>x.k===+ta.closest("[data-k]").dataset.k);if(i)i.caption=ta.value;
+});
+$("bulkList").addEventListener("click",e=>{
+  const li=e.target.closest("[data-k]");if(!li)return;
+  const i=bulkItems.find(x=>x.k===+li.dataset.k);if(!i)return;
+  if(e.target.closest(".bi-x"))bulkRemove(i);
+  else if(e.target.closest(".bi-retry")){
+    i.error="";bulkReset(i);
+    if(i.job?.state==="done"){i.state="uploaded";i.resolve();}else{i.state="queued";i.job=null;}
+    bulkRow(i);bulkPump();
+  }
+});
+$("bulkMore").addEventListener("change",()=>{const f=[...$("bulkMore").files];$("bulkMore").value="";bulkAdd(f);});
+$("bulkPost").addEventListener("click",bulkPostAll);
+$("bulkCancel").addEventListener("click",()=>{
+  if(bulkPosting)return;
+  if(bulkItems.some(i=>["uploading","uploaded","queued"].includes(i.state))&&!confirm("Cancel all uploads that haven't been posted?"))return;
+  [...bulkItems].forEach(i=>{if(i.state!=="posted")bulkRemove(i);});
+  bulkClose();
+});
+window.addEventListener("beforeunload",e=>{
+  if(bulkItems.some(i=>["queued","uploading","uploaded","posting"].includes(i.state))){e.preventDefault();e.returnValue="";}
 });
 
 // ---------- Search ----------
