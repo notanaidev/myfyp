@@ -48,26 +48,31 @@ Deno.serve(async (req) => {
     to = r.user_id; actor = r.actor_id;
     body = (VERB[r.type] ?? VERB.comment)(clip(r.body ?? ""));
     url = r.video_id ? `#/watch/${r.video_id}` : `#/u/${actor}`; tag = `n-${r.id}`;
+  } else if (table === "test") {
+    // Sent by hand from SQL to check a device: { table: "test", record: { user_id } }
+    to = r.user_id; actor = ""; body = "Notifications are working 🍀"; url = ""; tag = "test";
   } else return new Response("Ignored", { status: 200 });
   if (!to || to === actor) return new Response("Ignored", { status: 200 });
 
   const [{ data: who }, { data: subs }] = await Promise.all([
-    db.from("profiles").select("username,display_name").eq("id", actor).maybeSingle(),
+    actor ? db.from("profiles").select("username,display_name").eq("id", actor).maybeSingle() : Promise.resolve({ data: null }),
     db.from("push_subscriptions").select("endpoint,p256dh,auth").eq("user_id", to),
   ]);
-  const title = who?.display_name || `@${who?.username ?? "someone"}`;
+  const title = table === "test" ? "4leaf" : who?.display_name || `@${who?.username ?? "someone"}`;
   const payload = JSON.stringify({ title, body, url, tag });
 
   let sent = 0;
+  const failed: { code?: number; why?: string }[] = [];
   await Promise.all((subs ?? []).map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 60 * 60 * 24 });
       sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
+      failed.push({ code, why: String((e as { body?: string }).body ?? (e as Error).message).slice(0, 200) });
       // The device turned notifications off or the app was removed: forget it.
       if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
     }
   }));
-  return new Response(JSON.stringify({ sent }), { headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ sent, failed }), { headers: { "Content-Type": "application/json" } });
 });
