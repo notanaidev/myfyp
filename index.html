@@ -88,6 +88,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);
    no pinch/double-tap zoom, no page bounce. Typing fields still select and paste normally. */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
 img,video,a{-webkit-user-drag:none;-webkit-touch-callout:none}
+/* Home-screen app: keep the strip under the clock solid, so iPadOS has nothing colourful to blur there. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--ink);z-index:1000;pointer-events:none}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -191,7 +193,7 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 .seek:hover i::after,.seek.dragging i::after{opacity:1}
 .seek.dragging i{transition:none}
 
-#feed{position:fixed;top:0;bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;overflow-x:hidden;background:var(--ink);scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
+#feed{position:fixed;top:env(safe-area-inset-top);bottom:var(--nav-h);left:var(--side);right:0;overflow-y:auto;overflow-x:hidden;background:var(--ink);scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
 #feed::-webkit-scrollbar{display:none}
 .short{--ar:.5625;position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;gap:20px;padding:20px 0;overflow:hidden;user-select:none}
 .player{position:relative;height:100%;width:auto;max-width:calc(100vw - var(--side) - 230px);max-height:100%;aspect-ratio:var(--ar);background:#000;flex-shrink:0;overflow:hidden;cursor:pointer;touch-action:manipulation;border-radius:24px}
