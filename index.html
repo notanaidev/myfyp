@@ -1147,6 +1147,7 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
     <div class="segs" role="tablist" aria-label="Saved videos">
       <button role="tab" aria-selected="true" data-seg="saved" onclick="setSavedSeg('saved')"><svg class="i"><use href="#i-bookmark"/></svg>Bookmarks</button>
       <button role="tab" aria-selected="false" data-seg="liked" onclick="setSavedSeg('liked')"><svg class="i"><use href="#i-like"/></svg>Liked</button>
+      <button role="tab" aria-selected="false" data-seg="history" onclick="setSavedSeg('history')"><svg class="i"><use href="#i-history"/></svg>History</button>
     </div>
     <div class="video-grid" id="savedGrid"></div>
   </div>
@@ -3171,9 +3172,14 @@ async function renderSaved(){
   grid.innerHTML=gridNote("Loading…");
   const empty=seg==="saved"
     ?emptyNote("bookmark","No bookmarks yet","Tap the bookmark on any video to keep it here.")
+    :seg==="history"?emptyNote("history","Nothing watched yet","Videos you watch show up here, newest first.")
     :emptyNote("like","No liked videos yet","Double-tap a video or hit the heart to like it.");
   try{
-    const {data,error}=await db.from(seg==="saved"?"saved":"likes").select("video_id, created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+    if(seg==="history")flushWatch(); // include the video playing right now
+    // History comes from the watch records the For You ranking already keeps.
+    const {data,error}=await(seg==="history"
+      ?db.from("watches").select("video_id").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(120)
+      :db.from(seg==="saved"?"saved":"likes").select("video_id, created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}));
     if(error)throw error;
     const ids=(data||[]).map(r=>r.video_id);
     let ordered=[];
