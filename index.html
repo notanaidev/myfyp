@@ -912,6 +912,17 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
 .bulk-actions{position:sticky;bottom:calc(var(--nav-h) + 8px);display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding:12px 0;background:linear-gradient(to top,var(--ink) 70%,transparent)}
 .bulk-actions .btn{height:46px;padding:0 22px}
 @media (max-width:720px){.bulk-actions .btn{flex:1}}
+
+/* Profile links */
+.prof-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:440px}
+.prof-link{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:var(--raise);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--paper);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof-link .i{width:15px;height:15px;color:var(--accent);flex:none}
+.prof-link:hover{border-color:var(--accent)}
+.link-inputs{display:flex;flex-direction:column;gap:8px}
+.link-inputs:empty{display:none}
+.link-input{display:flex;gap:6px;align-items:center}
+.link-input .input{flex:1}
+.link-add{align-self:flex-start;height:36px;margin-top:8px}
 </style>
 </head>
 
@@ -1164,6 +1175,7 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
       <p class="prof-handle" id="userProfileHandle" hidden></p>
       <div class="stats" id="userProfileMeta"></div>
       <p class="prof-bio" id="userProfileBio" hidden></p>
+      <div class="prof-links" id="userProfileLinks" hidden></div>
       <div class="prof-actions" id="userProfileActions"></div>
     </div>
     <div class="segs" role="tablist" aria-label="Profile"><button role="tab" aria-selected="true"><svg class="i"><use href="#i-grid"/></svg>Posts</button></div>
@@ -1183,6 +1195,10 @@ a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;tex
       <label class="field"><span class="field-label">Display name <small id="displayCount">0/40</small></span><input class="input" id="profileDisplay" maxlength="40" autocomplete="nickname" placeholder="How your name shows on 4leaf" oninput="$('displayCount').textContent=this.value.length+'/40'"></label>
       <label class="field"><span class="field-label">Username <small id="usernameHint">3–20 letters, numbers or _</small></span><input class="input" id="profileName" maxlength="20" required autocomplete="off" aria-describedby="usernameHint"></label>
       <label class="field"><span class="field-label">Bio <small id="bioCount">0/160</small></span><textarea class="input" id="profileBio" maxlength="160" rows="3" placeholder="Tell people what you post about" oninput="$('bioCount').textContent=this.value.length+'/160'"></textarea></label>
+      <div class="field"><span class="field-label">Links <small>up to 5 · YouTube, Instagram…</small></span>
+        <div class="link-inputs" id="profileLinks"></div>
+        <button class="btn btn-ghost link-add" id="profileLinkAdd" type="button" onclick="addLinkInput('')"><svg class="i"><use href="#i-plus"/></svg>Add link</button>
+      </div>
       <p class="message" id="profileStatus" role="status"></p>
       <button class="btn btn-primary btn-block" id="profileSave">Save changes</button>
     </form>
@@ -3124,6 +3140,9 @@ async function renderProfile(uid){
   $("settingsLink").hidden=!mine;
   $("userProfileMeta").innerHTML="";
   $("userProfileBio").innerHTML=captionHTML(p.bio||"");$("userProfileBio").hidden=!p.bio;
+  const links=(p.links||[]).filter(safeLink);
+  $("userProfileLinks").innerHTML=links.map(l=>`<a class="prof-link" href="${escapeHTML(l)}" target="_blank" rel="noopener noreferrer nofollow ugc" title="${escapeHTML(l)}">${icon("link")}${escapeHTML(linkLabel(l))}</a>`).join("");
+  $("userProfileLinks").hidden=!links.length;
   $("userProfileActions").dataset.uid=uid;
   $("userProfileActions").innerHTML=(mine
     ?`<a class="btn btn-ghost" href="#/settings">Edit profile</a>`
@@ -3156,6 +3175,32 @@ async function renderProfile(uid){
   grid.innerHTML=videos.length?videos.map(v=>mine?`<div class="tile-wrap">${tileHTML(v,true)}<button class="tile-more" onclick="openManage('${escapeHTML(v.id)}')" aria-label="Edit or delete">${icon("more")}</button></div>`:tileHTML(v,true)).join("")
     :mine?emptyNote("film","Share your first video","Your posts will show up here.",`<a class="btn btn-sun" href="#/upload">Upload</a>`)
     :emptyNote("film","No posts yet","When they post, you'll see it here.");
+}
+
+
+// ---------- Profile links ----------
+const LINK_SITES=[["youtube.com","YouTube"],["youtu.be","YouTube"],["instagram.com","Instagram"],["tiktok.com","TikTok"],["x.com","X"],["twitter.com","X"],["twitch.tv","Twitch"],["spotify.com","Spotify"],["soundcloud.com","SoundCloud"],["discord.gg","Discord"],["discord.com","Discord"],["snapchat.com","Snapchat"],["pinterest.com","Pinterest"],["github.com","GitHub"],["roblox.com","Roblox"]];
+function safeLink(l){try{const u=new URL(l);return /^https?:$/.test(u.protocol)&&l.length<=200;}catch{return false;}}
+function linkLabel(l){
+  const u=new URL(l),host=u.hostname.replace(/^www\.|^m\./,"");
+  const site=LINK_SITES.find(([d])=>host===d||host.endsWith("."+d));
+  const handle=u.pathname.split("/").find(x=>x.startsWith("@"));
+  return site?(handle?`${site[1]} ${decodeURIComponent(handle)}`:site[1]):host;
+}
+function addLinkInput(value){
+  if($("profileLinks").children.length>=5)return;
+  $("profileLinks").insertAdjacentHTML("beforeend",`<div class="link-input"><input class="input" type="url" inputmode="url" maxlength="200" autocomplete="url" placeholder="youtube.com/@yourname" aria-label="Link" value="${escapeHTML(value)}"><button class="icon-btn" type="button" aria-label="Remove link" onclick="this.parentNode.remove();syncLinkAdd()">${icon("x")}</button></div>`);
+  syncLinkAdd();
+  if(!value)$("profileLinks").lastElementChild.querySelector("input").focus();
+}
+function syncLinkAdd(){$("profileLinkAdd").hidden=$("profileLinks").children.length>=5;}
+// "youtube.com/@me" -> "https://youtube.com/@me"; throws with a readable message on a bad one.
+function readLinkInputs(){
+  return [...$("profileLinks").querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean).map(v=>{
+    const l=/^https?:\/\//i.test(v)?v:"https://"+v;
+    if(!safeLink(l)||/[\s<>"]/.test(l)||!new URL(l).hostname.includes("."))throw new Error(`"${v}" doesn't look like a web link.`);
+    return l;
+  });
 }
 
 // ---------- Saved list ----------
@@ -3853,6 +3898,7 @@ function renderSettings(){
   $("profileName").readOnly=!!next;
   $("usernameHint").textContent=next?`You can change it again on ${next.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}`:me?.username_changed_at?"You can change this once a week":"3–20 letters, numbers or _";
   $("profileBio").value=me?.bio||"";$("bioCount").textContent=$("profileBio").value.length+"/160";
+  $("profileLinks").innerHTML="";(me?.links||[]).forEach(addLinkInput);syncLinkAdd();
   $("profilePreview").innerHTML=avatarHTML(me||{username:currentUser.email},"lg");
   avatarBlob=null;$("avatarFile").value="";
   setMessage("profileStatus","");
@@ -4036,6 +4082,7 @@ $("profileForm").addEventListener("submit",async e=>{
   if(!db||!currentUser)return;
   const username=$("profileName").value.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,20}$/.test(username)){setMessage("profileStatus","Username: 3–20 letters, numbers or underscores.","error");return;}
+  try{readLinkInputs();}catch(err){setMessage("profileStatus",err.message,"error");return;}
   const btn=$("profileSave");
   setBusy(btn,true);setMessage("profileStatus","");
   try{
@@ -4048,7 +4095,8 @@ $("profileForm").addEventListener("submit",async e=>{
       avatar_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
     }
     const display_name=$("profileDisplay").value.replace(/\s+/g," ").trim()||null;
-    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username,display_name,avatar_url,bio:$("profileBio").value.trim()||null}).select().single();
+    const links=readLinkInputs();
+    const {data,error}=await db.from("profiles").upsert({id:currentUser.id,username,display_name,avatar_url,bio:$("profileBio").value.trim()||null,links}).select().single();
     if(error){
       const when=/Next change: (\S+)/.exec(error.message||"");
       throw error.code==="23505"?new Error("That username is taken."):when?new Error(`You can change your username once a week. Try again on ${new Date(when[1]).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}.`):error;
