@@ -39,22 +39,29 @@ grant execute on function public.save_push_subscription(text, text, text) to aut
 grant execute on function public.remove_push_subscription(text) to authenticated;
 
 -- New activity or DM -> ask the push-send edge function to deliver it, only if the person has a device on.
--- The shared secret lives in Vault (name: push_hook_secret) and in the function's PUSH_HOOK_SECRET.
+-- The shared secret lives in Vault (name: push_hook_secret). Failures are logged to push_errors, never raised.
+create table if not exists public.push_errors (at timestamptz not null default now(), err text);
+alter table public.push_errors enable row level security;
+revoke all on public.push_errors from anon, authenticated;
+
 create or replace function public.push_on_insert() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare target uuid; secret text;
+declare target uuid; secret text; rec jsonb := to_jsonb(new);
 begin
-  target := case when tg_table_name = 'messages' then new.recipient_id else new.user_id end;
-  if not exists (select 1 from public.push_subscriptions where user_id = target) then return new; end if;
+  -- messages has recipient_id, notifications has user_id; read through jsonb so either table works.
+  target := coalesce(rec->>'recipient_id', rec->>'user_id')::uuid;
+  if target is null or not exists (select 1 from public.push_subscriptions where user_id = target) then return new; end if;
   select decrypted_secret into secret from vault.decrypted_secrets where name = 'push_hook_secret';
   perform net.http_post(
     url := 'https://vnserqkirzpuxnnqmouc.supabase.co/functions/v1/push-send',
-    body := jsonb_build_object('table', tg_table_name, 'record', to_jsonb(new)),
+    body := jsonb_build_object('table', tg_table_name, 'record', rec),
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-push-secret', coalesce(secret, ''))
   );
   return new;
 exception when others then
-  return new; -- a failed push must never block the like, comment or DM itself
+  -- A failed push must never block the like, comment or DM itself; keep the reason for debugging.
+  insert into public.push_errors (err) values (tg_table_name || ': ' || sqlstate || ' ' || sqlerrm);
+  return new;
 end $$;
 
 drop trigger if exists notifications_push on public.notifications;
