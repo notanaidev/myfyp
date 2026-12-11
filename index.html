@@ -4865,7 +4865,6 @@ $("feed").addEventListener("ended",e=>{
 // Captions: Cloudinary transcribes each video once and stores "<public id>.transcript" (timed words).
 // A video that reuses another's sound gets that video's subtitles, since that's the audio playing.
 const captionCache=new Map(); // public id -> {cues} | {pending:time}
-const ccRequested=new Set();
 function ccSource(v){return (v.sound_id&&soundSources[v.sound_id])||v;}
 const publicId=v=>v.storage_path.replace(/\.[^.]+$/,"");
 function buildCues(json){
@@ -4881,21 +4880,22 @@ function buildCues(json){
   }
   return cues.map(c=>({start:c.start,end:c.end,text:c.words.join(" ")}));
 }
+// Cloudinary serves a transcript reliably only at its versioned URL; the server finds and stores the version.
 async function loadCaptions(id){
   if(!ccOn||!id)return;
   const v=allVideos.find(x=>String(x.id)===String(id));
   if(!v?.storage_path)return;
   const src=ccSource(v),key=publicId(src),have=captionCache.get(key);
   if(have?.cues||(have?.pending&&Date.now()-have.pending<20000))return;
+  captionCache.set(key,{pending:Date.now()});
   try{
-    const r=await fetch(`${CLD.replace("/video/upload","/raw/upload")}/${key}.transcript?t=${Math.floor(Date.now()/20000)}`);
-    if(r.ok){captionCache.set(key,{cues:buildCues(await r.json())});}
-    else{
-      captionCache.set(key,{pending:Date.now()});
-      // Ask once per video; the server only transcribes each video one time.
-      if(currentUser&&!ccRequested.has(key)){ccRequested.add(key);media("transcribe",{video_id:src.id}).catch(()=>{});}
+    let ver=src.transcript_version;
+    if(!ver&&currentUser){ver=(await media("transcribe",{video_id:src.id}))?.version;if(ver)src.transcript_version=ver;}
+    if(ver){
+      const r=await fetch(`${CLD.replace("/video/upload","/raw/upload")}/v${ver}/${key}.transcript`);
+      if(r.ok)captionCache.set(key,{cues:buildCues(await r.json())});
     }
-  }catch{captionCache.set(key,{pending:Date.now()});}
+  }catch{}
   if(activeVideo&&String(activeId)===String(id))renderCC(activeVideo);
 }
 // While waiting for a transcript, check again every 20 seconds.
