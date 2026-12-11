@@ -2084,7 +2084,10 @@ function setupObserver(){
       const index=Number(bestSection.dataset.index)||0;
 
       // Anything else still playing (e.g. a swipe reversed mid-glide) stops now.
-      document.querySelectorAll("#feed video").forEach(o=>{if(o!==video&&o!==activeVideo&&!o.paused)o.pause();});
+      document.querySelectorAll("#feed video").forEach(o=>{if(o!==video&&!o.paused){o.pause();delete o.dataset.early;}});
+      // A video started during the swipe restarts from the top on landing: its sound needs ~0.2s to
+      // come up on iPads, so this way nothing is missed and the video "begins" when it lands.
+      if(video.dataset.early){delete video.dataset.early;if(video.currentTime<1.5)video.currentTime=0;}
       if(video!==activeVideo){
         playbackRequest++;
         flushWatch();
@@ -2369,15 +2372,15 @@ function glideFeed(top,speed=0){
     let target=base;
     if(dy<-h*0.2||v<-0.3)target=base+1;
     else if(dy>h*0.2||v>0.3)target=base-1;
-    // iPads only let a video start with sound from inside a touch. Calling play() here (and pausing straight
-    // away, so nothing is heard or moves) gives this video that permission; it really starts when the swipe lands.
-    // The old video keeps its sound until then, which also keeps the iPad's audio running so the new sound isn't late.
+    // Start the incoming video right now, inside the touch: iPads only let videos with sound start
+    // during a tap or swipe, and it also gets the video going while it slides in.
     const next=target!==base&&f.querySelectorAll(".short")[target]?.querySelector("video");
     if(next){
       if(!next.getAttribute("src")&&next.dataset.src){next.preload="auto";next.src=next.dataset.src;} // not preloaded yet (fast swiping)
+      if(activeVideo&&activeVideo!==next)activeVideo.muted=true; // paused once the swipe lands
       next.muted=!soundOn;
+      next.dataset.early="1";
       next.play().catch(()=>{});
-      next.pause();
     }
     glideFeed(target*h,v);
   };
