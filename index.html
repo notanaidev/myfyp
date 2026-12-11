@@ -1998,59 +1998,30 @@ function resetVideo(video){
 async function startActiveVideo(video,section){
   const request=++playbackRequest;
   const source=video.dataset.src;
-  if(source&&video.getAttribute("src")!==source){
-    video.src=source;
-    video.load();
-  }
+  if(source&&video.getAttribute("src")!==source)video.src=source;
   video.muted=!soundOn;
   video.playsInline=true;
-  // Only show the spinner if there's actually something to wait for (it may already be playing from the swipe).
   section.classList.toggle("loading",video.paused||video.readyState<3);
   section.classList.remove("video-error");
-
-  // Wait for the first usable frame, but never leave the feed stuck forever.
-  if(video.readyState<2){
-    await new Promise(resolve=>{
-      let finished=false;
-      const done=()=>{
-        if(finished)return;
-        finished=true;
-        clearTimeout(timeout);
-        video.removeEventListener("loadeddata",done);
-        video.removeEventListener("canplay",done);
-        video.removeEventListener("error",done);
-        resolve();
-      };
-      const timeout=setTimeout(done,7000);
-      video.addEventListener("loadeddata",done,{once:true});
-      video.addEventListener("canplay",done,{once:true});
-      video.addEventListener("error",done,{once:true});
-      if(video.readyState>=2||video.error)done();
-    });
-  }
-
-  if(request!==playbackRequest||activeVideo!==video||document.hidden||section.classList.contains("paused")||document.body.dataset.page!=="feed")return;
-  if(video.error){section.classList.remove("loading");section.classList.add("video-error");return;}
-  if(video.readyState<2){
-    // A late network response can still recover this active item.
-    section.classList.add("loading");
-    return;
-  }
-  video.muted=!soundOn;
-  try{
-    try{await video.play();}
-    catch(error){
-      // iPads refuse sound outside a touch; muted playback is always allowed. A tap brings the sound back.
-      if(error?.name!=="NotAllowedError"||video.muted)throw error;
-      video.muted=true;await video.play();
-    }
-    if(request===playbackRequest&&!video.paused&&video.readyState>=3)section.classList.remove("loading");
-  }catch(error){
+  if(document.hidden||section.classList.contains("paused")||document.body.dataset.page!=="feed")return;
+  // play() is called right away, never after waiting: when this runs as a swipe lands it still counts as part
+  // of the touch, which iPads require before a video may play with sound. If it isn't loaded yet it simply
+  // starts as soon as it can.
+  const fail=error=>{
     if(request===playbackRequest&&activeVideo===video&&error?.name!=="AbortError"){
       section.classList.remove("loading");
-      section.classList.add("paused");
+      if(video.error)section.classList.add("video-error");else section.classList.add("paused");
     }
+  };
+  try{await video.play();}
+  catch(error){
+    if(request!==playbackRequest||activeVideo!==video)return;
+    // Sound refused (no touch involved, e.g. auto scroll): play muted instead of stopping. A tap turns the sound on.
+    if(error?.name!=="NotAllowedError"||video.muted){fail(error);return;}
+    video.muted=true;
+    try{await video.play();}catch(e){fail(e);return;}
   }
+  if(request===playbackRequest&&!video.paused&&video.readyState>=3)section.classList.remove("loading");
 }
 
 let feedLanded=null,pendingWarm=null;
@@ -2084,10 +2055,7 @@ function setupObserver(){
       const index=Number(bestSection.dataset.index)||0;
 
       // Anything else still playing (e.g. a swipe reversed mid-glide) stops now.
-      document.querySelectorAll("#feed video").forEach(o=>{if(o!==video&&!o.paused){o.pause();delete o.dataset.early;}});
-      // A video started during the swipe restarts from the top on landing: its sound needs ~0.2s to
-      // come up on iPads, so this way nothing is missed and the video "begins" when it lands.
-      if(video.dataset.early){delete video.dataset.early;if(video.currentTime<1.5)video.currentTime=0;}
+      document.querySelectorAll("#feed video").forEach(o=>{if(o!==video&&o!==activeVideo&&!o.paused)o.pause();});
       if(video!==activeVideo){
         playbackRequest++;
         flushWatch();
@@ -2313,7 +2281,7 @@ function pageFeed(dir){
 // ---------- Paging ----------
 // TikTok-style: on touch the feed follows the finger 1:1, then glides exactly one video up or down
 // (or back) with an ease-out, however hard it was flicked. Mouse wheels and trackpads keep native snapping.
-let glideFrame=0;
+let glideFrame=0,glideTimer=0;
 function endPaging(){
   $("feed").classList.remove("paging");
   feedLanded?.();
@@ -2333,9 +2301,12 @@ function glideFeed(top,speed=0){
     const t=Math.min(1,(now-t0)/dur);
     f.scrollTop=from+dist*ease(t);
     if(t<1)glideFrame=requestAnimationFrame(step);
-    else{glideFrame=0;f.scrollTop=top;endPaging();}
   };
   glideFrame=requestAnimationFrame(step);
+  // Landing (and so starting the next video) runs from a timer set during the touch: iPads count timers
+  // under a second old as part of the touch, so the new video may start with sound.
+  clearTimeout(glideTimer);
+  glideTimer=setTimeout(()=>{cancelAnimationFrame(glideFrame);glideFrame=0;f.scrollTop=top;endPaging();},dur);
 }
 (()=>{
   const f=$("feed");
@@ -2343,7 +2314,7 @@ function glideFeed(top,speed=0){
   f.addEventListener("touchstart",e=>{
     tracking=false;
     if(e.touches.length!==1||e.target.closest(".seek,input,textarea,select"))return;
-    cancelAnimationFrame(glideFrame);glideFrame=0;
+    cancelAnimationFrame(glideFrame);glideFrame=0;clearTimeout(glideTimer);
     f.classList.add("paging");
     const t=e.touches[0];
     x0=t.clientX;y0=t.clientY;top0=f.scrollTop;axis=null;samples=[[e.timeStamp,y0]];tracking=true;
@@ -2372,16 +2343,9 @@ function glideFeed(top,speed=0){
     let target=base;
     if(dy<-h*0.2||v<-0.3)target=base+1;
     else if(dy>h*0.2||v>0.3)target=base-1;
-    // Start the incoming video right now, inside the touch: iPads only let videos with sound start
-    // during a tap or swipe, and it also gets the video going while it slides in.
+    // Not preloaded yet (very fast swiping): start loading it now so it's ready when the swipe lands.
     const next=target!==base&&f.querySelectorAll(".short")[target]?.querySelector("video");
-    if(next){
-      if(!next.getAttribute("src")&&next.dataset.src){next.preload="auto";next.src=next.dataset.src;} // not preloaded yet (fast swiping)
-      if(activeVideo&&activeVideo!==next)activeVideo.muted=true; // paused once the swipe lands
-      next.muted=!soundOn;
-      next.dataset.early="1";
-      next.play().catch(()=>{});
-    }
+    if(next&&!next.getAttribute("src")&&next.dataset.src){next.preload="auto";next.src=next.dataset.src;}
     glideFeed(target*h,v);
   };
   f.addEventListener("touchend",end,{passive:true});
