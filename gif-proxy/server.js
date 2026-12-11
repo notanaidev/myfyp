@@ -101,12 +101,28 @@ function parsePreview(page) {
     site: (metaContent(html, ["og:site_name", "application-name"]) || new URL(url).hostname.replace(/^www\./, "")).slice(0, 80),
   };
 }
+// YouTube and TikTok block server-side page reads, but publish official oEmbed previews.
+const OEMBED = [
+  [/^(www\.|m\.|music\.)?youtube\.com$|^youtu\.be$/i, "https://www.youtube.com/oembed?format=json&url=", "YouTube"],
+  [/^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/i, "https://www.tiktok.com/oembed?url=", "TikTok"],
+];
+async function oembed(raw) {
+  let host;
+  try { host = new URL(raw).hostname; } catch { return null; }
+  const hit = OEMBED.find(([re]) => re.test(host));
+  if (!hit) return null;
+  const r = await fetch(hit[1] + encodeURIComponent(raw), { signal: AbortSignal.timeout(6000), headers: { "User-Agent": UA } });
+  if (!r.ok) return null;
+  const j = await r.json();
+  const image = /^https:\/\//.test(j.thumbnail_url || "") ? j.thumbnail_url : "";
+  return { url: raw, title: String(j.title || "").slice(0, 200), description: j.author_name ? String(j.author_name).slice(0, 300) : "", image, site: hit[2] };
+}
 const previewCache = new Map();
 async function preview(raw) {
   const hit = previewCache.get(raw);
   if (hit && Date.now() - hit.at < (hit.ok ? 6 * 3600e3 : 10 * 60e3)) return hit;
   let entry;
-  try { entry = { ok: true, data: parsePreview(await fetchPage(raw)) }; }
+  try { entry = { ok: true, data: (await oembed(raw).catch(() => null)) || parsePreview(await fetchPage(raw)) }; }
   catch { entry = { ok: false, data: null }; }
   entry.at = Date.now();
   if (previewCache.size > 1000) previewCache.delete(previewCache.keys().next().value);
