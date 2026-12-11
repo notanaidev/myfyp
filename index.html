@@ -1594,7 +1594,7 @@ function showPage(name){
     if(activeVideo)activeVideo.pause();
     document.querySelector(`.page[data-page="${name}"]`).scrollTop=0;
   }else if(was&&was!=="feed"&&activeVideo&&!activeVideo.closest(".short")?.classList.contains("paused")){
-    activeVideo.play().catch(()=>{});
+    startActiveVideo(activeVideo,activeVideo.closest(".short"));
   }
   if(name!=="upload")$("uploadPreview").pause();
 }
@@ -2083,6 +2083,11 @@ function setupObserver(){
       if(!video)return;
       const index=Number(bestSection.dataset.index)||0;
 
+      // Anything else still playing (e.g. a swipe reversed mid-glide) stops now.
+      document.querySelectorAll("#feed video").forEach(o=>{if(o!==video&&!o.paused){o.pause();delete o.dataset.early;}});
+      // A video started during the swipe restarts from the top on landing: its sound needs ~0.2s to
+      // come up on iPads, so this way nothing is missed and the video "begins" when it lands.
+      if(video.dataset.early){delete video.dataset.early;if(video.currentTime<1.5)video.currentTime=0;}
       if(video!==activeVideo){
         playbackRequest++;
         flushWatch();
@@ -2374,6 +2379,7 @@ function glideFeed(top,speed=0){
       if(!next.getAttribute("src")&&next.dataset.src){next.preload="auto";next.src=next.dataset.src;} // not preloaded yet (fast swiping)
       if(activeVideo&&activeVideo!==next)activeVideo.muted=true; // paused once the swipe lands
       next.muted=!soundOn;
+      next.dataset.early="1";
       next.play().catch(()=>{});
     }
     glideFeed(target*h,v);
@@ -5091,7 +5097,7 @@ document.addEventListener("visibilitychange",()=>{
     if(activeVideo)activeVideo.pause();
   }else if(activeVideo){
     const section=activeVideo.closest(".short");
-    if(section&&!section.classList.contains("paused")&&document.body.dataset.page==="feed")activeVideo.play().catch(()=>{});
+    if(section&&!section.classList.contains("paused")&&document.body.dataset.page==="feed")startActiveVideo(activeVideo,section);
   }
 });
 window.addEventListener("offline",()=>toast("You're offline"));
