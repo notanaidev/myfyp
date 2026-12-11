@@ -2358,6 +2358,14 @@ function glideFeed(top,speed=0){
     let target=base;
     if(dy<-h*0.2||v<-0.3)target=base+1;
     else if(dy>h*0.2||v>0.3)target=base-1;
+    // Start the incoming video right now, inside the touch: iPads only let videos with sound start
+    // during a tap or swipe, and it also gets the video going while it slides in.
+    const next=target!==base&&f.querySelectorAll(".short")[target]?.querySelector("video");
+    if(next&&next.getAttribute("src")){
+      if(activeVideo&&activeVideo!==next)activeVideo.muted=true; // paused once the swipe lands
+      next.muted=!soundOn;
+      next.play().catch(()=>{});
+    }
     glideFeed(target*h,v);
   };
   f.addEventListener("touchend",end,{passive:true});
