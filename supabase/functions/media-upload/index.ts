@@ -11,6 +11,7 @@ const MAX_VIDEO = 100 * 1024 ** 2; // Cloudinary free plan limit
 const MAX_IMAGE = 10 * 1024 ** 2; // Cloudinary free plan image limit
 const IMAGE_API = "https://api.cloudinary.com/v1_1/vfengiep/image";
 const STREAM = "c_limit,w_1280,h_1280,q_auto,vc_h264"; // must match index.html's videoURL
+const LITE = "c_limit,w_960,h_960,q_auto:eco,vc_h264"; // lighter copy for slow devices/connections; must match index.html
 const PATH = /^([0-9a-f-]{36}\/[0-9a-f-]{36})\.[a-z0-9]+$/; // "<user id>/<uuid>.<ext>"
 
 const cors = {
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
     const public_id = `${user.id}/${crypto.randomUUID()}`;
     // Have Cloudinary build the streaming copy (H.264, max 1280px, auto quality) right after upload,
     // so the first viewer doesn't wait for it. Must match the transformation in index.html's videoURL.
-    const params = { eager: `${STREAM}/mp4`, eager_async: "true", public_id, timestamp };
+    const params = { eager: `${STREAM}/mp4|${LITE}/mp4`, eager_async: "true", public_id, timestamp };
     return json({
       url: `${API}/upload`,
       fields: { ...params, api_key: KEY, signature: sign(params, SECRET) },
@@ -70,7 +71,7 @@ Deno.serve(async (req) => {
     if (!m || !m[1].startsWith(user.id + "/")) return json({ error: "Not your file." }, 403);
     if (!src) return json({ error: "Unknown sound." }, 400);
     const params = {
-      eager: `${STREAM}/ac_none/l_audio:${src[1].replace("/", ":")}/fl_layer_apply/mp4`,
+      eager: [STREAM, LITE].map((t) => `${t}/ac_none/l_audio:${src[1].replace("/", ":")}/fl_layer_apply/mp4`).join("|"),
       eager_async: "true", public_id: m[1], timestamp, type: "upload",
     };
     const form = new URLSearchParams({ ...params, api_key: KEY, signature: sign(params, SECRET) });

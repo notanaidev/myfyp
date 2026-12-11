@@ -200,6 +200,9 @@ textarea.input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;res
 #feed::-webkit-scrollbar{display:none}
 @media (pointer:coarse){#feed{touch-action:none}}
 #feed.paging{scroll-snap-type:none}
+/* Weak devices: don't draw videos far off screen, and only animate the one that's playing. */
+.short{content-visibility:auto;contain-intrinsic-size:auto 100vh}
+.short:not(.active) .disc,.short:not(.active) .sound .track span{animation-play-state:paused}
 .short{--ar:.5625;position:relative;width:100%;height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;gap:20px;padding:0;overflow:hidden;user-select:none}
 .player{position:relative;height:100%;width:auto;max-width:calc(100vw - var(--side) - 230px);max-height:100%;aspect-ratio:var(--ar);background:#000;flex-shrink:0;overflow:hidden;cursor:pointer;touch-action:manipulation}
 .player video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
@@ -1523,13 +1526,33 @@ function setBusy(btn,on){btn.classList.toggle("busy",on);btn.disabled=on;}
 const CLD=`https://res.cloudinary.com/${CLOUDINARY_CLOUD}/video/upload`;
 // Streaming copy built by Cloudinary at upload (see media-upload); same transformation string.
 const STREAM="c_limit,w_1280,h_1280,q_auto,vc_h264";
+// Lighter copy (960px, smaller file) for slow devices and connections; also built at upload (see media-upload).
+const LITE="c_limit,w_960,h_960,q_auto:eco,vc_h264";
+// Lite when the device says it's weak or saving data, or after this device stalled recently (remembered for a day).
+const LITE_KEY="4leaf_lite_until";
+let liteMode=(()=>{
+  const c=navigator.connection;
+  if(c?.saveData||/(^|-)2g|3g/.test(c?.effectiveType||"")||(navigator.deviceMemory&&navigator.deviceMemory<=2))return true;
+  try{return Number(localStorage.getItem(LITE_KEY))>Date.now();}catch{return false;}
+})();
 // Source videos of reused sounds, by id (null once a source is gone).
 const soundSources={};
-function videoURL(v){
+function videoURL(v,q=liteMode?LITE:STREAM){
   const path=v.storage_path.replace(/\.[^.]+$/,".mp4"),src=v.sound_id&&soundSources[v.sound_id];
   // A reused sound: drop the video's own audio and lay the source video's audio over it (pre-built by media-upload).
-  if(src)return `${CLD}/${STREAM}/ac_none/l_audio:${src.storage_path.replace(/\.[^.]+$/,"").replace("/",":")}/fl_layer_apply/${path}`;
-  return `${CLD}/${STREAM}/${path}`;
+  if(src)return `${CLD}/${q}/ac_none/l_audio:${src.storage_path.replace(/\.[^.]+$/,"").replace("/",":")}/fl_layer_apply/${path}`;
+  return `${CLD}/${q}/${path}`;
+}
+// Switch the rest of the feed to the lighter copy after repeated stalls on this device.
+let stalls=0;
+function noteStall(){
+  if(liteMode||++stalls<2)return;
+  liteMode=true;
+  try{localStorage.setItem(LITE_KEY,String(Date.now()+864e5));}catch{}
+  document.querySelectorAll("#feed .short").forEach(sec=>{
+    const v=allVideos.find(x=>String(x.id)===sec.dataset.id),el=sec.querySelector("video");
+    if(v&&el&&!el.getAttribute("src"))el.dataset.src=videoURL(v); // videos already loading keep going
+  });
 }
 function posterURL(v){return `${CLD}/so_0,w_720,c_limit,q_auto,f_auto/${v.storage_path.replace(/\.[^.]+$/,".jpg")}`;}
 
@@ -1969,7 +1992,7 @@ function warmVideos(activeIndex){
   sections.forEach((section,index)=>{
     const video=section.querySelector("video");
     if(!video)return;
-    const inWindow=index>=activeIndex-1&&index<=activeIndex+2;
+    const inWindow=liteMode?index>=activeIndex&&index<=activeIndex+1:index>=activeIndex-1&&index<=activeIndex+2;
     // Neighbours start loading once the active video can play, so they don't slow its start.
     if(index===activeIndex||(primaryReady&&inWindow)){
       video.preload="auto";
@@ -2024,7 +2047,7 @@ async function startActiveVideo(video,section){
   if(request===playbackRequest&&!video.paused&&video.readyState>=3)section.classList.remove("loading");
 }
 
-let feedLanded=null,pendingWarm=null;
+let feedLanded=null,pendingWarm=null,activatedAt=0;
 // Make a section's video the one playing. play() comes first (it must run inside the touch on iPads and
 // should start as fast as possible); loading the neighbouring videos comes after.
 function activateSection(section){
@@ -2033,8 +2056,11 @@ function activateSection(section){
   playbackRequest++;
   flushWatch();
   if(activeVideo)resetVideo(activeVideo);
+  activeVideo?.closest(".short")?.classList.remove("active");
   activeVideo=video;
   activeId=section.dataset.id;
+  section.classList.add("active");
+  activatedAt=performance.now();
   video.loop=!autoScroll;
   section.classList.remove("paused","video-error");
   startActiveVideo(video,section);
@@ -2095,11 +2121,22 @@ $("feed").addEventListener("playing",e=>{
 },true);
 $("feed").addEventListener("waiting",e=>{
   const video=e.target;
-  if(video.tagName==="VIDEO"&&video===activeVideo)video.closest(".short")?.classList.add("loading");
+  if(video.tagName!=="VIDEO"||video!==activeVideo)return;
+  video.closest(".short")?.classList.add("loading");
+  if(video.currentTime>0.3)noteStall(); // ran out of video mid-play
+},true);
+$("feed").addEventListener("playing",e=>{
+  if(e.target===activeVideo&&activatedAt&&performance.now()-activatedAt>2500)noteStall(); // slow to start
+  activatedAt=0;
 },true);
 $("feed").addEventListener("error",e=>{
   const video=e.target;
   if(video.tagName!=="VIDEO")return;
+  // The lighter copy of an older video may not exist yet: fall back to the normal one.
+  if(video.getAttribute("src")?.includes(LITE)){
+    const v=allVideos.find(x=>String(x.id)===video.closest(".short")?.dataset.id);
+    if(v){video.dataset.src=videoURL(v,STREAM);video.src=video.dataset.src;if(video===activeVideo)video.play().catch(()=>{});return;}
+  }
   const section=video.closest(".short");
   section?.classList.remove("loading");
   section?.classList.add("video-error");
