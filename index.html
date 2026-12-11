@@ -33,6 +33,9 @@ document.documentElement.dataset.theme=t;})();
 <meta name="twitter:image" content="https://notanaidev.github.io/myfyp/icons/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://vnserqkirzpuxnnqmouc.supabase.co" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1526,7 +1529,7 @@ function videoURL(v){
   if(src)return `${CLD}/${STREAM}/ac_none/l_audio:${src.storage_path.replace(/\.[^.]+$/,"").replace("/",":")}/fl_layer_apply/${path}`;
   return `${CLD}/${STREAM}/${path}`;
 }
-function posterURL(v){return `${CLD}/so_0,w_720,c_limit/${v.storage_path.replace(/\.[^.]+$/,".jpg")}`;}
+function posterURL(v){return `${CLD}/so_0,w_720,c_limit,q_auto,f_auto/${v.storage_path.replace(/\.[^.]+$/,".jpg")}`;}
 
 // Queries that hide soft-deleted videos (falls back if the column hasn't been migrated yet)
 async function liveVideos(build,finish=q=>q){
@@ -1659,16 +1662,19 @@ $("resetForm").addEventListener("submit",async e=>{
   toast("Password updated");
 });
 
+let userDataLoad=null;
 async function updateAccount(){
   if(!db)return;
   try{
-    const {data}=await db.auth.getUser();
-    currentUser=data?.user||null;
+    // The stored session is enough here (the database checks the token on every request), and it needs no network trip.
+    const {data}=await db.auth.getSession();
+    currentUser=data?.session?.user||null;
     const uid=currentUser?currentUser.id:null;
     $("navSignIn").hidden=!!currentUser;
+    if(uid===lastUid&&userDataLoad)await userDataLoad; // another call is already loading this user's data
     if(uid!==lastUid){
       lastUid=uid;
-      await Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks(),loadAdmin()]);
+      await (userDataLoad=Promise.all([loadMyProfile(),loadMyLikes(),loadMySaved(),loadMyFollowing(),loadMyBlocks(),loadAdmin()]));
       updateLikeUI();
       maybeOnboard();
       syncPush();
@@ -1687,6 +1693,7 @@ if(db)db.auth.onAuthStateChange(event=>{
 // ---------- Feed data ----------
 // For You comes ranked from the database (see supabase/for-you.sql); Following stays newest first.
 const FEED_SEED=Math.random().toString(36).slice(2);
+let firstPage=null;
 async function fetchVideosPage(offset,size){
   if(!db)return {data:[],error:null};
   if(feedMode==="foryou"){
@@ -1947,20 +1954,27 @@ function appendLoopBatch(){
 let playbackRequest=0;
 
 function warmVideos(activeIndex){
-  // Keep only the active video and one video ahead in the network queue.
+  // Keep the active video, the next two and the previous one loaded so swiping either way starts instantly.
   const sections=[...$("feed").querySelectorAll(".short")];
+  const primary=sections[activeIndex]?.querySelector("video");
+  const primaryReady=!primary||primary.readyState>=3||primary.error;
+  if(!primaryReady)primary.addEventListener("canplay",()=>{
+    const now=activeVideo?Number(activeVideo.closest(".short")?.dataset.index)||0:activeIndex;
+    if(now===activeIndex)warmVideos(activeIndex);
+  },{once:true});
   sections.forEach((section,index)=>{
     const video=section.querySelector("video");
     if(!video)return;
-    const shouldLoad=index===activeIndex||index===activeIndex+1;
-    if(shouldLoad){
+    const inWindow=index>=activeIndex-1&&index<=activeIndex+2;
+    // Neighbours start loading once the active video can play, so they don't slow its start.
+    if(index===activeIndex||(primaryReady&&inWindow)){
       video.preload="auto";
       const source=video.dataset.src;
       if(source&&video.getAttribute("src")!==source){
         video.src=source;
         video.load();
       }
-    }else{
+    }else if(!inWindow){
       video.preload="none";
       // Never tear down the active decoder during a scroll transition.
       if(video!==activeVideo&&video.hasAttribute("src")){
@@ -2164,7 +2178,8 @@ async function loadVideos(){
     if(!following.size){$("loading").hidden=true;$("feed").innerHTML="";showEmpty("Nothing here yet","Follow creators to see their latest videos.");return false;}
   }
 
-  const {data,error}=await fetchVideosPage(0,PAGE_SIZE);
+  const pre=feedMode==="foryou"?firstPage:null;firstPage=null;
+  const {data,error}=await(pre||fetchVideosPage(0,PAGE_SIZE));
   $("loading").hidden=true;
 
   if(error){$("feed").innerHTML="";showEmpty("Couldn't load videos",error.message);return false;}
@@ -5126,6 +5141,8 @@ syncPlaybackUI();
 // ---------- Boot ----------
 setAuthMode(false);
 watchVideos();
+// Fetch the first page of For You (and its counts) while the signed-in user's data loads; loadVideos picks it up.
+firstPage=db&&feedMode==="foryou"?fetchVideosPage(0,PAGE_SIZE).then(async r=>{if(!r.error)await loadExtrasFor(r.data||[]).catch(()=>{});return r;}):null;
 updateAccount().then(()=>{route();return loadVideos();}).then(openSharedShort);
 </script>
 </body>
