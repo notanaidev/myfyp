@@ -2037,7 +2037,15 @@ async function startActiveVideo(video,section){
     return;
   }
   video.muted=!soundOn;
-  try{await video.play();if(request===playbackRequest&&!video.paused&&video.readyState>=3)section.classList.remove("loading");}catch(error){
+  try{
+    try{await video.play();}
+    catch(error){
+      // iPads refuse sound outside a touch; muted playback is always allowed. A tap brings the sound back.
+      if(error?.name!=="NotAllowedError"||video.muted)throw error;
+      video.muted=true;await video.play();
+    }
+    if(request===playbackRequest&&!video.paused&&video.readyState>=3)section.classList.remove("loading");
+  }catch(error){
     if(request===playbackRequest&&activeVideo===video&&error?.name!=="AbortError"){
       section.classList.remove("loading");
       section.classList.add("paused");
@@ -2362,7 +2370,8 @@ function glideFeed(top,speed=0){
     // Start the incoming video right now, inside the touch: iPads only let videos with sound start
     // during a tap or swipe, and it also gets the video going while it slides in.
     const next=target!==base&&f.querySelectorAll(".short")[target]?.querySelector("video");
-    if(next&&next.getAttribute("src")){
+    if(next){
+      if(!next.getAttribute("src")&&next.dataset.src){next.preload="auto";next.src=next.dataset.src;} // not preloaded yet (fast swiping)
       if(activeVideo&&activeVideo!==next)activeVideo.muted=true; // paused once the swipe lands
       next.muted=!soundOn;
       next.play().catch(()=>{});
@@ -2510,6 +2519,7 @@ $("feed").addEventListener("click",async e=>{
       else warmVideos(Number(section.dataset.index)||0);
       return;
     }
+    if(soundOn&&video.muted&&!video.paused){video.muted=false;lastTapTime=0;return;} // sound was held back by the browser
     const now=Date.now();
     if(now-lastTapTime<300){
       if(tapTimer){clearTimeout(tapTimer);tapTimer=null;}
