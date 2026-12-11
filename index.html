@@ -4906,7 +4906,12 @@ function renderCC(video){
   const v=allVideos.find(x=>String(x.id)===String(activeId));
   const entry=ccOn&&v?.storage_path&&captionCache.get(publicId(ccSource(v)));
   let text="";
-  if(entry?.cues){const t=video.currentTime;text=entry.cues.find(c=>t>=c.start&&t<=c.end+0.35)?.text||"";}
+  if(entry?.cues){
+    // Keep a line up until the next one starts (at most 1.2s past its last word), so short lines are readable.
+    const t=video.currentTime,cues=entry.cues;let i=-1;
+    for(let k=0;k<cues.length&&cues[k].start<=t;k++)i=k;
+    if(i>=0&&t<=Math.min(cues[i+1]?.start??Infinity,cues[i].end+1.2))text=cues[i].text;
+  }
   else if(entry?.pending)text="";
   box.classList.toggle("waiting",!!entry?.pending&&!!currentUser);
   if(entry?.pending&&currentUser&&video.currentTime<3){box.textContent="Making captions…";box.hidden=false;return;}
