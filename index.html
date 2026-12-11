@@ -860,6 +860,18 @@ button.c-heart:hover>svg.i{color:var(--heart)}
 .install-actions .btn{height:40px}
 .settings-note{margin:0 0 12px;font-size:14px;color:var(--muted)}
 @media (min-width:900px){.install{left:auto;right:24px;transform:none}@keyframes install-in{from{opacity:0;transform:translateY(16px)}}}
+
+/* Links */
+a.link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;font-weight:600;overflow-wrap:anywhere}
+.short-info a.link,.comment a.link,.prof-bio a.link{color:var(--accent);text-decoration:none}
+.link-card{display:flex;flex-direction:column;margin:8px -6px -1px;border-radius:14px;overflow:hidden;background:rgba(16,17,20,.35);text-decoration:none!important;font-weight:400!important;white-space:normal;max-width:320px}
+.msg:not(.me) .link-card{background:var(--ink-2)}
+.link-card.pending{display:none}
+.link-card img{width:100%;max-height:180px;object-fit:cover;display:block;background:var(--raise-2)}
+.lc-text{display:flex;flex-direction:column;gap:2px;padding:10px 12px}
+.lc-text b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lc-text small{font-size:12.5px;opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lc-text i{font-style:normal;font-size:12px;opacity:.6}
 </style>
 </head>
 
@@ -1658,8 +1670,56 @@ function rankFeed(){
 
 // ---------- Section rendering ----------
 // Escapes a caption and highlights its #hashtags.
-const captionHTML=t=>escapeHTML(t).replace(/&#39;/g,"'").replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>')
+// ---------- Links ----------
+// http(s):// and www. links in captions, comments, bios and DMs are clickable. Links to 4leaf itself open in the app.
+const LINK_RE=/\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+const OWN_SITE="https://notanaidev.github.io/myfyp";
+function cleanLink(raw){
+  let u=raw.replace(/[.,!?;:'"]+$/,"");
+  // A closing bracket belongs to the link only if the link opened one, as in Wikipedia URLs.
+  while(/[)\]}]$/.test(u)){const c=u.at(-1),o={")":"(","]":"[","}":"{"}[c];if(u.split(o).length>=u.split(c).length)break;u=u.slice(0,-1).replace(/[.,!?;:'"]+$/,"");}
+  return u;
+}
+const linkHref=u=>/^www\./i.test(u)?"https://"+u:u;
+function isOwnLink(href){try{const u=new URL(href);return u.origin+u.pathname.replace(/\/(index\.html)?$/,"")===OWN_SITE;}catch{return false;}}
+const prettyLink=u=>{const s=u.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,"");return s.length>48?s.slice(0,46)+"…":s;};
+function linkHTML(raw){
+  const href=linkHref(raw);
+  return `<a class="link" href="${escapeHTML(href)}"${isOwnLink(href)?' data-own="1"':' target="_blank" rel="noopener noreferrer nofollow ugc"'}>${escapeHTML(prettyLink(raw))}</a>`;
+}
+function firstLink(t){for(const m of String(t??"").matchAll(LINK_RE)){const raw=cleanLink(m[0]);if(raw.length>=8)return linkHref(raw);}return null;}
+const tagsHTML=t=>escapeHTML(t).replace(/&#39;/g,"'").replace(/#([\p{L}\p{N}_]+)/gu,'<button type="button" class="tag" data-tag="$1">#$1</button>')
   .replace(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_])/g,'$1<button type="button" class="tag mention" data-mention="$2">@$2</button>');
+const captionHTML=t=>{
+  t=String(t??"");let out="",last=0;
+  for(const m of t.matchAll(LINK_RE)){
+    const raw=cleanLink(m[0]);
+    if(raw.length<8)continue;
+    out+=tagsHTML(t.slice(last,m.index))+linkHTML(raw);last=m.index+raw.length;
+  }
+  return out+tagsHTML(t.slice(last));
+};
+// Preview card under a DM with a link (title, image, site), filled in by the helper service.
+const previewCache=new Map();
+function linkCardHTML(text){
+  const href=firstLink(text);
+  if(!href)return "";
+  if(isOwnLink(href))return `<a class="link link-card" href="${escapeHTML(href)}" data-own="1"><img src="icons/og.png" alt=""><span class="lc-text"><b>4leaf</b><small>Short videos, picked for you.</small><i>notanaidev.github.io</i></span></a>`;
+  return `<a class="link link-card pending" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer nofollow ugc" data-preview="${escapeHTML(href)}"></a>`;
+}
+function hydrateLinkCards(root){
+  root.querySelectorAll(".link-card.pending").forEach(async card=>{
+    const url=card.dataset.preview;
+    if(!previewCache.has(url))previewCache.set(url,fetch(`${GIF_API}/preview?url=${encodeURIComponent(url)}`).then(r=>r.ok?r.json():null).catch(()=>null));
+    const p=await previewCache.get(url);
+    if(!p||(!p.title&&!p.image)){card.remove();return;}
+    card.classList.remove("pending");
+    card.innerHTML=(p.image?`<img src="${escapeHTML(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:"")
+      +`<span class="lc-text">${p.title?`<b>${escapeHTML(p.title)}</b>`:""}${p.description?`<small>${escapeHTML(p.description)}</small>`:""}<i>${escapeHTML(p.site||"")}</i></span>`;
+    const log=card.closest(".chat-log");
+    if(log&&log.scrollHeight-log.scrollTop-log.clientHeight<400)log.scrollTop=log.scrollHeight;
+  });
+}
 // @name links: find the account by username (usernames are lowercase) and open its profile.
 async function openMention(name){
   name=name.toLowerCase();
@@ -1671,6 +1731,12 @@ async function openMention(name){
 function openTag(tag){$("searchInput").value="#"+tag;rememberSearch("#"+tag);closeModal("commentsModal");go("#/search");}
 // Capture phase, so a tap on a hashtag doesn't also pause the video underneath.
 document.addEventListener("click",e=>{
+  const a=e.target.closest("a.link");
+  if(a){
+    e.stopPropagation();
+    if(a.dataset.own){e.preventDefault();closeModal("commentsModal");location.hash=new URL(a.href).hash||"#/";if(!new URL(a.href).hash)go("#/");}
+    return;
+  }
   const m=e.target.closest("[data-mention]");
   if(m){e.stopPropagation();e.preventDefault();openMention(m.dataset.mention);return;}
   const t=e.target.closest("[data-tag]");
@@ -3317,6 +3383,7 @@ function addMsg(m){
   const el=toEl(`<div class="msg${me?" me":""}${m.video_id?" msg-video":""}${m.gif_url?" msg-gif":""}" data-mid="${escapeHTML(m.id)}"${m.gif_url?"":attrs}>${msgInner(m)}</div>`);
   const typing=log.querySelector(".typing");
   if(typing)log.insertBefore(el,typing);else log.appendChild(el);
+  hydrateLinkCards(el);
   if(m.video_id&&!(m.video_id in dmVideos))loadDmVideos([m.video_id]).then(()=>updateMsg(m));
   renderSeen();
   log.scrollTop=log.scrollHeight;
@@ -3348,12 +3415,12 @@ function msgInner(m){
     if(!v)return `<div class="mv-text"><span>This video isn't available anymore.</span></div>`;
     return `<img src="${escapeHTML(posterURL(v))}" alt="" loading="lazy"><div class="mv-text"><b>${escapeHTML(nameOf(v.user_id))}</b><span>${escapeHTML(v.title||"")}</span></div>`;
   }
-  return escapeHTML(m.body)+(m.edited_at?`<span class="msg-edited">Edited</span>`:"");
+  return captionHTML(m.body)+(m.edited_at?`<span class="msg-edited">Edited</span>`:"")+linkCardHTML(m.body);
 }
 function updateMsg(m){
   chatMsgs.set(m.id,m);
   const el=$("chatLog").querySelector(`[data-mid="${CSS.escape(m.id)}"]`);
-  if(el)el.innerHTML=msgInner(m);
+  if(el){el.innerHTML=msgInner(m);hydrateLinkCards(el);}
   renderSeen();
 }
 function startEditing(id){
