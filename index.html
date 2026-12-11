@@ -2004,7 +2004,8 @@ async function startActiveVideo(video,section){
   }
   video.muted=!soundOn;
   video.playsInline=true;
-  section.classList.add("loading");
+  // Only show the spinner if there's actually something to wait for (it may already be playing from the swipe).
+  section.classList.toggle("loading",video.paused||video.readyState<3);
   section.classList.remove("video-error");
 
   // Wait for the first usable frame, but never leave the feed stuck forever.
@@ -2036,7 +2037,7 @@ async function startActiveVideo(video,section){
     return;
   }
   video.muted=!soundOn;
-  try{await video.play();}catch(error){
+  try{await video.play();if(request===playbackRequest&&!video.paused&&video.readyState>=3)section.classList.remove("loading");}catch(error){
     if(request===playbackRequest&&activeVideo===video&&error?.name!=="AbortError"){
       section.classList.remove("loading");
       section.classList.add("paused");
@@ -2421,7 +2422,7 @@ function countView(v){
   db.rpc("record_view",{vid:id}).then(()=>{},()=>{});
 }
 $("feed").addEventListener("timeupdate",e=>{
-  if(e.target===activeVideo){countView(e.target);trackWatch(e.target);}
+  if(e.target===activeVideo){countView(e.target);trackWatch(e.target);if(!e.target.paused)e.target.closest(".short")?.classList.remove("loading");} // time moving = playing
   const v=e.target;
   if(v!==activeVideo||!v.duration||seeking)return;
   $("seekFill").style.width=(v.currentTime/v.duration*100)+"%";
