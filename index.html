@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>if(location.hostname==="notanaidev.github.io")location.replace("https://4leaf.pages.dev/"+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101114">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,15 +23,15 @@ document.documentElement.dataset.theme=t;})();
 <meta property="og:site_name" content="4leaf">
 <meta property="og:title" content="4leaf">
 <meta property="og:description" content="Short videos, picked for you.">
-<meta property="og:url" content="https://notanaidev.github.io/myfyp/">
-<meta property="og:image" content="https://notanaidev.github.io/myfyp/icons/og.png">
+<meta property="og:url" content="https://4leaf.pages.dev/">
+<meta property="og:image" content="https://4leaf.pages.dev/icons/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The 4leaf clover logo and the words: Short videos, picked for you.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="4leaf">
 <meta name="twitter:description" content="Short videos, picked for you.">
-<meta name="twitter:image" content="https://notanaidev.github.io/myfyp/icons/og.png">
+<meta name="twitter:image" content="https://4leaf.pages.dev/icons/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=4">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://vnserqkirzpuxnnqmouc.supabase.co" crossorigin>
@@ -1780,7 +1781,7 @@ function rankFeed(){
 // ---------- Links ----------
 // http(s):// and www. links in captions, comments, bios and DMs are clickable. Links to 4leaf itself open in the app.
 const LINK_RE=/\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
-const OWN_SITE="https://notanaidev.github.io/myfyp";
+const OWN_SITES=["https://4leaf.pages.dev","https://notanaidev.github.io/myfyp"]; // new address first; old links still open in the app
 function cleanLink(raw){
   let u=raw.replace(/[.,!?;:'"]+$/,"");
   // A closing bracket belongs to the link only if the link opened one, as in Wikipedia URLs.
@@ -1788,7 +1789,7 @@ function cleanLink(raw){
   return u;
 }
 const linkHref=u=>/^www\./i.test(u)?"https://"+u:u;
-function isOwnLink(href){try{const u=new URL(href);return u.origin+u.pathname.replace(/\/(index\.html)?$/,"")===OWN_SITE;}catch{return false;}}
+function isOwnLink(href){try{const u=new URL(href);return OWN_SITES.includes(u.origin+u.pathname.replace(/\/(index\.html)?$/,""));}catch{return false;}}
 const prettyLink=u=>{const s=u.replace(/^https?:\/\/(www\.)?/i,"").replace(/\/$/,"");return s.length>48?s.slice(0,46)+"…":s;};
 function linkHTML(raw){
   const href=linkHref(raw);
@@ -1811,7 +1812,7 @@ const previewCache=new Map();
 function linkCardHTML(text){
   const href=firstLink(text);
   if(!href)return "";
-  if(isOwnLink(href))return `<a class="link link-card" href="${escapeHTML(href)}" data-own="1"><img src="icons/og.png" alt=""><span class="lc-text"><b>4leaf</b><small>Short videos, picked for you.</small><i>notanaidev.github.io</i></span></a>`;
+  if(isOwnLink(href))return `<a class="link link-card" href="${escapeHTML(href)}" data-own="1"><img src="icons/og.png" alt=""><span class="lc-text"><b>4leaf</b><small>Short videos, picked for you.</small><i>4leaf.pages.dev</i></span></a>`;
   return `<a class="link link-card pending" href="${escapeHTML(href)}" target="_blank" rel="noopener noreferrer nofollow ugc" data-preview="${escapeHTML(href)}"></a>`;
 }
 function hydrateLinkCards(root){
